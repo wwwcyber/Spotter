@@ -18,7 +18,7 @@
    LAYOUT: one phone column up to 640px, fixed tab bar, rest timer docked above it. */
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0e1411);--card:light-dark(#fdfefc,#16201b);--ink:light-dark(#152019,#e7efe9);--mute:light-dark(#5a675f,#93a399);--line:light-dark(#dde4dd,#26332c);--pri:light-dark(#1d5c44,#5cc196);--on:light-dark(#fff,#0b120e);--acc:light-dark(#b4532f,#f08a68);--ok:light-dark(#b4532f,#e8795a);--okbg:light-dark(#f8e3da,#33201a);--field:light-dark(#eaefe9,#1d2923)}
 :root.pos{--bg:light-dark(#f6f0ee,#150b12);--card:light-dark(#fffbf9,#21121c);--ink:light-dark(#26121f,#f3e9ee);--mute:light-dark(#6c5763,#a8909e);--line:light-dark(#e6d9d6,#36222e);--pri:light-dark(#4a1942,#a24a8e);--on:light-dark(#fff,#fff);--acc:light-dark(#a3582a,#d2834a);--ok:light-dark(#b0632f,#c9773f);--okbg:light-dark(#f4e1d2,#3a2216);--field:light-dark(#efe5e2,#2c1a26)}
-:root{--lt:light-dark(var(--pri),var(--card));--lb:light-dark(#fff,var(--pri));--lc:light-dark(#f08a68,#f08a68)}:root.pos{--lc:#d2834a}
+:root{--lt:light-dark(var(--pri),var(--card));--lb:light-dark(#fff,var(--pri));--lc:light-dark(#f08a68,#f08a68)}:root.pos{--lc:#d2834a}:root.ext{--bg:light-dark(#f7f3e9,#14120d);--card:light-dark(#fffdf7,#1e1a12);--ink:light-dark(#241d0e,#f4efe3);--mute:light-dark(#6f6550,#aaa08a);--line:light-dark(#e5dcc5,#332d1f);--pri:light-dark(#8a5d0b,#d9a441);--on:light-dark(#fff,#1a1305);--acc:light-dark(#a56a00,#f0c35c);--ok:light-dark(#a56a00,#d9a441);--okbg:light-dark(#f6e8c6,#3a2d12);--field:light-dark(#efe8d3,#2a2417);--lc:#d9a441}
 .brand svg rect:first-child{stroke:var(--line);stroke-width:2}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -165,6 +165,7 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 .pnx{font-size:14px;color:#b9c2e6}
 .pctl{display:flex;gap:8px;margin-top:14px}
 .pctl button{min-height:48px;border-radius:12px;padding:0 14px;background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+:root.ext .ptgt{color:#f6dca0}:root.ext .panel{background:#1c1608;background-image:radial-gradient(120% 80% at 100% 0,#4a3510 0,transparent 60%),radial-gradient(80% 60% at 0 100%,#2e2a0e 0,transparent 70%)}:root.ext .pctl .go{background:linear-gradient(90deg,#e0b04a,#a8731a);color:#1a1305}:root.ext .stairs div.cur{background:linear-gradient(180deg,#e0b04a,#a8731a);color:#1a1305}:root.ext #gr stop:first-child{stop-color:#f0c35c}:root.ext #gr stop:last-child{stop-color:#c98f2e}
 .pctl .go{flex:1;background:linear-gradient(90deg,#c9773f,#7a2a6b);font-size:17px;font-weight:700}
 .pdone{margin-top:12px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
 .slist{list-style:none;margin:0;padding:0}
@@ -866,7 +867,7 @@ function doSwap(i,id){const A=S.active,it=A.items[i];if(id===it.ex)return;if(!it
 const TITLES={extras:'Extras',posture:'Posture',workout:'Workout',history:'History',exercises:'Exercises',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
 function render(){const m=$('#main');ro.disconnect();
  m.innerHTML=V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail();
- document.documentElement.classList.toggle('pos',V==='posture'||V==='extras');$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
+ document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',wk:'history',ex:sub2==='wk'?'history':sub2||'exercises'}[V]||V;
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));
  const f=$('#fig');if(f){ro.observe(f);drawChart()}}

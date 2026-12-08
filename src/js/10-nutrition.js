@@ -72,7 +72,7 @@ const sethBank=()=>Math.max(1,n(S.nut.bank)||35);
 const bankSize=()=>wwOn()?Math.max(7,wwDay()*7):sethBank();
 function bankState(k){const keys=wkKeys(k),full=bankSize(),st=S.nut.start&&S.nut.start>keys[0]?keys.indexOf(S.nut.start):0,si=st<0?7:st,B=Math.round(full*(7-Math.min(si,6))/7*100)/100,idx=keys.indexOf(k),sp=keys.map((d,i)=>i<si?0:dTot(d).sq),before=sp.slice(0,idx).reduce((a,b)=>a+b,0),nd=7-Math.max(idx,0),share=(B-before)/nd,today=sp[idx];
  return{keys,B,per:full/7,idx,sp,si,share,today,left:share-today,over:Math.max(0,today-Math.max(0,share)),nd,used:before+today}}
-function bankStrip(bs){if(wwOn()){const U=Math.max(1,Math.ceil(wwDay()/6)),d=v=>v/U;bs=Object.assign({},bs,{sp:bs.sp.map(d),per:bs.per/U,today:bs.today/U,share:bs.share/U,over:bs.over/U})}const ws=S.nut.ws||0,DN=['S','M','T','W','T','F','S'],MAX=12;
+function bankStrip(bs){if(wwOn())return wwStrip(bs);const ws=S.nut.ws||0,DN=['S','M','T','W','T','F','S'],MAX=12;
  const cells=arr=>{let out=[];arr.forEach(([v,c])=>{const h=half(Math.max(0,v));for(let i=0;i<Math.floor(h);i++)out.push(c);if(h%1)out.push(c+' h')});const extra=out.length-MAX;if(extra>0)out=out.slice(0,MAX);return out.map(c=>`<i class="${c}"></i>`).join('')+(extra>0?`<em>+${extra}</em>`:'')};
  const futGrey=bs.nd>1?bs.over/(bs.nd-1):0,sh=Math.max(0,bs.share);
  return `<div class="bk">${bs.keys.map((d,i)=>{let c;

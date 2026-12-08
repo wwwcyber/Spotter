@@ -17,6 +17,15 @@ const wwTxt=()=>{const c=wwCalc(),own=n((S.nut.ww||{}).daily);return c||own?`<b>
 function wwToday(k){const today=dk(Date.now());if(k!==today)return'';const tr=wTrend(),last=tr[tr.length-1],rate=wRate(tr),sug=calSuggest(),sp=sug?wwFromK(sug.sug):null;
  return ((S.wlog||{})[today]?`<div class="card"><div class="row" style="font-size:15px"><span class="sp">Weighed in: <b>${S.wlog[today]} ${S.units}</b></span><span class="mute">trend ${r1(last.t)}${rate!=null?` · ${rate>0?'+':'−'}${r1(Math.abs(rate))} ${S.units}/wk`:''}</span></div></div>`:`<div class="card"><div class="row"><input class="f sp" id="wIn" inputmode="decimal" placeholder="Today's weight (${S.units})" style="width:0"><button class="btn pri" data-a="wLog">Weigh in</button></div></div>`)
  +(sp&&sp!==wwDay()?`<div class="card nsug"><b>Suggested: ${sp} points a day</b><p class="mute" style="margin:4px 0 10px">From 3 weeks of logging and your weight trend, maintenance looks like about ${sug.tdee.toLocaleString()} kcal a day.</p><button class="btn sm pri" data-a="wwUse" data-v="${sp}">Use ${sp}</button></div>`:'')}
+/* weekly strip as bars with tick marks */
+function wwStrip(bs){const ws=S.nut.ws||0,DN=['S','M','T','W','T','F','S'],H=84,sh=Math.max(0,bs.share),fut=bs.nd>1?bs.over/(bs.nd-1):0,M=Math.max(bs.per*1.35,sh*1.15,...bs.sp.map(v=>v*1.05),1),tk=M>90?10:5,px=v=>(Math.max(0,v)/M*H).toFixed(1);
+ const seg=(from,v,c)=>v>0?`<b class="${c}" style="bottom:${px(from)}px;height:${px(v)}px"></b>`:'',line=v=>`<u style="bottom:${px(v)}px"></u>`;
+ return `<div class="bk">${bs.keys.map((d,i)=>{let c='',cls='';
+  if(i<bs.si)cls=' n';
+  else if(i<bs.idx){const s=bs.sp[i];c=seg(0,Math.min(s,bs.per),'f')+seg(bs.per,s-bs.per,'o')+line(bs.per)}
+  else if(i===bs.idx){const fill=Math.min(bs.today,sh);c=seg(0,fill,'f')+seg(fill,bs.today-fill,'o')+line(sh)}
+  else{c=seg(0,Math.min(sh,fut),'x')+line(sh)}
+  return `<div class="bkc ${i===bs.idx?'t':''}"><div class="wwt${cls}" style="height:${H}px;--t:${(tk/M*H).toFixed(2)}px">${c}</div><span class="bkd">${DN[(ws+i)%7]}</span></div>`}).join('')}</div><p class="pnx" style="margin:6px 0 0;font-size:12px;opacity:.8">Ticks every ${tk} points · white line is that day's share</p>`}
 function wBody(){const tr=wTrend(),last=tr[tr.length-1],rate=wRate(tr);
  return `<div class="card"><div class="row"><input class="f sp" id="wIn" inputmode="decimal" placeholder="Weight (${S.units})" style="width:0"><input class="f" type="date" id="wDate" value="${dk(Date.now())}" style="width:auto"><button class="btn pri" data-a="wLog">Save</button></div></div>
  ${last?`<div class="card"><div class="row"><span class="sp">Trend <b>${r1(last.t)} ${S.units}</b></span><span class="mute">${rate!=null?`${rate>0?'+':'−'}${r1(Math.abs(rate))} ${S.units} a week`:'Needs a week of weigh-ins'}</span></div>${wChart(tr.slice(-60))}<p class="mute" style="margin:8px 0 0;font-size:13px">Dots are weigh-ins; the line is the smoothed trend, which ignores day-to-day water swings.</p></div>

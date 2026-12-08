@@ -47,14 +47,21 @@ const loadJs=src=>new Promise((ok,no)=>{const e=document.createElement('script')
 async function pdfText(file){const C='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
  if(!pdfLib){await loadJs(C+'pdf.worker.min.js');await loadJs(C+'pdf.min.js');pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=C+'pdf.worker.min.js'}
  const doc=await pdfLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let t='';
- for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}return t}
+ for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=pdfRows(c.items)+'\n'}return t}
+function pdfRows(items){const it=items.filter(x=>x.str&&x.str.trim()).map(x=>({s:x.str.trim(),x:x.transform[4],y:x.transform[5],h:Math.abs(x.transform[3])||8})).sort((a,b)=>b.y-a.y||a.x-b.x),rows=[];
+ it.forEach(o=>{const r=rows.find(r=>Math.abs(r.y-o.y)<=Math.max(2,Math.min(r.h,o.h)*.45));if(r)r.c.push(o);else rows.push({y:o.y,h:o.h,c:[o]})});
+ return rows.sort((a,b)=>b.y-a.y).map(r=>r.c.sort((a,b)=>a.x-b.x).map(o=>o.s).join(' ')).join('\n')}
 const mdy=s=>{const[m,d,y]=s.split('/');return y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')};
-function parseDexa(raw){const t=raw.replace(/\s+/g,' '),N='(\\d+(?:\\.\\d+)?)',hist=[],seen=new Set();let m;
+function parseDexa(raw){const t=raw.replace(/\s+/g,' '),lines=raw.split('\n').map(l=>l.replace(/\s+/g,' ').trim()),N='(\\d+(?:\\.\\d+)?)',hist=[],seen=new Set();let m;
  const re=new RegExp('(\\d{1,2}/\\d{1,2}/\\d{4}) '+N+' ?% '+N+' '+N+' '+N+' '+N,'g');
  while((m=re.exec(t))){if(seen.has(m[1]))continue;seen.add(m[1]);hist.push({d:mdy(m[1]),bf:+m[2],wt:+m[3],fat:+m[4],lean:+m[5],bmc:+m[6],u:'lb'})}
- const reg=nm=>{const r=new RegExp('(?:'+nm+') '+N+' ?%? '+N+' '+N+' '+N+'(?![\\d/])','i').exec(t);return r?+r[4]:''};
+ const mb=t.search(/MUSCLE BALANCE/i),tm=mb>=0?t.slice(mb):t;
+ const reg=nm=>{const r=new RegExp('(?:'+nm+') '+N+' ?%? '+N+' '+N+' '+N+'(?![\\d/])','i').exec(nm==='Trunk'?t:tm)||new RegExp('(?:'+nm+') '+N+' ?%? '+N+' '+N+' '+N+'(?![\\d/])','i').exec(t);return r?+r[4]:''};
  const x={ra:reg('Right Arms?|Arms? Right|R\\.? Arm'),la:reg('Left Arms?|Arms? Left|L\\.? Arm'),rl:reg('Right Legs?|Legs? Right|R\\.? Leg'),ll:reg('Left Legs?|Legs? Left|L\\.? Leg'),tr:reg('Trunk')};
- const vi=t.search(/VAT|Visceral/i),vat={};if(vi>=0){const vr=/(\d{1,2}\/\d{1,2}\/\d{4}) (\d+(?:\.\d+)?)(?: (?:lbs?|kg))? (\d+(?:\.\d+)?)(?![\d.]| ?%)/g,seg=t.slice(vi);let v;while((v=vr.exec(seg))){const d=mdy(v[1]);if(!(d in vat))vat[d]=+v[2]}
+ const vat={},newest=[...hist].sort((a,b)=>a.d<b.d?1:-1),mi=lines.findIndex(l=>/^(?:VAT )?Mass \((lbs?|kg)\) \d+\.\d+/i.test(l));
+ if(mi>=0){const vs=[+/\) (\d+\.\d+)/.exec(lines[mi])[1]];for(let j=mi+1;j<lines.length&&j<mi+12&&vs.length<Math.max(1,newest.length);j++){if(/^Volume|MUSCLE/i.test(lines[j]))break;const m2=/^(\d+\.\d{2})(?: |$)/.exec(lines[j]);if(m2)vs.push(+m2[1])}
+  if(newest.length)vs.forEach((v,j)=>{if(newest[j])vat[newest[j].d]=v});else x.vat=vs[0]}
+ const vi=mi>=0?-1:t.search(/VAT|Visceral/i);if(vi>=0){const vr=/(\d{1,2}\/\d{1,2}\/\d{4}) (\d+(?:\.\d+)?)(?: (?:lbs?|kg))? (\d+(?:\.\d+)?)(?![\d.]| ?%)/g,seg=t.slice(vi);let v;while((v=vr.exec(seg))){const d=mdy(v[1]);if(!(d in vat))vat[d]=+v[2]}
   if(!Object.keys(vat).length){const f=/(?:VAT|Visceral (?:Fat|Adipose Tissue))(?: Mass)?(?: \((?:lbs?|kg)\))?:? (\d+(?:\.\d+)?)(?! ?%)/i.exec(t);if(f)x.vat=+f[1]}}
  const b=/Total (\d\.\d{3}) (-?\d+(?:\.\d)?|-) (-?\d+(?:\.\d)?|-)/.exec(t);if(b){x.bmd=+b[1];x.z=b[3]==='-'?'':+b[3]}
  hist.forEach(h=>{if(h.d in vat)h.vat=vat[h.d]});return{hist,x}}
@@ -111,7 +118,7 @@ async function bodyClick(a,b){
  if(a==='bfUnit'){bfRead();BF.s.u=b.dataset.v;bfDraw();return true}
  if(a==='bfCancel'){BF=null;closeM();return true}
  if(a==='bfSave'){const s=bfRead();if(!/^\d{4}-\d{2}-\d{2}$/.test(s.d)){toast('Pick the scan date');return true}
-  BF.extra.forEach(e=>{if(!SCANS.some(y=>y.d===e.d))SCANS.push(Object.assign({id:uid(),part:1},e))});
+  BF.extra.forEach(e=>{const y=SCANS.find(y=>y.d===e.d);if(!y)SCANS.push(Object.assign({id:uid(),part:1},e));else if(bOK(e.vat))y.vat=e.vat});
   const k=SCANS.findIndex(y=>y.id===s.id||y.d===s.d);if(k<0)SCANS.push(s);else SCANS[k]=Object.assign({},s,{id:SCANS[k].id});
   const sv=SCANS.find(y=>y.d===s.d);if(sv)delete sv.part;
   const ch=bCal();await saveBody();BF=null;closeM();render();const dd=ch.filter(x=>x.delta);toast(dd.length?`Scan saved · weekly bank ${dd[dd.length-1].delta>0?'+':'−'}5 → ${dd[dd.length-1].to} squares`:'Scan saved');return true}

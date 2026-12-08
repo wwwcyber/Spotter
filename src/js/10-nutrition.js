@@ -7,7 +7,7 @@ const prKey=()=>{const o=prOpts().map(x=>x[0]);return o.includes(S.nut.pr)?S.nut
 let ND=null,NV='day',NF=null,NB=null,NA=null,NM={q:'',f:'c'};
 const nutOn=()=>!!(S.nut&&S.nut.on)&&S.mode!=='w';
 const wOn=()=>S.mode!=='n';
-const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
+const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',plan:'seth',cal:{},lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
 const fAll=()=>FD.concat((S.nut&&S.nut.custom)||[]);
 const fBy=id=>fAll().find(f=>f.id===id)||{id,n:'Unknown food',s:'',g:'oth',p:0,k:0,sf:0,fs:0,fl:''};
 const has=(f,c)=>f.fl.includes(c);
@@ -31,7 +31,7 @@ function defList(f){if(FREE0.has(f.id))return'f';if(f.id in SQ0||f.g==='out'||ha
  if(f.g==='pro')return has(f,'w')?'f':has(f,'x')||has(f,'a')||['lent','bbean','kbean','chick'].includes(f.id)?'':'f';
  if(f.g==='drink')return f.k<=5?'f':'c';
  if(['grain','treat','fat'].includes(f.g))return'c';return''}
-const HIDE0=new Set(['sard','mack','trout','wfish','shrimp','ffish','fshrimp','lamb','saus','csaus','turk','grturk','whey','casein','eggpw','soypw','blendpw','peapw','ricepw']);
+const HIDE0=new Set(['okra','tempeh','eggp','bokc','sard','mack','trout','wfish','shrimp','ffish','fshrimp','lamb','saus','csaus','turk','grturk','whey','casein','eggpw','soypw','blendpw','peapw','ricepw']);
 const hidden=f=>{const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:HIDE0.has(f.id)};
 const listOf=f=>((S.nut&&S.nut.lists)||{})[f.id]||defList(f);
 const sqOf=f=>{const o=((S.nut&&S.nut.sq)||{})[f.id];return o!=null?o:f.sq!=null?f.sq:SQ0[f.id]!=null?SQ0[f.id]:Math.round((f.k||0)/25)/4};
@@ -53,7 +53,7 @@ function nAdj(k,i,dir){const NL=S.nlog||{},L=NL[k]||[],e=L.find(x=>x.i===i);if(!
 const swigSize=()=>{const h=((S.nut.swig||{}).h||[]).filter(x=>x>0);return h.length?Math.max(.125,Math.round(h.reduce((a,b)=>a+b,0)/h.length*8)/8):.5};
 function logSwig(){const sw=S.nut.swig||(S.nut.swig={h:[]}),q=swigSize(),ex={sw:1};if(sw.h.length<5){ex.swi=sw.h.length;sw.h.push(q);saveNut()}nAdd(ND,'milk1',q,ex)}
 function recent(days){const out=[],seen=new Set(),cut=dkAdd(dk(Date.now()),-days);Object.keys(S.nlog||{}).filter(k=>k>=cut).sort().reverse().forEach(k=>S.nlog[k].slice().reverse().forEach(e=>{if(!seen.has(e.f)){seen.add(e.f);out.push(e.f)}}));return out}
-function dTot(k){const o={p:0,sf:0,v:0,u:0,sq:0,n:0};((S.nlog||{})[k]||[]).forEach(e=>{const f=fBy(e.f),q=e.q;o.n++;o.p+=f.p*(f.g==='out'?1:q);o.sf+=f.sf*(f.g==='out'?1:q);if(has(f,'v'))o.v+=q;if(has(f,'u'))o.u+=q;o.sq+=eSq(e)});return o}
+function dTot(k){const o={p:0,sf:0,v:0,u:0,sq:0,n:0,k:0};((S.nlog||{})[k]||[]).forEach(e=>{const f=fBy(e.f),q=e.q;o.n++;if(e.qa){o.p+=(e.qa.p||0)*q;o.k+=e.qa.k*q;return}o.k+=f.g==='out'?(e.sq!=null?e.sq:sqOf(f))*100:kcalOf(f)*q;o.p+=f.p*(f.g==='out'?1:q);o.sf+=f.sf*(f.g==='out'?1:q);if(has(f,'v'))o.v+=q;if(has(f,'u'))o.u+=q;o.sq+=eSq(e)});return o}
 function pTgt(){const N=S.nut,own=n(N.bw),b=own||n(S.bw);if(!b)return null;const lb=((own?N.bwu:S.bwu)||S.units)==='kg'?b*2.2046:b,r=NPR[prKey()];return[Math.round(lb*r[0]),Math.round(lb*r[1])]}
 const ptxt=()=>{const t=pTgt();return t?`Target: <b>${t[0]}–${t[1]} g</b> protein a day`:'Add body weight to get a target'};
 function noteOf(f){if(has(f,'w'))return(['peapw','ricepw'].includes(f.id)?'On its own it runs low in some essential amino acids; a blend or soy covers the full set. ':'')+'Pick one that is third-party tested (NSF Certified for Sport or Informed Choice).';
@@ -95,24 +95,28 @@ function nTips(){const N=S.nut,t=[];
  if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
  return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 
-function nbOpen(){if(NB){nbDraw();return}if(!S.nut)S.nut=nBase();if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.bw;S.nut.bwu=S.bwu||S.units}NB={step:0};nbDraw()}
-function nbDraw(){const s=NB.step;let body='';
- if(s===0)body=`<h2>Your diet</h2>`+secDiet();
- if(s===1)body=`<h2>Protein target</h2>`+secPro();
- $('#modal').innerHTML=`<div class="ov setup"><div class="sheet nutsh"><p class="mute" style="margin:0 0 -6px">Nutrition setup · ${s+1} of 2</p>${body}<div class="row" style="margin-top:16px">${s?'<button class="btn sp" data-a="nbBack">Back</button>':'<button class="btn sp" data-a="nbSkip">Not now</button>'}${s===1?'<button class="btn pri sp" data-a="nbDone">Start tracking</button>':'<button class="btn pri sp" data-a="nbNext">Next</button>'}</div></div></div>`}
+function nbOpen(){if(NB){nbDraw();return}if(!S.nut)S.nut=nBase();if(!S.nut.plan)S.nut.plan='seth';if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.bw;S.nut.bwu=S.bwu||S.units}NB={step:0};nbDraw()}
+const nbSteps=()=>NB.only?NB.only:['plan',...(calOn()?['cal','pro']:['diet','pro'])];
+function nbDraw(){const st=nbSteps(),s=st[NB.step],last=NB.step===st.length-1;let body='';
+ if(s==='plan')body=`<h2>How do you want to track food?</h2>`+planPick();
+ if(s==='diet')body=`<h2>Your diet</h2>`+secDiet();
+ if(s==='cal')body=`<h2>Calorie target</h2>`+secCal();
+ if(s==='pro')body=`<h2>Protein target</h2>`+secPro();
+ $('#modal').innerHTML=`<div class="ov setup"><div class="sheet nutsh"><p class="mute" style="margin:0 0 -6px">${NB.only?'Calorie tracking':'Nutrition setup · '+(NB.step+1)+' of '+st.length}</p>${body}<div class="row" style="margin-top:16px">${NB.step?'<button class="btn sp" data-a="nbBack">Back</button>':'<button class="btn sp" data-a="nbSkip">'+(NB.only?'Cancel':'Not now')+'</button>'}${last?`<button class="btn pri sp" data-a="nbDone">${NB.only?'Done':'Start tracking'}</button>`:s==='plan'?'':'<button class="btn pri sp" data-a="nbNext">Next</button>'}</div></div></div>`}
 
 /* food picker */
 const OUTX=`<div class="card" style="margin:10px 0 4px;font-size:14px;line-height:1.5"><b>What the sizes look like</b><div style="margin-top:6px"><b>Light, 4–6 squares:</b> 2 slices of pepperoni pizza · Panda orange chicken with super greens · a Chick-fil-A chicken sandwich. Grilled nuggets with a side salad are lighter still, 1–2.</div><div style="margin-top:6px"><b>Standard, 8–10:</b> a Panda plate with chow mein or fried rice · Chick-fil-A sandwich and medium fries · a regular burrito with rice, beans and cheese.</div><div style="margin-top:6px"><b>Big, 11–20:</b> a California burrito · a monster or super burrito · carne asada fries · a whole medium pepperoni pizza.</div><div class="mute" style="margin-top:6px">Only grilled, unbreaded protein is free. Fried or breaded protein counts in full, with bread, rice, fries, cheese and sauce. Adjust the squares after logging.</div></div>`;
 function nfOpen(){NF={q:'',g:'all',cx:false,fl:'',cl:'c',csq:1};nfDraw()}
 function nfDraw(){$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><div class="row"><h2 class="sp" style="margin:0">Add food</h2><button class="btn sm pri" data-a="closeM">Done</button></div><input class="f" id="nfq" data-f="nfq" value="${esc(NF.q)}" placeholder="Search foods" autocomplete="off" style="margin-top:10px"><div class="chips">${[['all','All']].concat(NG).map(([v,l])=>`<button class="chip ${NF.g===v?'on':''}" data-a="nG" data-v="${v}">${l}</button>`).join('')}</div><div id="nfl"></div></div></div>`;nfList()}
 function nfItem(f,cnt){const N=S.nut,nt=noteOf(f),l=listOf(f);
+ if(calOn())return `<button class="pl nfi" data-a="nAdd" data-id="${f.id}"><span class="sp"><span style="display:block;font-weight:500">${esc(f.n)}</span><span class="mute" style="font-size:13px">${esc(f.s)} · ${Math.round(kcalOf(f))} kcal${f.p?' · '+r1(f.p)+' g protein':''}</span></span><span class="nq">${cnt[f.id]?'×'+r1(cnt[f.id]):'+'}</span></button>`;
  return `<button class="pl nfi" data-a="nAdd" data-id="${f.id}">${ddot(f).replace('class="dd','style="margin-top:7px" class="dd')}<span class="sp"><span style="display:block;font-weight:500">${esc(f.n)} <span class="nbadge ${l==='c'?'hi':''}">${listTag(f)}</span></span><span class="mute" style="font-size:13px">${esc(f.s)}${f.p?' · '+r1(f.p)+' g protein':''}${N.chol&&f.sf?' · '+f.sf+' g sat fat':''}</span>${nt?`<span class="mute" style="display:block;font-size:12px;line-height:1.35">${nt}</span>`:''}</span><span class="nq">${cnt[f.id]?'×'+r1(cnt[f.id]):'+'}</span></button>`}
 function nfList(){const el=$('#nfl');if(!el)return;if(NF.cx){el.innerHTML=cxForm();return}
  const q=NF.q.trim().toLowerCase(),g=NF.g,cnt={};nList(ND).forEach(e=>cnt[e.f]=(cnt[e.f]||0)+(fBy(e.f).g==='out'?1:e.q));
  const fs=fAll().filter(f=>allowed(f)&&!hidden(f)&&(q||g==='all'||f.g===g)&&(!q||f.n.toLowerCase().includes(q))&&!(g==='all'&&!q&&f.g==='out'));
  let rec='';if(!q&&g==='all'){const r=recent(30).map(fBy).filter(f=>allowed(f)&&!hidden(f)&&f.n!=='Unknown food'),rp=r.filter(f=>f.g==='pro'&&listOf(f)==='f').slice(0,6),ro=r.filter(f=>!rp.includes(f)).slice(0,6);
   if(rp.length)rec+=`<p class="mute" style="margin:8px 0 0"><b>Recent protein</b></p>${rp.map(f=>nfItem(f,cnt)).join('')}`;if(ro.length)rec+=`<p class="mute" style="margin:14px 0 0"><b>Recent</b></p>${ro.map(f=>nfItem(f,cnt)).join('')}`;if(rec)rec+=`<p class="mute" style="margin:14px 0 0"><b>All foods</b></p>`}
- el.innerHTML=(g==='out'&&!q?OUTX:'')+rec+(fs.map(f=>nfItem(f,cnt)).join('')||'<p class="empty">No match. Add it as a custom food.</p>')+`<button class="btn wide" style="margin-top:12px" data-a="nfCx">+ Custom food</button>`}
+ el.innerHTML=(g==='out'&&!q&&!calOn()?OUTX:'')+rec+(fs.map(f=>nfItem(f,cnt)).join('')||'<p class="empty">No match. Add it as a custom food.</p>')+`<button class="btn wide" style="margin-top:12px" data-a="nfCx">+ Custom food</button>`}
 function cxForm(){return `<div class="card" style="margin-top:10px;display:grid;gap:8px"><b>Custom food</b><input class="f" id="cfn" placeholder="Name" value="${esc(NF.q)}"><input class="f" id="cfs" placeholder="Serving, e.g. 1 cup"><select class="f" id="cfg">${NG.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><div class="row"><input class="f sp" id="cfp" inputmode="decimal" placeholder="Protein g" style="width:0"><input class="f sp" id="cfsf" inputmode="decimal" placeholder="Sat fat g (optional)" style="width:0"></div>
  <div class="row"><span class="sp">List</span>${[['f','Free'],['c','Counted']].map(([v,l])=>`<button class="chip ${NF.cl===v?'on':''}" data-a="cfList" data-v="${v}">${l}</button>`).join('')}</div>${NF.cl==='c'?`<div class="row"><span class="sp">Squares per serving</span><button class="ib" data-a="cfSq" data-d="-1">−</button><b style="min-width:40px;text-align:center">${NF.csq}</b><button class="ib" data-a="cfSq" data-d="1">+</button></div>`:''}
  <p class="mute" style="margin:4px 0 0">Tag what's in it so diet and allergy filters work</p><div class="opt">${FLL.map(([c,l])=>`<button class="chip ${NF.fl.includes(c)?'on':''}" data-a="cfFl" data-c="${c}">${l}</button>`).join('')}</div><div class="row"><button class="btn sp" data-a="nfCxNo">Cancel</button><button class="btn pri sp" data-a="cfSave">Save and log</button></div></div>`}
@@ -121,7 +125,7 @@ function naDraw(){const f=fBy(NA.id);$('#modal').innerHTML=`<div class="ov"><div
  <div style="display:grid;gap:10px"><button class="btn wide" style="min-height:60px;flex-direction:column;align-items:flex-start;padding:10px 16px" data-a="naFree"><span style="font-size:17px">Free</span><span class="mute" style="font-weight:400">Logged for protein, never limited</span></button>
  <div class="card" style="display:grid;gap:10px;margin:0"><div><b style="font-size:17px">Counted</b><span class="mute" style="display:block">Costs squares from your weekly bank</span></div><div class="row"><span class="sp">Squares per ${esc(f.s||'serving')}</span><button class="ib" data-a="naSq" data-d="-1" aria-label="Fewer">−</button><b style="min-width:44px;text-align:center">${NA.sq}</b><button class="ib" data-a="naSq" data-d="1" aria-label="More">+</button></div><button class="btn pri" data-a="naCount">Counted</button></div></div>
  <button class="btn wide" style="margin-top:12px" data-a="naCancel">Cancel</button></div></div>`}
-function nLogFood(fid,ret){const f=fBy(fid);if(!listOf(f)){naOpen(fid,ret);return}nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n+(listOf(f)==='c'?' · '+fmtSq(sqOf(f))+' sq':''))}
+function nLogFood(fid,ret){const f=fBy(fid);if(calOn()){nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n);return}if(!listOf(f)){naOpen(fid,ret);return}nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n+(listOf(f)==='c'?' · '+fmtSq(sqOf(f))+' sq':''))}
 
 /* screens */
 const nbar=(v,mx)=>`<div class="nbar"><i style="width:${mx?Math.min(100,v/mx*100):0}%"></i></div>`;
@@ -133,6 +137,7 @@ function nSugg(k,T,tg){const out=[],today=k===dk(Date.now()),plant=!meatEater();
  return out.join('')}
 const WHY=[['cal','Why calories aren\'t shown'],['free','Why some foods are free'],['week','Why the bank is weekly'],['dens','What the colours mean'],['scan','How scans adjust the bank']];
 function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutrition</b><p class="mute" style="margin:4px 0 10px">Two quick steps: your diet and a protein target.</p><button class="btn pri" data-a="nSetup">Set up</button></div>`;if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food, protein and your weekly bank.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
+ if(calOn())return vKcal();
  if(NV==='set')return vNutSet();if(NV==='lists')return vNutLists();
  const today=dk(Date.now());if(!ND||ND>today)ND=today;const k=ND,N=S.nut,T=dTot(k),tg=pTgt(),E=nList(k),bs=bankState(k);
  const lbl=k===today?'Today':k===dkAdd(today,-1)?'Yesterday':(()=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})})();
@@ -144,17 +149,17 @@ function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutr
  <div class="nstat"><div><div class="row" style="font-size:14px"><span class="sp">Vegetables</span><b>${r1(T.v)}</b></div><div class="ndots">${ndots(T.v,5,'f')}</div></div><div><div class="row" style="font-size:14px"><span class="sp">Fruit</span><b>${r1(T.u)}</b></div><div class="ndots">${ndots(T.u,3,'fu')}</div></div></div></div>
  <p class="pnx" style="margin:12px 0 0">${st}</p></div>
  <div class="npanel"><div class="row" style="align-items:flex-end"><div class="sp"><span class="pnx" style="display:block">${k===today?"Today's":"That day's"} share</span><b class="bkh">${shareTxt}</b><span class="pnx" style="margin-left:6px">squares</span></div><span class="pnx" style="text-align:right">${leftTxt}<br>${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' (first week, prorated)':''}</span></div>${bankStrip(bs)}</div>
- <div class="row" style="margin-bottom:6px"><button class="btn sp" data-a="nSwig">+ Swig of milk</button><button class="btn sp" data-a="nQuick" data-id="strc">+ String cheese</button></div><button class="btn sm" style="margin-bottom:12px" data-a="freeList">See your Free foods</button>
+ <div class="row" style="margin-bottom:12px"><button class="btn sp" data-a="nSwig">+ Swig of milk</button><button class="btn sp" data-a="nQuick" data-id="strc">+ String cheese</button></div>
  ${N.chol?`<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat</span><b>${r1(T.sf)} g</b></div>${nbar(T.sf,13)}<p class="mute" style="margin:6px 0 0;font-size:13px">Information only. For scale, the American Heart Association's suggestion works out to about 13 g on a 2,000-calorie day.</p></div>`:''}
  ${nSugg(k,T,tg)}
  <div class="card">${E.length?E.map(e=>{const f=fBy(e.f),out=f.g==='out',sq=eSq(e);return `<div class="nrow">${ddot(f)}<div class="sp"><div style="font-weight:500">${esc(f.n)}</div><div class="mute" style="font-size:13px">${e.sw?`Swig · ${r1(e.q*8)} fl oz`:out?'Meal out':`${r1(e.q)} × ${esc(f.s)}`}${f.p?' · '+r1(f.p*(out?1:e.q))+' g protein':''} · ${listOf(f)==='c'?fmtSq(sq)+' sq':listOf(f)==='f'?'Free':'Unsorted'}</div></div><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="-1" aria-label="Less">−</button><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="1" aria-label="More">+</button></div>`}).join(''):'<p class="mute" style="margin:0 0 4px">Nothing logged.</p>'}<button class="btn pri wide" style="margin-top:10px" data-a="nAddOpen">Add food</button></div>
  <h2>How this works</h2><div class="opt">${WHY.map(([v,l])=>`<button class="chip" data-a="why" data-v="${v}">${l}</button>`).join('')}</div>`}
-const nNav=()=>`<div class="chips" style="padding-top:0">${[['day','Today'],['lists','My foods'],['set','Diet & settings']].map(([v,l])=>`<button class="chip ${NV===v?'on':''}" data-a="nView" data-v="${v}">${l}</button>`).join('')}</div>`;
+const nNav=()=>`<div class="chips" style="padding-top:0">${(calOn()?[['day','Today'],['wt','Weight'],['set','Settings']]:[['day','Today'],['lists','My foods'],['set','Diet & settings']]).map(([v,l])=>`<button class="chip ${NV===v?'on':''}" data-a="nView" data-v="${v}">${l}</button>`).join('')}</div>`;
 function vNutLists(){const q=NM.q.trim().toLowerCase(),fs=fAll().filter(f=>allowed(f)&&(!q||f.n.toLowerCase().includes(q))),cat=f=>hidden(f)?'h':listOf(f)||'u',pick=fs.filter(f=>cat(f)===NM.f),cnt={f:0,c:0,u:0,h:0};fs.forEach(f=>cnt[cat(f)]++);
  return nNav()+`<p class="mute" style="margin:4px 0 10px">Free foods are logged for protein and never limited. Counted foods cost squares from your weekly bank. Tap a list to move a food; set squares with − and +. Hidden foods don't show up when you add food.</p><input class="f" data-f="nmq" id="nmq" value="${esc(NM.q)}" placeholder="Search foods" autocomplete="off"><div class="chips">${[['c','Counted'],['f','Free'],['u','Not sorted yet'],['h','Hidden']].map(([v,l])=>`<button class="chip ${NM.f===v?'on':''}" data-a="nmF" data-v="${v}">${l} · ${cnt[v]}</button>`).join('')}</div>
  <div class="card" id="nml">${pick.map(f=>{const l=listOf(f);return `<div class="nrow">${ddot(f)}<div class="sp"><div style="font-weight:500">${esc(f.n)}</div><div class="mute" style="font-size:13px">${esc(f.s)}</div></div>${l==='c'?`<button class="ib" data-a="nmSq" data-id="${f.id}" data-d="-1" aria-label="Fewer squares">−</button><b style="min-width:34px;text-align:center">${sqOf(f)}</b><button class="ib" data-a="nmSq" data-id="${f.id}" data-d="1" aria-label="More squares">+</button>`:''}${hidden(f)?`<button class="btn sm" data-a="nmHide" data-id="${f.id}">Unhide</button>`:`<button class="btn sm" data-a="nmMove" data-id="${f.id}">${l==='f'?'→ Counted':l==='c'?'→ Free':'Free'}</button>${l?'':`<button class="btn sm" data-a="nmMove" data-id="${f.id}" data-v="c">Counted</button>`}<button class="ib" data-a="nmHide" data-id="${f.id}" aria-label="Hide ${esc(f.n)}" title="Hide">×</button>`}</div>`}).join('')||'<p class="mute" style="margin:0">Nothing here.</p>'}</div>`}
 function vNutSet(){const N=S.nut,DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
- return nNav()+`<h2 style="margin-top:6px">Weekly bank</h2><div class="card" style="display:grid;gap:12px"><div class="row"><span class="sp">Squares a week<span class="mute" style="display:block;font-size:13px">${r1(bankSize()/7)} a day on average</span></span><button class="ib" data-a="nBank" data-d="-1" aria-label="Fewer">−</button><b style="min-width:40px;text-align:center">${bankSize()}</b><button class="ib" data-a="nBank" data-d="1" aria-label="More">+</button></div>
+ return nNav()+`<h2 style="margin-top:6px">Tracking style</h2><div class="card">${planPick()}</div><h2>Weekly bank</h2><div class="card" style="display:grid;gap:12px"><div class="row"><span class="sp">Squares a week<span class="mute" style="display:block;font-size:13px">${r1(bankSize()/7)} a day on average</span></span><button class="ib" data-a="nBank" data-d="-1" aria-label="Fewer">−</button><b style="min-width:40px;text-align:center">${bankSize()}</b><button class="ib" data-a="nBank" data-d="1" aria-label="More">+</button></div>
  <label class="row"><span class="sp">Week starts on</span><select class="f" style="width:auto" data-f="nws">${DN.map((d,i)=>`<option value="${i}" ${(N.ws||0)===i?'selected':''}>${d}</option>`).join('')}</select></label>
  <label class="row"><span class="sp">Default surgery recovery window<span class="mute" style="display:block;font-size:13px">Scans inside it are charted but don't change the bank</span></span><select class="f" style="width:auto" data-f="nrecw">${[2,4,6,8,10,12,16,24].map(w=>`<option value="${w}" ${(N.recw||8)===w?'selected':''}>${w} weeks</option>`).join('')}</select></label>
  <button class="btn sm" data-a="nView" data-v="lists" style="justify-self:start">Edit Free and Counted foods</button></div>
@@ -167,18 +172,18 @@ free:`<p><b>Protein</b> fills you up more than fat or carbs per calorie. In Weig
 week:`<p>Fat gain or loss follows your balance over weeks, not single days. A weekly bank lets a meal out or a treat night borrow from the rest of the week instead of breaking a rule.</p><p>Research on "flexible" versus "rigid" eating control (Westenhoefer 1999, observational) found all-or-nothing rules went with more overeating episodes, and flexible limits with less.</p><p>How it moves: every day starts with the same share. Spending over today's share spills into the following days, shown greyed out ahead of time. Squares you don't use spread across the days left. The big number is your share for today: squares left this week divided by the days left.</p>`,
 dens:`<p>Each food's dot shows its protein density: grams of protein per 100 calories.</p><p><b>Green</b>, 8 g or more, means at least about a third of its energy is protein: chicken breast, tuna, whey, egg whites, nonfat Greek yogurt. <b>Yellow</b>, 4–8 g: whole eggs, fattier meat, cheese, lentils. <b>Red</b>, under 4 g: bread, rice, pasta, sweets, nuts, oils, and most fruit.</p><p>The colour is only about protein. Free vegetables and fruit can show yellow or red and are still free.</p>`,
 scan:`<p>Past scans you upload are charted but change nothing. Tapping <b>All past scans uploaded</b> on the Body tab makes them the baseline. Each later scan is compared with the previous usable one:</p><p>• Fat mass steady or down and lean mass up: bank unchanged.<br>• Fat mass up: bank −5 squares a week.<br>• Lean mass down while fat drops: bank +5 squares a week.<br>• Anything else: unchanged.</p><p>"Steady" means a change under 1 lb (0.45 kg), about the size of normal scan-to-scan variation.</p><p>A comparison only counts if logging was consistent between the two scans: at least half the weeks, and at least two, with food logged on 4 or more days. Sparse weeks are skipped, never read as low-square weeks.</p><p><b>Surgery markers</b>: swelling and fluid read as lean mass on a DEXA scan, and recovery changes activity, so scans inside a recovery window are charted (shaded) but never used. The comparison jumps from the last scan before the surgery to the first scan after recovery.</p>`};
-function freeOpen(){const fs=fAll().filter(f=>allowed(f)&&!hidden(f)&&listOf(f)==='f'),G=NG.map(([g,l])=>[l,fs.filter(f=>f.g===g)]).filter(x=>x[1].length);
- $('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><h2>Your Free foods</h2><p class="mute" style="margin-top:-4px">Logged for protein, never limited. Change any of them in My foods.</p>${G.map(([l,x])=>`<p class="mute" style="margin:12px 0 4px"><b>${l}</b></p><div style="font-size:15px;line-height:1.6">${x.map(f=>esc(f.n)).join(' · ')}</div>`).join('')}<div class="row" style="margin-top:16px"><button class="btn sp" data-a="closeM">Close</button><button class="btn pri sp" data-a="nView" data-v="lists" data-lf="f">Edit in My foods</button></div></div></div>`}
 function whyOpen(v){const t=WHY.find(x=>x[0]===v);$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><h2>${t?t[1]:''}</h2><div style="font-size:16px;line-height:1.55">${WHYT[v]||''}</div><button class="btn wide" style="margin-top:12px" data-a="closeM">Close</button></div></div>`}
 
 async function nutClick(a,b){
+ if(await calClick(a,b))return true;
+ if(a==='nPlan'){const v=b.dataset.v;S.nut.plan=v;saveNut();if(NB&&!NB.only){NB.step=1;nbDraw();return true}if(v==='cal'&&!calTarget()){NB={step:0,only:['cal']};nbDraw();return true}NV='day';render();toast(v==='cal'?'Calorie tracking':"Seth's plan");return true}
  if(a==='why'){whyOpen(b.dataset.v);return true}
  if(a==='nSetup'){nbOpen();return true}
  if(a==='nNo'){S.nut=nBase();saveNut();render();return true}
  if(a==='nbNext'){NB.step++;nbDraw();return true}
  if(a==='nbBack'){NB.step=Math.max(0,NB.step-1);nbDraw();return true}
- if(a==='nbSkip'){if(!S.nut.set)S.nut.on=0;saveNut();NB=null;closeM();render();return true}
- if(a==='nbDone'){S.nut.on=1;S.nut.set=1;if(!S.nut.start)S.nut.start=dk(Date.now());saveNut();NB=null;closeM();ND=null;NV='day';go('food');return true}
+ if(a==='nbSkip'){if(NB.only){S.nut.plan='seth';saveNut();NB=null;closeM();render();return true}if(!S.nut.set)S.nut.on=0;saveNut();NB=null;closeM();render();return true}
+ if(a==='nbDone'){if(NB.only){NB=null;closeM();NV='day';render();return true}S.nut.on=1;S.nut.set=1;if(!S.nut.start)S.nut.start=dk(Date.now());saveNut();NB=null;closeM();ND=null;NV='day';go('food');return true}
  if(a==='nOnOff'){if(b.dataset.v==='on'){if(S.mode==='w'){S.mode='b';saveMeta()}if(!S.nut||!S.nut.set)nbOpen();else{S.nut.on=1;saveNut();render()}}else if(S.nut){S.nut.on=0;saveNut();render()}return true}
  if(a==='nOff'){if(await ask('Turn off nutrition tracking? Your food log and settings are kept.','Turn off')){S.nut.on=0;saveNut();if(S.mode!=='n'){S.mode='w';saveMeta()}NV='day';go('workout')}return true}
  if(a==='nSet'){NV='set';render();window.scrollTo(0,0);return true}
@@ -202,7 +207,6 @@ async function nutClick(a,b){
  if(a==='naCancel'){const ret=NA&&NA.ret;NA=null;if(ret==='nf')nfDraw();else closeM();return true}
  if(a==='nmF'){NM.f=b.dataset.v;render();return true}
  if(a==='nmHide'){const f=fBy(b.dataset.id),H=S.nut.hide||(S.nut.hide={});H[f.id]=!hidden(f);saveNut();render();toast(`${f.n} ${H[f.id]?'hidden':'back on your list'}`);return true}
- if(a==='freeList'){freeOpen();return true}
  if(a==='nmMove'){const f=fBy(b.dataset.id),l=listOf(f),L=S.nut.lists||(S.nut.lists={});L[f.id]=b.dataset.v||(l==='f'?'c':l==='c'?'f':'f');saveNut();render();toast(`${f.n} → ${L[f.id]==='f'?'Free':'Counted'}`);return true}
  if(a==='nmSq'){const f=fBy(b.dataset.id),Q=S.nut.sq||(S.nut.sq={});Q[f.id]=Math.max(.25,Math.round((sqOf(f)+(+b.dataset.d)*.25)*100)/100);saveNut();render();return true}
  if(a==='nfCx'){NF.cx=true;NF.fl='';NF.cl='c';NF.csq=1;nfList();return true}
@@ -215,7 +219,7 @@ async function nutClick(a,b){
   if(!allowed(f)){toast('Saved, but hidden by your diet settings ('+BL[nBlock(f)]+')');nfDraw();return true}
   nAdd(ND,f.id,1);render();nfDraw();toast('Saved and logged '+f.n);return true}
  return false}
-function nutField(f,t){if(f==='nfq'){NF.q=t.value;nfList();return true}
+function nutField(f,t){if(calField(f,t))return true;if(f==='nfq'){NF.q=t.value;nfList();return true}
  if(f==='nmq'){NM.q=t.value;const pos=t.selectionStart;render();const e=$('#nmq');if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}return true}
  if(f==='nbw'){S.nut.bw=t.value;S.nut.bwu=S.units;S.bw=t.value;S.bwu=S.units;saveMeta();saveNut();const e=$('#nbwt');if(e)e.innerHTML=ptxt();return true}
  if(f==='nws'){S.nut.ws=+t.value;saveNut();render();return true}

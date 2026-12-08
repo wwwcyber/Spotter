@@ -19,6 +19,7 @@ let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put(
  if(got.body&&got.body.b){S.body=got.body.b;SCANS=null;BKEY=null}else if(S.body&&(S.body.enc||(S.body.scans||[]).length))put('body',{b:S.body});
  if(got.posture&&got.posture.p)S.pos=got.posture.p;else if(S.pos.sess.length||S.pos.checks.length||S.pos.holds.length||S.pos.level)savePos();
  if(got.nut&&got.nut.n)S.nut=got.nut.n;else if(S.nut)saveNut();
+ if(got.wlog&&got.wlog.w)S.wlog=got.wlog.w;else if(S.wlog&&Object.keys(S.wlog).length)put('wlog',{w:S.wlog});
  {const nl={},mo=new Set(),loc=S.nlog||{};for(const k in got)if(k.startsWith('nl-')&&got[k].d)Object.assign(nl,got[k].d);for(const d in loc)if(!nl[d]){nl[d]=loc[d];mo.add(d)}S.nlog=nl;mo.forEach(saveNL)}
  const ids=new Set();const cloud=[];for(const k in got)if(k.startsWith('w-')&&got[k].w){cloud.push(got[k].w);ids.add(got[k].w.id)}
  for(const w of S.workouts)if(!ids.has(w.id)){cloud.push(w);put('w-'+w.id,{w})}

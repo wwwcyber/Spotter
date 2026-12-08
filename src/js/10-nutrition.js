@@ -138,7 +138,7 @@ function nSugg(k,T,tg){const out=[],today=k===dk(Date.now()),plant=!meatEater();
   if(gap>(wOn()?25:20)&&(plant||short)){const pw=wOn()?powPick()[0]:null,fd=proFoods().filter(f=>!pw||f.id!==pw.id).slice(0,3);
    out.push(`<div class="card nsug"><b>${Math.round(gap)} g protein to go</b><p class="mute" style="margin:4px 0 8px">${plant?'Meat-free days often run short.':'Short of your target three days running.'}${pw?' A scoop of powder is the quickest way to close the gap.':''}</p><div class="opt">${[pw,...fd].filter(Boolean).map(f=>`<button class="chip" data-a="nQuick" data-id="${f.id}">+ ${esc(f.n)} · ${f.p} g</button>`).join('')}</div></div>`)}}
  return out.join('')}
-const WHY=[['plan',"Seth's plan, in full"],['cal','Why calories aren\'t shown'],['free','Why some foods are free'],['week','Why the bank is weekly'],['dens','What the colours mean'],['scan','How scans adjust the bank']];
+const WHY=[['plan',"Seth's plan explained"],['cal','Why calories aren\'t shown'],['free','Why some foods are free'],['week','Why the bank is weekly'],['dens','What the colours mean'],['scan','How scans adjust the bank']];
 function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutrition</b><p class="mute" style="margin:4px 0 10px">Two quick steps: your diet and a protein target.</p><button class="btn pri" data-a="nSetup">Set up</button></div>`;if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food, protein and your weekly bank.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
  if(calOn())return vKcal();
  if(NV==='set')return vNutSet();if(NV==='lists')return vNutLists();if(NV==='tr')return vTrends();

@@ -10,7 +10,7 @@ const wOn=()=>S.mode!=='n';
 const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',plan:'seth',cal:{},lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
 const fAll=()=>FD.concat((S.nut&&S.nut.custom)||[]);
 const shakeF=g=>({id:'pshk-'+g,n:`Protein shake, ${g} g`,s:'1 shake',g:'pro',p:g,k:Math.round(g*5.3),sf:.5,fs:0,fl:'dw'});
-const shakeG=()=>Math.max(5,n((S.nut||{}).shakeG)||30);
+const shakeG=()=>Math.max(1,n((S.nut||{}).shakeG)||30);
 const fBy=id=>fAll().find(f=>f.id===id)||(/^pshk-\d+$/.test(id)?shakeF(+id.slice(5)):null)||{id,n:'Unknown food',s:'',g:'oth',p:0,k:0,sf:0,fs:0,fl:''};
 const has=(f,c)=>f.fl.includes(c);
 const meatEater=()=>!['pesc','veg','vegan'].includes(S.nut.diet);
@@ -141,7 +141,7 @@ function nLogFood(fid,ret){const f=fBy(fid);if(calOn()){nAdd(ND,fid,1);render();
 
 /* protein shake amount (hold the shake button) */
 let SHK=30;
-function shakeOpen(g){SHK=g;$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><h2>Protein per shake</h2><div class="row" style="justify-content:center;gap:18px;margin:6px 0 12px"><button class="ib" data-a="shG" data-v="${g-5}" aria-label="5 g less">−</button><b class="bkh" style="color:inherit;min-width:90px;text-align:center">${g} g</b><button class="ib" data-a="shG" data-v="${g+5}" aria-label="5 g more">+</button></div><div class="opt" style="justify-content:center">${[15,20,25,30,40,50].map(v=>`<button class="chip ${v===g?'on':''}" data-a="shG" data-v="${v}">${v} g</button>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:13px">The button keeps this amount until you change it. Protein shakes are free in Seth's plan.</p><div class="row" style="margin-top:14px"><button class="btn sp" data-a="shSave">Save</button><button class="btn pri sp" data-a="shLog">Save and add</button></div></div></div>`}
+function shakeOpen(g){SHK=g;$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><h2>Protein per shake</h2><div class="row" style="justify-content:center;gap:18px;margin:6px 0 12px"><button class="ib" data-a="shG" data-v="${g-1}" aria-label="1 g less">−</button><b class="bkh" style="color:inherit;min-width:90px;text-align:center">${g} g</b><button class="ib" data-a="shG" data-v="${g+1}" aria-label="1 g more">+</button></div><div class="opt" style="justify-content:center">${[15,20,25,30,40,50].map(v=>`<button class="chip ${v===g?'on':''}" data-a="shG" data-v="${v}">${v} g</button>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:13px">The button keeps this amount until you change it. Protein shakes are free in Seth's plan.</p><div class="row" style="margin-top:14px"><button class="btn sp" data-a="shSave">Save</button><button class="btn pri sp" data-a="shLog">Save and add</button></div></div></div>`}
 
 /* screens */
 const nbar=(v,mx)=>`<div class="nbar"><i style="width:${mx?Math.min(100,v/mx*100):0}%"></i></div>`;
@@ -235,7 +235,7 @@ async function nutClick(a,b){
  if(a==='nQuick'){nLogFood(b.dataset.id,'');return true}
  if(trClick(a,b))return true;
  if(a==='nShakeSet'){shakeOpen(shakeG());return true}
- if(a==='shG'){shakeOpen(Math.max(5,Math.min(80,+b.dataset.v)));return true}
+ if(a==='shG'){shakeOpen(Math.max(1,Math.min(100,+b.dataset.v)));return true}
  if(a==='shSave'||a==='shLog'){S.nut.shakeG=SHK;saveNut();closeM();if(a==='shLog'){nLogFood('pshk-'+SHK,'');return true}render();toast(`Shake set to ${SHK} g`);return true}
  if(a==='nSwig'){if(!S.nut.swig)S.nut.swig={h:[]};logSwig();render();toast(`Swig logged · ${r1(swigSize()*8)} fl oz`);return true}
  if(a==='nAdj'){nAdj(ND,b.dataset.i,+b.dataset.d);render();return true}

@@ -32,7 +32,7 @@ function defList(f){if(has(f,'x'))return'c';if(FREE0.has(f.id))return'f';if(f.id
  if(f.g==='drink')return f.k<=5?'f':'c';
  if(['grain','treat','fat'].includes(f.g))return'c';return''}
 const HIDE0=new Set(['okra','tempeh','eggp','bokc','sard','mack','trout','wfish','shrimp','ffish','fshrimp','lamb','saus','csaus','turk','grturk','whey','casein','eggpw','soypw','blendpw','peapw','ricepw','gcookie4']);
-const hidden=f=>{const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&HIDE0.has(f.id)};
+const hidden=f=>{if(f.id==='vegany'&&wwOn())return true;const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&HIDE0.has(f.id)};
 const listOf=f=>wwOn()?(((S.nut.wl)||{})[f.id]||(wwZero(f)?'f':'c')):has(f,'x')?'c':((S.nut&&S.nut.lists)||{})[f.id]||defList(f);
 const sqOf=f=>{if(wwOn()){const w=(S.nut.wp||{})[f.id];return w!=null?w:wwPts(f)}const o=((S.nut&&S.nut.sq)||{})[f.id];return o!=null?o:f.sq!=null?f.sq:SQ0[f.id]!=null?SQ0[f.id]:Math.round((f.k||0)/25)/4};
 const kcalOf=f=>f.k||(f.sq?f.sq*100:0);

@@ -14,7 +14,7 @@ function vegCard(k,T){const E=nList(k),kinds=[...new Set(E.map(e=>e.f))].map(fBy
  const wk=new Set();nDays(7).forEach(d=>nList(d).forEach(e=>{const f=fBy(e.f);if(has(f,'v')&&f.id!=='vegany')wk.add(f.id)}));
  return `<div class="card"><div class="row"><b class="sp">Vegetables</b><b>${r1(T.v)}<span class="mute" style="font-weight:400"> of 5 servings</span></b></div>${nbar(T.v,5)}
  <p class="mute" style="margin:6px 0 8px;font-size:13px">${kinds.length?esc(kinds.map(f=>f.n).join(' · ')):'None logged by name yet'} · ${wk.size} kind${wk.size===1?'':'s'} this week</p>
- <div class="opt"><button class="chip on" data-a="nQuick" data-id="vegany">+ Any vegetable</button>${rec.map(f=>`<button class="chip" data-a="nQuick" data-id="${f.id}">+ ${esc(f.n)}</button>`).join('')}</div></div>`}
+ <div class="opt">${wwOn()?'':'<button class="chip on" data-a="nQuick" data-id="vegany">+ Any vegetable</button>'}${rec.map(f=>`<button class="chip" data-a="nQuick" data-id="${f.id}">+ ${esc(f.n)}</button>`).join('')}</div></div>`}
 
 /* Trends */
 function nWin(n){const days=nDays(n),o={days,logged:[],ent:[]};days.forEach(d=>{const L=nList(d);if(L.length){o.logged.push(d);L.forEach(e=>o.ent.push({d,e,f:fBy(e.f)}))}});return o}

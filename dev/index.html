@@ -1054,8 +1054,7 @@ function nbOpen(){if(!S.nut)S.nut=nBase();if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.b
 function nbDraw(){const s=NB.step,N=S.nut;let body='';
  if(s===0)body=`<h2>Your diet</h2>`+secDiet();
  if(s===1)body=`<h2>Protein target</h2>`+secPro();
- if(s===2)body=`<h2>Limits</h2><div style="display:grid;gap:12px">${secLims()}${secKcal()}${N.chol?secChol():''}</div>`;
- $('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><p class="mute" style="margin:0 0 -6px">Nutrition setup · ${s+1} of 3</p>${body}<div class="row" style="margin-top:16px">${s?'<button class="btn sp" data-a="nbBack">Back</button>':'<button class="btn sp" data-a="nbSkip">Not now</button>'}${s===2?'<button class="btn pri sp" data-a="nbDone">Start tracking</button>':'<button class="btn pri sp" data-a="nbNext">Next</button>'}</div></div></div>`}
+ $('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><p class="mute" style="margin:0 0 -6px">Nutrition setup · ${s+1} of 2</p>${body}<div class="row" style="margin-top:16px">${s?'<button class="btn sp" data-a="nbBack">Back</button>':'<button class="btn sp" data-a="nbSkip">Not now</button>'}${s===1?'<button class="btn pri sp" data-a="nbDone">Start tracking</button>':'<button class="btn pri sp" data-a="nbNext">Next</button>'}</div></div></div>`}
 
 /* food picker */
 function nfOpen(){NF={q:'',g:'all',cx:false,fl:''};nfDraw()}
@@ -1093,7 +1092,7 @@ function nTips(){const N=S.nut,t=[];
  if(N.alg.length)t.push('<b>Allergies</b>: filtering depends on these tags. Read labels.');
  if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
  return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
-function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutrition</b><p class="mute" style="margin:4px 0 10px">Three quick steps: your diet, a protein target and weekly limits.</p><button class="btn pri" data-a="nSetup">Set up</button></div>`;if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food and see protein, produce and weekly limits.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
+function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutrition</b><p class="mute" style="margin:4px 0 10px">Two quick steps: your diet and a protein target. Limits are under Diet & settings.</p><button class="btn pri" data-a="nSetup">Set up</button></div>`;if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food and see protein, produce and weekly limits.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
  if(NV==='set')return vNutSet();if(NV==='likes')return vNutLikes();
  const today=dk(Date.now());if(!ND||ND>today)ND=today;const k=ND,N=S.nut,T=dTot(k),W=wTally(k),tg=pTgt(),L=lims(),E=(S.nlog||{})[k]||[];
  const lbl=k===today?'Today':k===dkAdd(today,-1)?'Yesterday':(()=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})})();

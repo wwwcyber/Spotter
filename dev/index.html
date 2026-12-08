@@ -879,9 +879,9 @@ function suggestRepl(id,skip){const ex=exBy(id),mine=yours(),out=[];(REPL[id]||[
 function doSwap(i,id){const A=S.active,it=A.items[i];if(id===it.ex)return;if(!it.base)it.base=it.ex;it.ex=id;it.sets=it.sets.map(s=>s.done?s:newSet('',s.tr||'',s.t==='w'?'n':s.t));it.fb=null;const need=defSets(id),wk=it.sets.filter(x=>x.t!=='w');for(let k=wk.length;k<need;k++){const l=wk[wk.length-1]||newSet();it.sets.push(newSet('',l.tr||'',l.t==='w'?'n':l.t))}if(A.mid&&S.meso.on)plan(it,A.mw,null);saveActive()}
 /* ---------- render ---------- */
 const TITLES={settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'History',exercises:'Exercises',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
-function render(){const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V=nutOn()?'food':'extras';
+function render(){const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
  m.innerHTML=V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail();
- document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutOn();$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
+ document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutTab();$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',wk:'history',ex:sub2==='wk'?'history':sub2||'exercises'}[V]||V;
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));
  const f=$('#fig');if(f){ro.observe(f);drawChart()}}
@@ -1085,7 +1085,7 @@ function nTips(){const N=S.nut,t=[];
  if(N.alg.length)t.push('<b>Allergies</b>: filtering depends on these tags. Read labels.');
  if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
  return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
-function vFood(){if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food and see protein, produce and weekly limits.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
+function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutrition</b><p class="mute" style="margin:4px 0 10px">Three quick steps: your diet, a protein target and weekly limits.</p><button class="btn pri" data-a="nSetup">Set up</button></div>`;if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food and see protein, produce and weekly limits.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
  if(NV==='set')return vNutSet();if(NV==='likes')return vNutLikes();
  const today=dk(Date.now());if(!ND||ND>today)ND=today;const k=ND,N=S.nut,T=dTot(k),W=wTally(k),tg=pTgt(),L=lims(),E=(S.nlog||{})[k]||[];
  const lbl=k===today?'Today':k===dkAdd(today,-1)?'Yesterday':(()=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})})();
@@ -1120,7 +1120,7 @@ async function nutClick(a,b){
  if(a==='nbSkip'){if(!S.nut.set)S.nut.on=0;saveNut();NB=null;closeM();render();return true}
  if(a==='nbDone'){S.nut.on=1;S.nut.set=1;saveNut();NB=null;closeM();ND=null;NV='day';go('food');return true}
  if(a==='nOnOff'){if(b.dataset.v==='on'){if(S.mode==='w'){S.mode='b';saveMeta()}if(!S.nut||!S.nut.set)nbOpen();else{S.nut.on=1;saveNut();render()}}else if(S.nut){S.nut.on=0;saveNut();render()}return true}
- if(a==='nOff'){if(await ask('Turn off nutrition tracking? Your food log and settings are kept.','Turn off')){S.nut.on=0;saveNut();NV='day';go('workout')}return true}
+ if(a==='nOff'){if(await ask('Turn off nutrition tracking? Your food log and settings are kept.','Turn off')){S.nut.on=0;saveNut();if(S.mode!=='n'){S.mode='w';saveMeta()}NV='day';go('workout')}return true}
  if(a==='nSet'){NV='set';render();window.scrollTo(0,0);return true}
  if(a==='nView'){NV=b.dataset.v;if(NV==='likes'&&!S.nut.seen){S.nut.seen=1;saveNut()}render();window.scrollTo(0,0);return true}
  if(a==='nBackDay'){NV='day';render();window.scrollTo(0,0);return true}
@@ -1156,10 +1156,11 @@ function nutField(f,t){if(f==='nfq'){NF.q=t.value;nfList();return true}
 /* ---------- mode, settings, reset ---------- */
 const fresh=()=>!S.ob&&!S.workouts.length&&!S.routines.length;
 function modeOpen(){const f=fresh();$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>${f?'Welcome to Spotter':'What do you use Spotter for?'}</h2><p class="mute" style="margin-top:-4px">${f?'What do you want to use it for? ':''}You can change this any time in Settings.</p><div style="display:grid;gap:10px;margin-top:12px">${[['w','Workouts','Routines, logging, a coach and progress'],['n','Nutrition','A food log built around vegetables, fruit and protein'],['b','Both','Everything']].map(([v,t,d])=>`<button class="btn wide" style="min-height:66px;flex-direction:column;align-items:flex-start;gap:0;padding:10px 16px;text-align:left" data-a="modeSet" data-v="${v}"><span style="font-size:17px">${t}</span><span class="mute" style="font-weight:400">${d}</span></button>`).join('')}</div></div></div>`}
-function nAfterOb(){if(S.mode==='b'&&!(S.nut&&S.nut.set))nbOpen()}
+function nAfterOb(){}
+const nutTab=()=>S.mode==='n'||S.mode==='b'||nutOn();
 function modeSet(v){const f=fresh();S.mode=v;closeM();
  if(v==='w'){saveMeta();render();if(f)obOpen();return}
- if(v==='n'){if(f){S.ob=1;S.nu=1}saveMeta();V='food';ND=null;NV='day';if(S.nut&&S.nut.set){S.nut.on=1;saveNut();render()}else{render();nbOpen()}return}
+ if(v==='n'){if(f){S.ob=1;S.nu=1}saveMeta();V='food';ND=null;NV='day';if(S.nut&&S.nut.set){S.nut.on=1;saveNut()}render();return}
  saveMeta();if(S.nut&&S.nut.set){S.nut.on=1;saveNut()}render();if(f)obOpen();else nAfterOb()}
 function vSettings(){return `<div class="card" style="display:grid;gap:12px"><div><span>Use Spotter for</span><div class="opt">${[['w','Workouts'],['n','Nutrition'],['b','Both']].map(([v,l])=>`<button class="chip ${(S.mode||'w')===v?'on':''}" data-a="modeSet" data-v="${v}">${l}</button>`).join('')}</div></div>${nutOn()?'<button class="btn sm" data-a="nGoSet" style="justify-self:start">Nutrition settings</button>':''}
 <div class="row"><span class="sp">Weight unit</span>${['lb','kg'].map(u=>`<button class="chip ${S.units===u?'on':''}" data-a="units" data-u="${u}">${u}</button>`).join('')}</div>
@@ -1177,7 +1178,7 @@ async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted an
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='askYes'||a==='askNo'){closeM();const r=askRes;askRes=null;r&&r(a==='askYes');return}
- if(a==='tab'){if(b.dataset.v==='food'){ND=null;NV='day'}return go(b.dataset.v)}
+ if(a==='tab'){if(b.dataset.v==='food'){ND=null;NV='day';go('food');if(!(S.nut&&S.nut.set))nbOpen();return}return go(b.dataset.v)}
  if(posClick(a,b))return;
  if(await nutClick(a,b))return;
  if(a==='modeSet'){modeSet(b.dataset.v);return}

@@ -1086,7 +1086,7 @@ function bankState(k){const keys=wkKeys(k),full=bankSize(),st=S.nut.start&&S.nut
  return{keys,B,per:full/7,idx,sp,si,share,today,left:share-today,over:Math.max(0,today-Math.max(0,share)),nd,used:before+today}}
 function bankStrip(bs){if(wwOn())return wwStrip(bs);const ws=S.nut.ws||0,DN=['S','M','T','W','T','F','S'],MAX=12;
  /* pack amounts bottom-up into whole cells; a half square fills half of one cell, and only the top cell can be short */
- const cells=arr=>{const sg=arr.map(([v,c])=>[half(Math.max(0,v)),c]).filter(x=>x[0]>0),tot=sg.reduce((a,x)=>a+x[0],0),nc=Math.ceil(tot-1e-9);let out=[],si=0,rem=sg.length?sg[0][0]:0;
+ const cells=arr=>{const sg=arr.map(([v,c])=>[Math.round(Math.max(0,v)*100)/100,c]).filter(x=>x[0]>0),tot=sg.reduce((a,x)=>a+x[0],0),nc=Math.ceil(tot-1e-9);let out=[],si=0,rem=sg.length?sg[0][0]:0;
   for(let k=0;k<nc;k++){const cap=Math.min(1,tot-k),parts=[];let need=cap;while(need>1e-9&&si<sg.length){const t=Math.min(need,rem);parts.push([t,sg[si][1]]);need-=t;rem-=t;if(rem<=1e-9){si++;rem=si<sg.length?sg[si][0]:0}}out.push({cap,parts})}
   const extra=out.length-MAX;if(extra>0)out=out.slice(0,MAX);
   return out.map(({cap,parts})=>{const top=parts[parts.length-1][1];let acc=0;const inner=parts.slice(0,-1).map(([t,c])=>{const s=`<b class="${c}" style="bottom:${acc/cap*100}%;height:${t/cap*100}%"></b>`;acc+=t;return s}).join('');return `<i class="${top}${cap<1?' h':''}">${inner}</i>`}).join('')+(extra>0?`<em>+${extra}</em>`:'')};

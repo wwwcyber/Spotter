@@ -309,7 +309,7 @@ const sTxt=(k,s)=>k==='t'?(s.w?s.w+(String(s.w).includes(':')?'':' min'):'')+(s.
 const sorted=()=>S.workouts.slice().sort((a,b)=>b.end-a.end);
 function lastMap(){const m={};for(const w of sorted())for(const it of w.items)if(!m[it.ex])m[it.ex]=it.sets;return m}
 /* ---------- persistence ---------- */
-const LSK=/\/dev\//.test(location.pathname)?'spotter.dev':'plates.v1';
+const LSK=/\/dev\//.test(location.pathname)?'spotter.dev':/\/beta\//.test(location.pathname)?'spotter.beta':'plates.v1';
 let lt;function saveLocal(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}},300)}
 try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();

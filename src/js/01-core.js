@@ -1,5 +1,5 @@
 /* ---------- persistence ---------- */
-const LSK=/\/dev\//.test(location.pathname)?'spotter.dev':'plates.v1';
+const LSK=/\/dev\//.test(location.pathname)?'spotter.dev':/\/beta\//.test(location.pathname)?'spotter.beta':'plates.v1';
 let lt;function saveLocal(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}},300)}
 try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();

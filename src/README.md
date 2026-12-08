@@ -8,3 +8,5 @@
 
 `build.py` refuses to build if two files declare the same top-level name, or if the script has a syntax error.
 The main link (`index.html` at the repo root) is the version shared with friends and is not built from here.
+
+`beta/` is the shareable copy of my version (wwwcyber.github.io/Spotter/beta/). It only changes when `python3 release.py` is run after a build, so day-to-day work in `dev/` doesn't reach the people using it. It saves under its own storage key (`spotter.beta`), separate from `dev/` and the main link.

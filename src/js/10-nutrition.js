@@ -16,7 +16,7 @@ function nBlock(f){const N=S.nut,d=N.diet||'omni',x=[];if(d==='vegan')x.push('m'
 const allowed=f=>!nBlock(f);
 const r1=x=>Math.round(x*10)/10;
 const half=x=>Math.round(x*2)/2;
-const fmtSq=x=>{const h=half(x);return(h%1?(h<1?'½':Math.floor(h)+'½'):String(h))};
+const fmtSq=x=>{const q=Math.round(Math.abs(x)*4)/4,w=Math.floor(q),fr=['','¼','½','¾'][Math.round((q-w)*4)];return(x<0&&q?'−':'')+(w||!fr?String(w):'')+fr};
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dkAdd=(k,m)=>{const[y,mo,d]=k.split('-').map(Number);return dk(new Date(y,mo-1,d+m))};
 const wkKeys=k=>{const[y,mo,d]=k.split('-').map(Number),ws=(S.nut&&S.nut.ws)||0,s=-((new Date(y,mo-1,d).getDay()-ws+7)%7);return Array.from({length:7},(_,i)=>dkAdd(k,s+i))};
@@ -25,7 +25,7 @@ function saveNL(k){const m=k.slice(0,7),d={};for(const x in S.nlog||{})if(x.star
 
 /* free and counted lists */
 const FREE0=new Set(['almond','walnut','pumps','nuts','clem','milk1','strc','blueb','strawb','raspb','blackb','melon','kiwi','grapef','lemon','lime','ospray']);
-const SQ0={orange:.5,peach:.5,plum:.5,cant:.5,apple:1,pear:1,banana:1,grape:1,mango:1,cherry:1,pine:1,pinec:1.5,dfruit:.5,ojuice:1,ajuice:1,cjuice:1,gjuice:1.5,lindor:.75,dchoc:1,avotoast:3,gbread:2,mozz:1,olive:1.2,lent:2,bbean:2,kbean:2,chick:2.5,edam:1,lupini:.5,cashew:2,peanut:2,smartb:.75,odrz:.5,butpat:.25,outsh:.75,seaw:.25,pb:2,icecr:3,quesa:4,tamale:3,ramen:4,shin:5,gcookie:3,gcookie4:4,cookie:1};
+const SQ0={orange:.5,peach:.5,plum:.5,cant:.5,apple:1,pear:1,banana:1,grape:1,mango:1,cherry:1,pine:1,pinec:1.5,dfruit:.5,ojuice:1,ajuice:1,cjuice:1,gjuice:1.5,lindor:.75,dchoc:1,avotoast:3,gbread:2,mozz:1,olive:1.2,lent:2,bbean:2,kbean:2,chick:2.5,edam:1,lupini:.5,hummus:1,rchick:1.5,refried:1,cashew:2,peanut:2,smartb:.75,odrz:.5,butpat:.25,outsh:.75,seaw:.25,pb:2,icecr:3,quesa:4,tamale:3,ramen:4,shin:5,gcookie:3,gcookie4:4,cookie:1};
 const LEG=new Set(['lent','bbean','kbean','chick','edam','lupini']);
 function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan'].includes(S.nut&&S.nut.diet)?'f':'c';if(FREE0.has(f.id))return'f';if(f.id in SQ0||f.g==='out'||has(f,'F'))return'c';
  if(f.g==='veg'||f.g==='oth')return'f';

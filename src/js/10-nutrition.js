@@ -9,7 +9,9 @@ const nutOn=()=>!!(S.nut&&S.nut.on)&&S.mode!=='w';
 const wOn=()=>S.mode!=='n';
 const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',plan:'seth',cal:{},lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
 const fAll=()=>FD.concat((S.nut&&S.nut.custom)||[]);
-const fBy=id=>fAll().find(f=>f.id===id)||{id,n:'Unknown food',s:'',g:'oth',p:0,k:0,sf:0,fs:0,fl:''};
+const shakeF=g=>({id:'pshk-'+g,n:`Protein shake, ${g} g`,s:'1 shake',g:'pro',p:g,k:Math.round(g*5.3),sf:.5,fs:0,fl:'dw'});
+const shakeG=()=>Math.max(5,n((S.nut||{}).shakeG)||30);
+const fBy=id=>fAll().find(f=>f.id===id)||(/^pshk-\d+$/.test(id)?shakeF(+id.slice(5)):null)||{id,n:'Unknown food',s:'',g:'oth',p:0,k:0,sf:0,fs:0,fl:''};
 const has=(f,c)=>f.fl.includes(c);
 const meatEater=()=>!['pesc','veg','vegan'].includes(S.nut.diet);
 function nBlock(f){const N=S.nut,d=N.diet||'omni',x=[];if(d==='vegan')x.push('m','f','s','e','d','H');else if(d==='veg')x.push('m','f','s');else if(d==='pesc')x.push('m');if(N.gf)x.push('g');if(N.df)x.push('d');(N.alg||[]).forEach(a=>x.push(a));return x.find(c=>has(f,c))||''}
@@ -137,6 +139,10 @@ function naDraw(){const f=fBy(NA.id);$('#modal').innerHTML=`<div class="ov"><div
  <button class="btn wide" style="margin-top:12px" data-a="naCancel">Cancel</button></div></div>`}
 function nLogFood(fid,ret){const f=fBy(fid);if(calOn()){nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n);return}if(!listOf(f)){naOpen(fid,ret);return}nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n+(listOf(f)==='c'?' · '+fmtSq(sqOf(f))+' '+US():''))}
 
+/* protein shake amount (hold the shake button) */
+let SHK=30;
+function shakeOpen(g){SHK=g;$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><h2>Protein per shake</h2><div class="row" style="justify-content:center;gap:18px;margin:6px 0 12px"><button class="ib" data-a="shG" data-v="${g-5}" aria-label="5 g less">−</button><b class="bkh" style="color:inherit;min-width:90px;text-align:center">${g} g</b><button class="ib" data-a="shG" data-v="${g+5}" aria-label="5 g more">+</button></div><div class="opt" style="justify-content:center">${[15,20,25,30,40,50].map(v=>`<button class="chip ${v===g?'on':''}" data-a="shG" data-v="${v}">${v} g</button>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:13px">The button keeps this amount until you change it. Protein shakes are free in Seth's plan.</p><div class="row" style="margin-top:14px"><button class="btn sp" data-a="shSave">Save</button><button class="btn pri sp" data-a="shLog">Save and add</button></div></div></div>`}
+
 /* screens */
 const nbar=(v,mx)=>`<div class="nbar"><i style="width:${mx?Math.min(100,v/mx*100):0}%"></i></div>`;
 const ndots=(v,mx,c)=>Array.from({length:mx},(_,i)=>`<i class="${v>=i+1?c:''}"></i>`).join('');
@@ -161,7 +167,7 @@ function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutr
  <div class="npanel"><span class="pnx" style="display:block">${k===today?"Today's":"That day's"} share</span><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="bkh">${shareTxt}</b>${bs.share>0?`<span class="pnx">${UN()}</span>`:''}</div><p class="pnx" style="margin:6px 0 0">${leftTxt}</p><p class="pnx" style="margin:2px 0 0;opacity:.8">${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' · first week, prorated':''}</p>${bankStrip(bs)}</div>
  ${vegCard(k,T)}
  ${wwOn()?wwToday(k):''}
- ${/\/beta\//.test(location.pathname)||wwOn()?'':'<div class="row" style="margin-bottom:12px"><button class="btn sp" data-a="nSwig">+ Swig of milk</button><button class="btn sp" data-a="nQuick" data-id="strc">+ String cheese</button></div>'}
+ ${/\/beta\//.test(location.pathname)||wwOn()?'':`<div class="qrow"><button class="btn" data-a="nQuick" data-id="pshk-${shakeG()}" data-lp="nShakeSet">+ ${shakeG()} g protein shake<small>hold to change</small></button><button class="btn" data-a="nSwig">+ Swig of milk</button><button class="btn" data-a="nQuick" data-id="strc">+ String cheese</button></div>`}
  ${N.chol?`<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat</span><b>${r1(T.sf)} g</b></div>${nbar(T.sf,13)}<p class="mute" style="margin:6px 0 0;font-size:13px">Information only. For scale, the American Heart Association's suggestion works out to about 13 g on a 2,000-calorie day.</p></div>`:''}
  ${nSugg(k,T,tg)}
  <div class="card">${E.length?E.map(e=>{const f=fBy(e.f),out=f.g==='out',sq=eSq(e);return `<div class="nrow">${ddot(f)}<div class="sp"><div style="font-weight:500">${esc(f.n)}</div><div class="mute" style="font-size:13px">${e.sw?`Swig · ${r1(e.q*8)} fl oz`:out?'Meal out':`${r1(e.q)} × ${esc(f.s)}`}${f.p?' · '+r1(f.p*(out?1:e.q))+' g protein':''} · ${listOf(f)==='c'?fmtSq(sq)+' '+US():listOf(f)==='f'?LBF():'Unsorted'}</div></div><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="-1" aria-label="Less">−</button><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="1" aria-label="More">+</button></div>`}).join(''):'<p class="mute" style="margin:0 0 4px">Nothing logged.</p>'}<button class="btn pri wide" style="margin-top:10px" data-a="nAddOpen">Add food</button></div>
@@ -228,6 +234,9 @@ async function nutClick(a,b){
  if(a==='nAdd'){nLogFood(b.dataset.id,'nf');return true}
  if(a==='nQuick'){nLogFood(b.dataset.id,'');return true}
  if(trClick(a,b))return true;
+ if(a==='nShakeSet'){shakeOpen(shakeG());return true}
+ if(a==='shG'){shakeOpen(Math.max(5,Math.min(80,+b.dataset.v)));return true}
+ if(a==='shSave'||a==='shLog'){S.nut.shakeG=SHK;saveNut();closeM();if(a==='shLog'){nLogFood('pshk-'+SHK,'');return true}render();toast(`Shake set to ${SHK} g`);return true}
  if(a==='nSwig'){if(!S.nut.swig)S.nut.swig={h:[]};logSwig();render();toast(`Swig logged · ${r1(swigSize()*8)} fl oz`);return true}
  if(a==='nAdj'){nAdj(ND,b.dataset.i,+b.dataset.d);render();return true}
  if(a==='naSq'){NA.sq=Math.max(.25,Math.round((NA.sq+(+b.dataset.d)*.25)*100)/100);naDraw();return true}

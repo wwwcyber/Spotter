@@ -35,7 +35,7 @@ function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan
  if(f.g==='drink')return f.k<=5?'f':'c';
  if(['grain','treat','fat'].includes(f.g))return'c';return''}
 const HIDE0=new Set(['okra','tempeh','eggp','bokc','sard','mack','trout','wfish','shrimp','ffish','fshrimp','lamb','saus','csaus','turk','grturk','whey','casein','eggpw','soypw','blendpw','peapw','ricepw','gcookie4']);
-const hidden=f=>{if(f.id==='vegany'&&wwOn())return true;const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&HIDE0.has(f.id)};
+const hidden=f=>{if(f.id==='vegany'&&wwOn())return true;const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&!/\/beta\//.test(location.pathname)&&HIDE0.has(f.id)};
 const listOf=f=>wwOn()?(((S.nut.wl)||{})[f.id]||(wwZero(f)?'f':'c')):has(f,'x')?'c':((S.nut&&S.nut.lists)||{})[f.id]||defList(f);
 const sqOf=f=>{if(wwOn()){const w=(S.nut.wp||{})[f.id];return w!=null?w:wwPts(f)}const o=((S.nut&&S.nut.sq)||{})[f.id];return o!=null?o:f.sq!=null?f.sq:SQ0[f.id]!=null?SQ0[f.id]:Math.round((f.k||0)/25)/4};
 const kcalOf=f=>f.k||(f.sq?f.sq*100:0);
@@ -159,12 +159,13 @@ function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutr
  const lbl=k===today?'Today':k===dkAdd(today,-1)?'Yesterday':(()=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})})();
  const C=351.86,pct=tg?Math.min(1,T.p/tg[0]):0,inr=tg&&T.p>=tg[0];
  const st=!tg?'Add body weight under Settings to get a target':T.p>=tg[1]?'Top of your range':inr?'In range':Math.round(tg[0]-T.p)+' g to the low end of '+tg[0]+'–'+tg[1]+' g';
- const shareTxt=bs.share<=0?'Bank spent':fmtSq(bs.share),leftTxt=bs.share<=0?`${fmtSq(bs.used-bs.B)} over for the week`:bs.left>=0?`${fmtSq(bs.left)} left ${k===today?'today':'that day'}`:`${fmtSq(-bs.left)} over · spills into the rest of the week`;
+ const dl=k===today?'today':'that day',spent=bs.share<=0,over=!spent&&bs.left<0;
+ const bigTxt=spent?'Bank spent':fmtSq(over?-bs.left:bs.left),bigUn=spent?'':`${UN()} ${over?'over':'left '+dl}`,subTxt=spent?`${fmtSq(bs.used-bs.B)} over for the week`:`${k===today?"Today's":"That day's"} share: ${fmtSq(bs.share)} ${UN()}${over?' · spills into the rest of the week':''}`;
  return nNav()+`<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="nDay" data-d="-1" aria-label="Previous day">‹</button><b class="sp" style="text-align:center">${lbl}</b><button class="btn sm" data-a="nDay" data-d="1" ${k>=today?'disabled style="opacity:.35"':''} aria-label="Next day">›</button></div>
  <div class="npanel"><div style="display:flex;gap:16px;align-items:center"><div class="nring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="${inr?'#7fe0a6':'#a9b4ff'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${Math.round(T.p)}</b><small>g protein</small></div></div>
  <div class="nstat"><div><div class="row" style="font-size:14px"><span class="sp">Vegetables</span><b>${r1(T.v)}</b></div><div class="ndots">${ndots(T.v,5,'f')}</div></div><div><div class="row" style="font-size:14px"><span class="sp">Fruit</span><b>${r1(T.u)}</b></div><div class="ndots">${ndots(T.u,3,'fu')}</div></div></div></div>
  <p class="pnx" style="margin:12px 0 0">${st}</p></div>
- <div class="npanel"><span class="pnx" style="display:block">${k===today?"Today's":"That day's"} share</span><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="bkh">${shareTxt}</b>${bs.share>0?`<span class="pnx">${UN()}</span>`:''}</div><p class="pnx" style="margin:6px 0 0">${leftTxt}</p><p class="pnx" style="margin:2px 0 0;opacity:.8">${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' · first week, prorated':''}</p>${bankStrip(bs)}</div>
+ <div class="npanel"><span class="pnx" style="display:block">${spent?(k===today?"Today's":"That day's")+' share':'Remaining'}</span><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="bkh">${bigTxt}</b>${bigUn?`<span class="pnx">${bigUn}</span>`:''}</div><p class="pnx" style="margin:6px 0 0">${subTxt}</p><p class="pnx" style="margin:2px 0 0;opacity:.8">${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' · first week, prorated':''}</p>${bankStrip(bs)}</div>
  ${vegCard(k,T)}
  ${wwOn()?wwToday(k):''}
  ${/\/beta\//.test(location.pathname)||wwOn()?'':`<div class="qrow"><button class="btn" data-a="nQuick" data-id="pshk-${shakeG()}" data-lp="nShakeSet">+ ${shakeG()} g protein shake<small>hold to change</small></button><button class="btn" data-a="nSwig">+ Swig of milk</button><button class="btn" data-a="nQuick" data-id="strc">+ String cheese</button></div>`}

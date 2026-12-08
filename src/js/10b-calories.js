@@ -1,7 +1,7 @@
 /* ---------- calorie tracking (the alternative to Seth's plan) ---------- */
 const calOn=()=>!!(S.nut&&S.nut.plan==='cal');
-const ACT=[[1.2,'Mostly sitting'],[1.375,'Lightly active, or 1–3 workouts a week'],[1.55,'Moderately active, 3–5 workouts a week'],[1.725,'Very active, 6–7 workouts a week']];
-const GOAL=[[-500,'Lose about 1 lb a week'],[-250,'Lose about ½ lb a week'],[0,'Maintain'],[250,'Gain about ½ lb a week']];
+const ACT=[[1.2,'Mostly sitting'],[1.375,'Light · 1–3 workouts/wk'],[1.55,'Moderate · 3–5/wk'],[1.725,'Very active · 6–7/wk']];
+const GOAL=[[-500,'Lose ~1 lb/wk'],[-250,'Lose ~½ lb/wk'],[0,'Maintain'],[250,'Gain ~½ lb/wk']];
 const saveW=()=>put('wlog',{w:S.wlog||{}});
 function calBW(){const own=n(S.nut.bw),w=own||n(S.bw);if(!w)return null;return((own?S.nut.bwu:S.bwu)||S.units)==='kg'?w:w/2.2046}
 function calBMR(){const c=S.nut.cal||{},kg=calBW();if(!kg||!n(c.age)||!n(c.ht)||!c.sex)return null;const cm=c.htu==='cm'?n(c.ht):n(c.ht)*2.54;return 10*kg+6.25*cm-5*n(c.age)+(c.sex==='m'?5:-161)}
@@ -41,7 +41,7 @@ function wChart(tr){if(tr.length<2)return'';const W=320,H=120,ws=tr.flatMap(x=>[
 function vWeight(){const tr=wTrend(),last=tr[tr.length-1],rate=wRate(tr);
  return nNav()+`<div class="card"><div class="row"><input class="f sp" id="wIn" inputmode="decimal" placeholder="Weight (${S.units})" style="width:0"><input class="f" type="date" id="wDate" value="${dk(Date.now())}" style="width:auto"><button class="btn pri" data-a="wLog">Save</button></div></div>
  ${last?`<div class="card"><div class="row"><span class="sp">Trend <b>${r1(last.t)} ${S.units}</b></span><span class="mute">${rate!=null?`${rate>0?'+':'−'}${r1(Math.abs(rate))} ${S.units} a week`:'Needs a week of weigh-ins'}</span></div>${wChart(tr.slice(-60))}<p class="mute" style="margin:8px 0 0;font-size:13px">Dots are weigh-ins; the line is the smoothed trend, which ignores day-to-day water swings.</p></div>
- <div class="card bgr">${tr.slice().reverse().slice(0,30).map(x=>`<div class="row btr"><span class="sp">${bDate(x.d)}</span><b>${x.w} ${S.units}</b><button class="ib" data-a="wDel" data-d="${x.d}" aria-label="Delete">×</button></div>`).join('')}</div>`:'<p class="mute">No weigh-ins yet.</p>'}`}
+ <div class="card bgr">${tr.slice().reverse().slice(0,30).map(x=>`<div class="row btr"><span class="sp">${bDate(x.d)}</span><b>${x.w} ${S.units}</b><button class="ib" data-a="wtDel" data-d="${x.d}" aria-label="Delete">×</button></div>`).join('')}</div>`:'<p class="mute">No weigh-ins yet.</p>'}`}
 function vCalSet(){return nNav()+`<h2 style="margin-top:6px">Tracking style</h2><div class="card">${planPick()}</div><h2>Calorie target</h2><div class="card">${secCal()}</div><h2>Protein</h2><div class="card">${secPro()}</div><h2>Diet and allergies</h2><div class="card">${secDiet()}</div>
  <button class="btn wide danger" data-a="nOff" style="margin-top:8px">Turn off nutrition tracking</button>`}
 const planPick=()=>`<div style="display:grid;gap:10px">${[['seth',"Seth's plan","Free and Counted foods, a weekly bank of squares. No calories."],['cal','Calorie tracking','A daily calorie target, food log and weigh-ins.']].map(([v,t,d])=>`<button class="btn wide ${(S.nut.plan||'seth')===v?'pri':''}" style="min-height:62px;flex-direction:column;align-items:flex-start;gap:0;padding:10px 16px;text-align:left" data-a="nPlan" data-v="${v}"><span style="font-size:17px">${t}</span><span style="font-weight:400;opacity:.8">${d}</span></button>`).join('')}</div><p class="mute" style="margin:8px 0 0">Switching keeps your food log. Settings for each style stay saved.</p>`;
@@ -50,7 +50,7 @@ async function calClick(a,b){
  if(a==='calSex'){(S.nut.cal||(S.nut.cal={})).sex=b.dataset.v;saveNut();nRedraw();return true}
  if(a==='calUse'){(S.nut.cal||(S.nut.cal={})).custom=+b.dataset.v;saveNut();render();toast('Target updated');return true}
  if(a==='wLog'){const v=n($('#wIn').value);if(!v){toast('Enter a weight');return true}const d=($('#wDate')&&$('#wDate').value)||dk(Date.now());(S.wlog||(S.wlog={}))[d]=v;saveW();render();toast('Weight saved');return true}
- if(a==='wDel'){if(S.wlog){delete S.wlog[b.dataset.d];saveW();render()}return true}
+ if(a==='wtDel'){if(S.wlog){delete S.wlog[b.dataset.d];saveW();render()}return true}
  if(a==='qaOpen'){qaOpen();return true}
  if(a==='qaSave'){const k=n($('#qaK').value);if(!k){toast('Enter calories');return true}nAdd(ND,'qa',1,{qa:{n:$('#qaN').value.trim(),k,p:n($('#qaP').value)},sq:0});closeM();render();return true}
  return false}

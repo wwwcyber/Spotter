@@ -80,7 +80,7 @@ function vExDetail(){const ex=exBy(sub),ss=exStats(sub),k=ex.k;
  chartPts=ss.map(x=>({t:x.w.end,v:x.best}));
  return `<button class="btn sm" data-a="back" data-v="${sub2||'exercises'}">← Back</button><h2>${esc(ex.name)}</h2><p class="mute" style="margin-top:-6px">${sublab(ex)}</p>
  ${exMuscles(ex)}
- ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num">${esc(t[1])}</span></div>`).join('')}</div>
+ ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num" ${String(t[1]).length>6?'style="font-size:clamp(18px,5.4vw,24px)"':''}>${esc(t[1])}</span></div>`).join('')}</div>
  <h2>${k==='w'?'Estimated 1RM':k==='t'?'Minutes':'Top reps'} over time</h2><div class="card"><div class="fig" id="fig"><svg id="chart"></svg></div></div>
  <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.end)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s))}${s.pr?' <span class="pr">PR</span>':''}</div>`).join('')}</div>`).join('')}`
  :'<div class="card empty">Not logged yet. History and charts appear after the first session.</div>'}`}

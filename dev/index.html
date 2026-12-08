@@ -32,7 +32,7 @@
 .nbadge{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:0 6px;white-space:nowrap}.nbadge.hi{border-color:var(--acc);color:var(--acc)}
 .nq{font:700 18px "Barlow Condensed",sans-serif;color:var(--pri);min-width:30px;text-align:right;flex:none}
 .nutsh{color:var(--ink)}.nfi{align-items:flex-start}.nsug{border-color:var(--pri)}
-.tab[hidden]{display:none}.dd{width:10px;height:10px;border-radius:50%;flex:none}.dd.g{background:#3fae6e}.dd.y{background:#d6b23a}.dd.r{background:#e0604a}
+.tab[hidden]{display:none}.top h1{font-size:clamp(32px,10.4vw,40px);min-width:0;white-space:nowrap}@media(max-width:379px){.brand .wm{display:none}.chip[data-a=xt],.chip[data-a=ptab]{font-size:15px!important;letter-spacing:0!important}.chips:has(>[data-a=xt]),.chips:has(>[data-a=ptab]){gap:7px!important}}.chips:has(>[data-a=prk]),.chips:has(>[data-a=nmF]){flex-wrap:wrap;overflow:visible}.slist .tm{flex:none;min-width:40px;text-align:right;white-space:nowrap}.dd{width:10px;height:10px;border-radius:50%;flex:none}.dd.g{background:#3fae6e}.dd.y{background:#d6b23a}.dd.r{background:#e0604a}
 .bkh{font:700 44px/1 "Barlow Condensed",sans-serif;color:#fff}.bk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;margin-top:14px}
 .bkc{display:flex;flex-direction:column-reverse;gap:3px;align-items:stretch}.bkc i{height:13px;border-radius:3px;border:1.5px solid rgba(255,255,255,.28)}.bkc i.h{height:6px}.bkc i.n{border-style:dashed;opacity:.35}
 .bkc i.f{background:#a9b4ff;border-color:#a9b4ff}.bkc i.o{background:#f08a68;border-color:#f08a68}.bkc i.x{background:rgba(255,255,255,.3);border-color:transparent}.bkc em{font:600 11px Inter,sans-serif;color:#c9cdf5;text-align:center;font-style:normal}
@@ -69,8 +69,8 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:var(--field);font-size:14px;font-weight:500}
 .chip.on{background:var(--pri);color:var(--on)}
-.chips:has(>[data-a=xt]),.chips:has(>[data-a=ptab]){gap:20px;padding:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.chip[data-a=xt],.chip[data-a=ptab]{background:none;border-radius:0;padding:0 2px;min-height:44px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.chips:has(>[data-a=xt]),.chips:has(>[data-a=ptab]){gap:11px;padding:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.chip[data-a=xt],.chip[data-a=ptab]{font-size:16px!important;background:none;border-radius:0;padding:0 2px;min-height:44px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
 .chip[data-a=xt].on,.chip[data-a=ptab].on{background:none;color:var(--pri);border-bottom-color:var(--pri)}
 .chips:has(>[data-a=pt]){background:var(--field);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
 .chip[data-a=pt]{flex:1 0 auto;background:none;border-radius:9px;min-height:36px;padding:0 10px;font-size:14px;font-weight:600;color:var(--mute)}
@@ -80,7 +80,7 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 .empty{text-align:center;padding:28px 12px;color:var(--mute)}
 </style>
 <div class="app">
-<div class="top"><h1 id="title">Workout</h1><span class="brand" style="display:inline-flex;align-items:center"><svg viewBox="0 0 96 96" width="30" height="30" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><rect width="96" height="96" rx="22" fill="var(--lt)"/><rect x="14" y="32" width="68" height="5" rx="2" fill="var(--lb)"/><rect x="18" y="20" width="9" height="29" rx="3" fill="var(--lb)"/><rect x="69" y="20" width="9" height="29" rx="3" fill="var(--lb)"/><rect x="10" y="25" width="6" height="19" rx="2" fill="var(--lb)"/><rect x="80" y="25" width="6" height="19" rx="2" fill="var(--lb)"/><path d="M28 76 L48 56 L68 76" fill="none" stroke="var(--lc)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>SPOTTER</span><button class="ib gear" data-a="tab" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+<div class="top"><h1 id="title">Workout</h1><span class="brand" style="display:inline-flex;align-items:center"><svg viewBox="0 0 96 96" width="30" height="30" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><rect width="96" height="96" rx="22" fill="var(--lt)"/><rect x="14" y="32" width="68" height="5" rx="2" fill="var(--lb)"/><rect x="18" y="20" width="9" height="29" rx="3" fill="var(--lb)"/><rect x="69" y="20" width="9" height="29" rx="3" fill="var(--lb)"/><rect x="10" y="25" width="6" height="19" rx="2" fill="var(--lb)"/><rect x="80" y="25" width="6" height="19" rx="2" fill="var(--lb)"/><path d="M28 76 L48 56 L68 76" fill="none" stroke="var(--lc)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wm">SPOTTER</span></span><button class="ib gear" data-a="tab" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
 <main id="main"></main>
 </div>
 
@@ -168,7 +168,7 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 .pl.on .box{background:var(--pri);border-color:var(--pri)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.tile .num{font-size:30px;line-height:1.1;display:block}
+.tile .num{font-size:clamp(22px,7vw,30px);line-height:1.1;display:block;white-space:nowrap}.tile{min-width:0;overflow:hidden}
 .bar{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
 .bar i{display:block;height:14px;border-radius:4px;background:var(--pri)}
 .bar span:last-child{text-align:right;white-space:nowrap}
@@ -425,7 +425,7 @@ function vExDetail(){const ex=exBy(sub),ss=exStats(sub),k=ex.k;
  chartPts=ss.map(x=>({t:x.w.end,v:x.best}));
  return `<button class="btn sm" data-a="back" data-v="${sub2||'exercises'}">← Back</button><h2>${esc(ex.name)}</h2><p class="mute" style="margin-top:-6px">${sublab(ex)}</p>
  ${exMuscles(ex)}
- ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num">${esc(t[1])}</span></div>`).join('')}</div>
+ ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num" ${String(t[1]).length>6?'style="font-size:clamp(18px,5.4vw,24px)"':''}>${esc(t[1])}</span></div>`).join('')}</div>
  <h2>${k==='w'?'Estimated 1RM':k==='t'?'Minutes':'Top reps'} over time</h2><div class="card"><div class="fig" id="fig"><svg id="chart"></svg></div></div>
  <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.end)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s))}${s.pr?' <span class="pr">PR</span>':''}</div>`).join('')}</div>`).join('')}`
  :'<div class="card empty">Not logged yet. History and charts appear after the first session.</div>'}`}
@@ -581,7 +581,7 @@ function posClick(a,b){const i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='plPrev'){if(PL.i>0){PL.i--;PL.left=PL.steps[PL.i].s;PL.run=false;plDraw()}return true}
  if(a==='plJump'){PL.i=+b.dataset.k;PL.left=PL.steps[PL.i].s;PL.run=false;plDraw();window.scrollTo({top:0,behavior:'smooth'});return true}
  if(a==='lv'){S.pos.level=Math.max(0,Math.min(LAD.length-1,S.pos.level+ +b.dataset.d));savePos();render();return true}
- if(a==='holdSave'){const v=parseInt($('#holdIn').value,10);if(!(v>0))return true;S.pos.holds.push({d:dstr(),s:v,l:S.pos.level+1});savePos();render();return true}
+ if(a==='holdSave'){const v=parseInt($('#holdIn').value,10);if(!(v>0)){toast('Enter your hold time in seconds');return true}S.pos.holds.push({d:dstr(),s:v,l:S.pos.level+1});savePos();render();return true}
  if(a==='chkSave'){S.pos.checks.push({d:dstr(),L:$('#cL').value||'–',R:$('#cR').value||'–',H:$('#cH').value,G:$('#cG').value||'–',Rb:$('#cRb').value});savePos();toast('Check-in saved');render();return true}
  return false}
 /* ---------- coach (mesocycle + autoregulation) ---------- */
@@ -709,7 +709,7 @@ function vCal(){const{y,m}=CAL,first=new Date(y,m,1),nd=new Date(y,m+1,0).getDat
   cells+=w?`<button class="cd${cl}" data-a="calDay" data-id="${w[w.length-1].id}" aria-label="${esc(w.map(x=>x.name).join(', '))} on ${d}">${d}${pos.has(k)?'<i class="pd"></i>':''}</button>`:`<span class="cd${cl}">${d}${pos.has(k)?'<i class="pd"></i>':''}</span>`}
  return `<div class="card"><div class="row" style="margin-bottom:8px"><button class="ib" data-a="calMove" data-d="-1" aria-label="Previous month">‹</button><b class="sp" style="text-align:center;font-size:17px">${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="ib" data-a="calMove" data-d="1" aria-label="Next month">›</button></div>
  <div class="cal">${['S','M','T','W','T','F','S'].map(x=>`<span class="mute" style="font-size:12px">${x}</span>`).join('')}${cells}</div>
- <div class="row mute" style="margin-top:10px;font-size:13px;gap:14px"><span><i class="lg" style="background:var(--pri)"></i> Workout · tap to open</span><span><i class="lg" style="background:#b0609e;border-radius:50%"></i> Posture session</span><span class="sp" style="text-align:right;white-space:nowrap">${cnt} workout${cnt===1?'':'s'}</span></div></div>`}
+ <div class="row mute" style="margin-top:10px;font-size:13px;gap:4px 14px;flex-wrap:wrap"><span><i class="lg" style="background:var(--pri)"></i> Workout · tap to open</span><span><i class="lg" style="background:#b0609e;border-radius:50%"></i> Posture session</span><span style="margin-left:auto;white-space:nowrap">${cnt} workout${cnt===1?'':'s'}</span></div></div>`}
 
 /* ---------- routine notes ---------- */
 /* RP (Renaissance Periodization) landmarks: [MEV, MAV top, MRV] sets/week. Back = upper back + lats. Lower back is not an RP landmark. */
@@ -1152,7 +1152,7 @@ function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutr
  <div class="npanel"><div style="display:flex;gap:16px;align-items:center"><div class="nring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="${inr?'#7fe0a6':'#a9b4ff'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${Math.round(T.p)}</b><small>g protein</small></div></div>
  <div class="nstat"><div><div class="row" style="font-size:14px"><span class="sp">Vegetables</span><b>${r1(T.v)}</b></div><div class="ndots">${ndots(T.v,5,'f')}</div></div><div><div class="row" style="font-size:14px"><span class="sp">Fruit</span><b>${r1(T.u)}</b></div><div class="ndots">${ndots(T.u,3,'fu')}</div></div></div></div>
  <p class="pnx" style="margin:12px 0 0">${st}</p></div>
- <div class="npanel"><div class="row" style="align-items:flex-end"><div class="sp"><span class="pnx" style="display:block">${k===today?"Today's":"That day's"} share</span><b class="bkh">${shareTxt}</b><span class="pnx" style="margin-left:6px">squares</span></div><span class="pnx" style="text-align:right">${leftTxt}<br>${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' (first week, prorated)':''}</span></div>${bankStrip(bs)}</div>
+ <div class="npanel"><span class="pnx" style="display:block">${k===today?"Today's":"That day's"} share</span><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="bkh">${shareTxt}</b>${bs.share>0?'<span class="pnx">squares</span>':''}</div><p class="pnx" style="margin:6px 0 0">${leftTxt}</p><p class="pnx" style="margin:2px 0 0;opacity:.8">${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' · first week, prorated':''}</p>${bankStrip(bs)}</div>
  <div class="row" style="margin-bottom:12px"><button class="btn sp" data-a="nSwig">+ Swig of milk</button><button class="btn sp" data-a="nQuick" data-id="strc">+ String cheese</button></div>
  ${N.chol?`<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat</span><b>${r1(T.sf)} g</b></div>${nbar(T.sf,13)}<p class="mute" style="margin:6px 0 0;font-size:13px">Information only. For scale, the American Heart Association's suggestion works out to about 13 g on a 2,000-calorie day.</p></div>`:''}
  ${nSugg(k,T,tg)}
@@ -1233,8 +1233,8 @@ function nutField(f,t){if(calField(f,t))return true;if(f==='nfq'){NF.q=t.value;n
  return false}
 /* ---------- calorie tracking (the alternative to Seth's plan) ---------- */
 const calOn=()=>!!(S.nut&&S.nut.plan==='cal');
-const ACT=[[1.2,'Mostly sitting'],[1.375,'Lightly active, or 1–3 workouts a week'],[1.55,'Moderately active, 3–5 workouts a week'],[1.725,'Very active, 6–7 workouts a week']];
-const GOAL=[[-500,'Lose about 1 lb a week'],[-250,'Lose about ½ lb a week'],[0,'Maintain'],[250,'Gain about ½ lb a week']];
+const ACT=[[1.2,'Mostly sitting'],[1.375,'Light · 1–3 workouts/wk'],[1.55,'Moderate · 3–5/wk'],[1.725,'Very active · 6–7/wk']];
+const GOAL=[[-500,'Lose ~1 lb/wk'],[-250,'Lose ~½ lb/wk'],[0,'Maintain'],[250,'Gain ~½ lb/wk']];
 const saveW=()=>put('wlog',{w:S.wlog||{}});
 function calBW(){const own=n(S.nut.bw),w=own||n(S.bw);if(!w)return null;return((own?S.nut.bwu:S.bwu)||S.units)==='kg'?w:w/2.2046}
 function calBMR(){const c=S.nut.cal||{},kg=calBW();if(!kg||!n(c.age)||!n(c.ht)||!c.sex)return null;const cm=c.htu==='cm'?n(c.ht):n(c.ht)*2.54;return 10*kg+6.25*cm-5*n(c.age)+(c.sex==='m'?5:-161)}
@@ -1274,7 +1274,7 @@ function wChart(tr){if(tr.length<2)return'';const W=320,H=120,ws=tr.flatMap(x=>[
 function vWeight(){const tr=wTrend(),last=tr[tr.length-1],rate=wRate(tr);
  return nNav()+`<div class="card"><div class="row"><input class="f sp" id="wIn" inputmode="decimal" placeholder="Weight (${S.units})" style="width:0"><input class="f" type="date" id="wDate" value="${dk(Date.now())}" style="width:auto"><button class="btn pri" data-a="wLog">Save</button></div></div>
  ${last?`<div class="card"><div class="row"><span class="sp">Trend <b>${r1(last.t)} ${S.units}</b></span><span class="mute">${rate!=null?`${rate>0?'+':'−'}${r1(Math.abs(rate))} ${S.units} a week`:'Needs a week of weigh-ins'}</span></div>${wChart(tr.slice(-60))}<p class="mute" style="margin:8px 0 0;font-size:13px">Dots are weigh-ins; the line is the smoothed trend, which ignores day-to-day water swings.</p></div>
- <div class="card bgr">${tr.slice().reverse().slice(0,30).map(x=>`<div class="row btr"><span class="sp">${bDate(x.d)}</span><b>${x.w} ${S.units}</b><button class="ib" data-a="wDel" data-d="${x.d}" aria-label="Delete">×</button></div>`).join('')}</div>`:'<p class="mute">No weigh-ins yet.</p>'}`}
+ <div class="card bgr">${tr.slice().reverse().slice(0,30).map(x=>`<div class="row btr"><span class="sp">${bDate(x.d)}</span><b>${x.w} ${S.units}</b><button class="ib" data-a="wtDel" data-d="${x.d}" aria-label="Delete">×</button></div>`).join('')}</div>`:'<p class="mute">No weigh-ins yet.</p>'}`}
 function vCalSet(){return nNav()+`<h2 style="margin-top:6px">Tracking style</h2><div class="card">${planPick()}</div><h2>Calorie target</h2><div class="card">${secCal()}</div><h2>Protein</h2><div class="card">${secPro()}</div><h2>Diet and allergies</h2><div class="card">${secDiet()}</div>
  <button class="btn wide danger" data-a="nOff" style="margin-top:8px">Turn off nutrition tracking</button>`}
 const planPick=()=>`<div style="display:grid;gap:10px">${[['seth',"Seth's plan","Free and Counted foods, a weekly bank of squares. No calories."],['cal','Calorie tracking','A daily calorie target, food log and weigh-ins.']].map(([v,t,d])=>`<button class="btn wide ${(S.nut.plan||'seth')===v?'pri':''}" style="min-height:62px;flex-direction:column;align-items:flex-start;gap:0;padding:10px 16px;text-align:left" data-a="nPlan" data-v="${v}"><span style="font-size:17px">${t}</span><span style="font-weight:400;opacity:.8">${d}</span></button>`).join('')}</div><p class="mute" style="margin:8px 0 0">Switching keeps your food log. Settings for each style stay saved.</p>`;
@@ -1283,7 +1283,7 @@ async function calClick(a,b){
  if(a==='calSex'){(S.nut.cal||(S.nut.cal={})).sex=b.dataset.v;saveNut();nRedraw();return true}
  if(a==='calUse'){(S.nut.cal||(S.nut.cal={})).custom=+b.dataset.v;saveNut();render();toast('Target updated');return true}
  if(a==='wLog'){const v=n($('#wIn').value);if(!v){toast('Enter a weight');return true}const d=($('#wDate')&&$('#wDate').value)||dk(Date.now());(S.wlog||(S.wlog={}))[d]=v;saveW();render();toast('Weight saved');return true}
- if(a==='wDel'){if(S.wlog){delete S.wlog[b.dataset.d];saveW();render()}return true}
+ if(a==='wtDel'){if(S.wlog){delete S.wlog[b.dataset.d];saveW();render()}return true}
  if(a==='qaOpen'){qaOpen();return true}
  if(a==='qaSave'){const k=n($('#qaK').value);if(!k){toast('Enter calories');return true}nAdd(ND,'qa',1,{qa:{n:$('#qaN').value.trim(),k,p:n($('#qaP').value)},sq:0});closeM();render();return true}
  return false}
@@ -1308,7 +1308,7 @@ function vSettings(){return `<div class="card" style="display:grid;gap:12px"><di
 <div class="row"><span class="sp">Weight unit</span>${['lb','kg'].map(u=>`<button class="chip ${S.units===u?'on':''}" data-a="units" data-u="${u}">${u}</button>`).join('')}</div>
  ${wOn()?`<label class="row"><span class="sp">Default rest timer</span><select class="f" style="width:auto" data-f="defrest">${[0,60,90,120,180].map(v=>`<option value="${v}" ${v==S.rest?'selected':''}>${v?clock(v):'Off'}</option>`).join('')}</select></label>`:''}
   <p class="mute" style="margin:0">${esc(syncMsg)}. Changing units relabels; it does not convert logged numbers.</p>
- <div class="row"><button class="btn sm" data-a="bkSave">Save backup file</button><label class="btn sm" style="cursor:pointer">Restore from file<input type="file" accept=".json,application/json" id="bkFile" hidden></label></div><p class="mute" style="margin:0">${S.lastBackup?'Last backup: '+new Date(S.lastBackup).toLocaleDateString():'No backup saved yet'}</p>
+ <div class="row">${col?'':'<button class="btn sm" data-a="bkSave">Save backup file</button>'}<label class="btn sm" style="cursor:pointer">Restore from file<input type="file" accept=".json,application/json" id="bkFile" hidden></label></div>${col?'<p class="mute" style="margin:0">Everything here saves to your Claude account automatically. To keep a copy elsewhere, use Copy as text.</p>':`<p class="mute" style="margin:0">${S.lastBackup?'Last backup: '+new Date(S.lastBackup).toLocaleDateString():'No backup saved yet'}</p>`}
  <div class="row"><button class="btn sm" data-a="export">Copy as text</button><button class="btn sm" data-a="import">Paste backup</button></div><div id="io"></div></div>
  <h2>Reset</h2><div class="card"><p class="mute" style="margin:0 0 10px">Deletes all workouts, routines, food logs, posture and extras history, and settings${col?', here and in your Claude account':''}, then starts setup again.${col?'':' Save a backup first if you might want any of it back.'}</p><button class="btn wide danger" data-a="resetAll">Reset Spotter</button></div>`}
 async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted and this can\'t be undone.','Reset everything',true))return;
@@ -1342,7 +1342,7 @@ function vBody(){bodyInit();
  if(!L)return `<div class="card"><b>Add your first scan</b><p class="mute" style="margin:4px 0 12px">Import a BodySpec PDF report and the numbers are read on this phone, or type them in from any DEXA (dual-energy X-ray absorptiometry) report.</p>${addRow}</div>`+sec;
  const u=bU(L),tile=(l,v,un,dl)=>`<div class="tile"><span class="mute">${l}</span><span class="num">${v}</span><span class="mute">${un}${dl?' · '+dl:''}</span></div>`;
  const trend=(k,l,un,down)=>{const v=sc.filter(s=>bOK(s[k]));if(v.length<2)return'';const a=v[0],z=v[v.length-1];return `<div class="btr"><div class="row" style="font-size:14px"><span class="sp">${l}</span><b>${b1(z[k])} ${un}</b><span class="mute" style="font-size:13px">since ${bDate(a.d)}: ${bDelta(z,a,k,down)}</span></div>${bSpark(v.map(s=>+s[k]),v.map(s=>!!recOf(s,sc)))}</div>`};
- const bal=(r,l,name)=>{if(!bOK(L[r])||!bOK(L[l]))return'';const R=+L[r],Lf=+L[l],d=(R-Lf)/((R+Lf)/2)*100;return `<div class="row btr" style="font-size:15px"><span class="sp">${name}</span><span>R ${b1(R)} · L ${b1(Lf)} ${u}</span><b style="min-width:62px;text-align:right">${Math.abs(d)<.5?'even':(d>0?'R':'L')+' +'+b1(Math.abs(d))+'%'}</b></div>`};
+ const bal=(r,l,name)=>{if(!bOK(L[r])||!bOK(L[l]))return'';const R=+L[r],Lf=+L[l],d=(R-Lf)/((R+Lf)/2)*100;return `<div class="row btr" style="font-size:15px"><span class="sp">${name}</span><span>R ${b1(R)} · L ${b1(Lf)} ${u}</span><b style="min-width:62px;text-align:right">${Math.abs(d)<.5?'even':(d>0?'R':'L')+' +'+r1(Math.abs(d))+'%'}</b></div>`};
  const tr=[trend('bf','Body fat','%',1),trend('lean','Lean mass',u,0),trend('fat','Fat mass',u,1),trend('vat','Visceral fat',u,1),trend('wt','Weight',u,null)].join('');
  return `<p class="mute" style="margin:0 0 8px">Latest scan · ${bDate(L.d)}${P?' · changes since '+bDate(P.d):''}</p>
  <div class="tiles">${tile('Body fat',b1(L.bf),'%',bDelta(L,P,'bf',1))}${tile('Lean mass',b1(L.lean),u,bDelta(L,P,'lean',0))}${tile('Fat mass',b1(L.fat),u,bDelta(L,P,'fat',1))}${bOK(L.vat)?tile('Visceral fat',b1(L.vat),u,bDelta(L,P,'vat',1)):''}${tile('Weight',b1(L.wt),u,'')}${bOK(L.bmd)?tile('Bone density',esc(L.bmd),'g/cm²',bOK(L.z)?'Z '+esc(L.z):''):''}</div>
@@ -1439,6 +1439,10 @@ async function bodyClick(a,b){
  if(a==='bRmPass'){if(await ask('Remove the passcode? Scans will be stored unencrypted.','Remove',true)){BKEY=null;await saveBody();render()}return true}
  return false}
 document.addEventListener('change',e=>{if(e.target.id==='bodyPdf'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';bImport(f)}});
+document.addEventListener('click',e=>{const ov=e.target;if(!ov.classList||!ov.classList.contains('ov')||ov.classList.contains('setup'))return;
+ const no=ov.querySelector('[data-a=askNo]');if(no){no.click();return}
+ const typed=[...ov.querySelectorAll('input,textarea')].some(x=>x.id!=='nfq'&&x.type!=='file'&&x.value&&x.value!==x.defaultValue);if(typed)return;
+ if(ov.querySelector('#bf_d,#bm_n,#cfn'))return;closeM();if(V==='food'||V==='body')render()});
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='askYes'||a==='askNo'){closeM();const r=askRes;askRes=null;r&&r(a==='askYes');return}

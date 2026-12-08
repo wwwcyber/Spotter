@@ -127,7 +127,7 @@ function posClick(a,b){const i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='plPrev'){if(PL.i>0){PL.i--;PL.left=PL.steps[PL.i].s;PL.run=false;plDraw()}return true}
  if(a==='plJump'){PL.i=+b.dataset.k;PL.left=PL.steps[PL.i].s;PL.run=false;plDraw();window.scrollTo({top:0,behavior:'smooth'});return true}
  if(a==='lv'){S.pos.level=Math.max(0,Math.min(LAD.length-1,S.pos.level+ +b.dataset.d));savePos();render();return true}
- if(a==='holdSave'){const v=parseInt($('#holdIn').value,10);if(!(v>0))return true;S.pos.holds.push({d:dstr(),s:v,l:S.pos.level+1});savePos();render();return true}
+ if(a==='holdSave'){const v=parseInt($('#holdIn').value,10);if(!(v>0)){toast('Enter your hold time in seconds');return true}S.pos.holds.push({d:dstr(),s:v,l:S.pos.level+1});savePos();render();return true}
  if(a==='chkSave'){S.pos.checks.push({d:dstr(),L:$('#cL').value||'–',R:$('#cR').value||'–',H:$('#cH').value,G:$('#cG').value||'–',Rb:$('#cRb').value});savePos();toast('Check-in saved');render();return true}
  return false}
 

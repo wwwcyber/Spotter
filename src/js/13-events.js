@@ -1,3 +1,7 @@
+document.addEventListener('click',e=>{const ov=e.target;if(!ov.classList||!ov.classList.contains('ov')||ov.classList.contains('setup'))return;
+ const no=ov.querySelector('[data-a=askNo]');if(no){no.click();return}
+ const typed=[...ov.querySelectorAll('input,textarea')].some(x=>x.id!=='nfq'&&x.type!=='file'&&x.value&&x.value!==x.defaultValue);if(typed)return;
+ if(ov.querySelector('#bf_d,#bm_n,#cfn'))return;closeM();if(V==='food'||V==='body')render()});
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='askYes'||a==='askNo'){closeM();const r=askRes;askRes=null;r&&r(a==='askYes');return}

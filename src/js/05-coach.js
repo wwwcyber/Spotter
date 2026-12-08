@@ -123,7 +123,7 @@ function vCal(){const{y,m}=CAL,first=new Date(y,m,1),nd=new Date(y,m+1,0).getDat
   cells+=w?`<button class="cd${cl}" data-a="calDay" data-id="${w[w.length-1].id}" aria-label="${esc(w.map(x=>x.name).join(', '))} on ${d}">${d}${pos.has(k)?'<i class="pd"></i>':''}</button>`:`<span class="cd${cl}">${d}${pos.has(k)?'<i class="pd"></i>':''}</span>`}
  return `<div class="card"><div class="row" style="margin-bottom:8px"><button class="ib" data-a="calMove" data-d="-1" aria-label="Previous month">‹</button><b class="sp" style="text-align:center;font-size:17px">${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="ib" data-a="calMove" data-d="1" aria-label="Next month">›</button></div>
  <div class="cal">${['S','M','T','W','T','F','S'].map(x=>`<span class="mute" style="font-size:12px">${x}</span>`).join('')}${cells}</div>
- <div class="row mute" style="margin-top:10px;font-size:13px;gap:14px"><span><i class="lg" style="background:var(--pri)"></i> Workout · tap to open</span><span><i class="lg" style="background:#b0609e;border-radius:50%"></i> Posture session</span><span class="sp" style="text-align:right;white-space:nowrap">${cnt} workout${cnt===1?'':'s'}</span></div></div>`}
+ <div class="row mute" style="margin-top:10px;font-size:13px;gap:4px 14px;flex-wrap:wrap"><span><i class="lg" style="background:var(--pri)"></i> Workout · tap to open</span><span><i class="lg" style="background:#b0609e;border-radius:50%"></i> Posture session</span><span style="margin-left:auto;white-space:nowrap">${cnt} workout${cnt===1?'':'s'}</span></div></div>`}
 
 /* ---------- routine notes ---------- */
 /* RP (Renaissance Periodization) landmarks: [MEV, MAV top, MRV] sets/week. Back = upper back + lats. Lower back is not an RP landmark. */

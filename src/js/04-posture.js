@@ -90,8 +90,13 @@ function vPosture(){const tabs=[['session','Session'],['levels','Levels'],['chec
  ['Tech neck','Chin tucks train the deep neck flexors that hold the head back; wall angels give the upper back extension and the shoulder position for it to sit on. Face pulls in your Pull day do the mid-back work. Screen at eye level; no routine beats eight hours of looking down.'],
  ['Timeline','REPLACE'],
  ['Dosing','Daily is the point: 5 minutes every day beats a long session twice a week. Desk reset every 1–2 hours of screen time. Stop anything that causes sharp or radiating pain, numbness or tingling.']].filter(x=>x[0]!=='Timeline').map(([h,t])=>`<div class="card"><b>${h}</b><p style="margin:6px 0 0">${t}</p></div>`).join('')}${tlCard(['rp','neck'])}`}
+const XINTRO={posture:'A daily 3–5 minute routine for rib flare, a forward-tipped pelvis (anterior pelvic tilt) and tech neck. Lifting builds the strength; this retrains how your ribs, pelvis and head stack when you stand and sit.',
+ squat:'A six-level ladder toward resting comfortably in a full deep squat, heels down. Short supported holds each day build the ankle, hip and knee range; log your best hold and move up when you pass a level.',
+ mob:'Stretching routines for the ranges lifting needs: squat depth, overhead reach and hip rotation. A 5-minute warm-up before workouts, a 10-minute daily routine, and a longer session once or twice a week.',
+ voice:'Exercises for muscle tension dysphonia (MTD), a strained or hoarse voice from overworked throat muscles. Massage loosens the voice box, straw work and lip trills make voicing easier, and humming builds a resonant voice you practise holding.',
+ eyes:'A warm-compress and blinking routine for meibomian gland dysfunction (MGD): dry, gritty eyes from clogged oil glands in the eyelids, usually worse after screen time.'};
 function vExtras(){const tabs=[['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],['eyes','Eyes']];
- const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${XT===k?'on':''}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>`;
+ const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${XT===k?'on':''}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>`+`<p class="xintro">${XINTRO[XT]||''}</p>`;
  if(XT==='posture')return head+vPosture();
  ensureRk(XT);
  if(XT==='squat'){const P2=S.pos;return head+plBlock('squat')+`<div class="card"><h2 style="margin-top:0">Level ${P2.level+1} of 6</h2><div class="stairs">${LAD.map((l,k)=>`<div class="${k<P2.level?'ok':k===P2.level?'cur':''}" style="height:${25+k*15}%">${k+1}</div>`).join('')}</div>

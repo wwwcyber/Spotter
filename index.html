@@ -20,6 +20,19 @@
 :root.pos{--bg:light-dark(#f6f0ee,#150b12);--card:light-dark(#fffbf9,#21121c);--ink:light-dark(#26121f,#f3e9ee);--mute:light-dark(#6c5763,#a8909e);--line:light-dark(#e6d9d6,#36222e);--pri:light-dark(#4a1942,#a24a8e);--on:light-dark(#fff,#fff);--acc:light-dark(#a3582a,#d2834a);--ok:light-dark(#b0632f,#c9773f);--okbg:light-dark(#f4e1d2,#3a2216);--field:light-dark(#efe5e2,#2c1a26)}
 :root{--lt:light-dark(var(--pri),var(--card));--lb:light-dark(#fff,var(--pri));--lc:light-dark(#f08a68,#f08a68)}:root.pos{--lc:#d2834a}:root.ext{--bg:light-dark(#eef6f7,#0a1618);--card:light-dark(#fafeff,#112428);--ink:light-dark(#0f2326,#e6f3f5);--mute:light-dark(#54707a,#93aeb4);--line:light-dark(#d2e4e8,#1d3a40);--pri:light-dark(#0e6f7d,#25b5c4);--on:light-dark(#fff,#031316);--acc:light-dark(#0e6f7d,#6fd6e2);--ok:light-dark(#0e6f7d,#25b5c4);--okbg:light-dark(#d4eef1,#0f3036);--field:light-dark(#e2eff1,#172e33);--lc:#f08a68}
 .brand svg rect:first-child{stroke:var(--line);stroke-width:2}
+:root.nut{--bg:light-dark(#f2f3fb,#0d0f1d);--card:light-dark(#fdfdff,#161a2e);--ink:light-dark(#151733,#e9eaf7);--mute:light-dark(#5d6082,#9a9dbd);--line:light-dark(#dcdef0,#272b47);--pri:light-dark(#3d4bc4,#8b97ff);--on:light-dark(#fff,#0b0c18);--acc:light-dark(#b4532f,#f08a68);--ok:light-dark(#3d4bc4,#8b97ff);--okbg:light-dark(#e1e4fb,#1f2547);--field:light-dark(#e9eaf6,#1f2339);--lc:#f08a68}
+.npanel{background:#111536;color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;background-image:radial-gradient(120% 80% at 100% 0,#2b3793 0,transparent 60%),radial-gradient(80% 60% at 0 100%,#3b1f5c 0,transparent 70%)}
+.npanel .pnx{font-size:14px;color:#c9cdf5}
+.nring{position:relative;width:132px;height:132px;flex:none}.nring svg{width:100%;height:100%;transform:rotate(-90deg)}.nring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.nring .c b{font:700 42px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.nring .c small{font-size:12px;color:#c9cdf5}
+.nstat{display:grid;gap:10px;flex:1}
+.ndots{display:flex;gap:3px;margin-top:4px}.ndots i{flex:1;height:8px;border-radius:3px;background:rgba(255,255,255,.18)}.ndots i.f{background:#7fe0a6}.ndots i.fu{background:#ffb68a}.ndots i.ov{background:#f08a68}
+.nbar{height:10px;border-radius:5px;background:var(--field);overflow:hidden;margin-top:4px}.nbar i{display:block;height:100%;background:var(--pri);border-radius:5px}.nbar i.over{background:var(--acc)}
+.nrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.nrow:first-child{border-top:0}
+.tdot{width:10px;height:10px;border-radius:50%;flex:none}.tu{background:#3fae6e}.tp{background:var(--pri)}.td{background:#c9a24a}.tc{background:var(--acc)}
+.nbadge{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:0 6px;white-space:nowrap}.nbadge.hi{border-color:var(--acc);color:var(--acc)}
+.nq{font:700 18px "Barlow Condensed",sans-serif;color:var(--pri);min-width:30px;text-align:right;flex:none}
+.nfi{align-items:flex-start}.nsug{border-color:var(--pri)}
+.tab[hidden]{display:none}.tabs.t7 .tab{font-size:10px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -107,7 +120,7 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 </style>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .tab{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--mute)}
 .tab.on{color:var(--pri)}.tab svg{width:22px;height:22px}
 .rest{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:19;display:none}
@@ -124,6 +137,7 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 <button class="tab" data-a="tab" data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Workout</button>
 <button class="tab" data-a="tab" data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
 <button class="tab" data-a="tab" data-v="exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Exercises</button>
+<button class="tab" data-a="tab" data-v="food" id="nutTab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.2 1.2-3.5 4-3.5 8h3.5"/></svg>Food</button>
 <button class="tab" data-a="tab" data-v="posture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v14"/><path d="M8 16h8l-4 6z"/></svg>Posture</button>
 <button class="tab" data-a="tab" data-v="extras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Extras</button>
 <button class="tab" data-a="tab" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
@@ -297,6 +311,8 @@ let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put(
  const got={};snap.docs.forEach(d=>{if(d.exists)got[d.id]=JSON.parse(JSON.stringify(d.data()))});
  if(got.meta){S.units=got.meta.units||'lb';S.rest=got.meta.rest??90;S.custom=got.meta.custom||[];S.routines=got.meta.routines||[];S.mv=got.meta.mv||0;if(got.meta.meso)S.meso=got.meta.meso;S.dismissed=got.meta.dismissed||S.dismissed||{};S.freq=got.meta.freq||S.freq||3;S.h9cloud=got.meta.h9cloud||0;S.ob=got.meta.ob||1;S.nu=got.meta.nu||0;const mg=migrate();if(mg||!got.meta.meso)saveMeta()}else saveMeta();
  if(got.posture&&got.posture.p)S.pos=got.posture.p;else if(S.pos.sess.length||S.pos.checks.length||S.pos.holds.length||S.pos.level)savePos();
+ if(got.nut&&got.nut.n)S.nut=got.nut.n;else if(S.nut)saveNut();
+ {const nl={},mo=new Set(),loc=S.nlog||{};for(const k in got)if(k.startsWith('nl-')&&got[k].d)Object.assign(nl,got[k].d);for(const d in loc)if(!nl[d]){nl[d]=loc[d];mo.add(d)}S.nlog=nl;mo.forEach(saveNL)}
  const ids=new Set();const cloud=[];for(const k in got)if(k.startsWith('w-')&&got[k].w){cloud.push(got[k].w);ids.add(got[k].w.id)}
  for(const w of S.workouts)if(!ids.has(w.id)){cloud.push(w);put('w-'+w.id,{w})}
  S.workouts=cloud;if(S.mv>=9&&!S.h9cloud){S.h9=0;remapH();S.h9cloud=1;saveMeta()}
@@ -318,7 +334,7 @@ function ph(it,j,f){const c=it.sets[j];if(f==='w'&&c.cw!=null&&c.cw!=='')return 
 function vWorkout(){
  if(S.active)return vActive();
  const rs=S.routines.map(r=>`<div class="card"><div class="row"><b class="sp" style="font-size:18px">${esc(r.name)}</b><button class="btn sm" data-a="editR" data-id="${r.id}">Edit</button></div><p class="mute" style="margin:6px 0 12px">${esc(r.items.map(i=>exBy(i.ex).name).join(', '))||'No exercises yet'}</p><button class="btn pri wide" data-a="startR" data-id="${r.id}">Start ${esc(r.name)}</button></div>`).join('');
- return bkNag()+`<button class="btn pri wide" data-a="startEmpty" style="min-height:52px;font-size:17px">Start empty workout</button>
+ return bkNag()+nOffer()+`<button class="btn pri wide" data-a="startEmpty" style="min-height:52px;font-size:17px">Start empty workout</button>
  <div class="row" style="margin-top:8px"><h2 class="sp">Routines</h2><button class="btn sm" data-a="newR">New routine</button></div>
  ${rs||`<div class="card empty"><p>No routines yet.</p><button class="btn pri" data-a="obOpen">Set up routines for me</button><p class="mute">Answer a few questions and get routines with starting weights, or make your own with New routine.</p></div>`}`}
 function vActive(){
@@ -421,6 +437,7 @@ function vStats(){const now=new Date(),mon=d=>{const x=new Date(d);x.setHours(0,
 ${vCoach()}
  <h2>Settings</h2><div class="card" style="display:grid;gap:12px"><div class="row"><span class="sp">Weight unit</span>${['lb','kg'].map(u=>`<button class="chip ${S.units===u?'on':''}" data-a="units" data-u="${u}">${u}</button>`).join('')}</div>
  <label class="row"><span class="sp">Default rest timer</span><select class="f" style="width:auto" data-f="defrest">${[0,60,90,120,180].map(v=>`<option value="${v}" ${v==S.rest?'selected':''}>${v?clock(v):'Off'}</option>`).join('')}</select></label>
+ <div class="row"><span class="sp">Nutrition tracking</span>${['on','off'].map(v=>`<button class="chip ${(nutOn()?'on':'off')===v?'on':''}" data-a="nOnOff" data-v="${v}">${v==='on'?'On':'Off'}</button>`).join('')}</div>
  <p class="mute" style="margin:0">${esc(syncMsg)}. Changing units relabels; it does not convert logged numbers.</p>
  <div class="row"><button class="btn sm" data-a="bkSave">Save backup file</button><label class="btn sm" style="cursor:pointer">Restore from file<input type="file" accept=".json,application/json" id="bkFile" hidden></label></div><p class="mute" style="margin:0">${S.lastBackup?'Last backup: '+new Date(S.lastBackup).toLocaleDateString():'No backup saved yet'}</p>
  <div class="row"><button class="btn sm" data-a="export">Copy as text</button><button class="btn sm" data-a="import">Paste backup</button></div><div id="io"></div></div>`}
@@ -864,10 +881,10 @@ function suggestRepl(id,skip){const ex=exBy(id),mine=yours(),out=[];(REPL[id]||[
  return [...new Set(out)].filter(x=>x!==id&&!(skip||[]).includes(x)).slice(0,3)}
 function doSwap(i,id){const A=S.active,it=A.items[i];if(id===it.ex)return;if(!it.base)it.base=it.ex;it.ex=id;it.sets=it.sets.map(s=>s.done?s:newSet('',s.tr||'',s.t==='w'?'n':s.t));it.fb=null;const need=defSets(id),wk=it.sets.filter(x=>x.t!=='w');for(let k=wk.length;k<need;k++){const l=wk[wk.length-1]||newSet();it.sets.push(newSet('',l.tr||'',l.t==='w'?'n':l.t))}if(A.mid&&S.meso.on)plan(it,A.mw,null);saveActive()}
 /* ---------- render ---------- */
-const TITLES={extras:'Extras',posture:'Posture',workout:'Workout',history:'History',exercises:'Exercises',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
+const TITLES={food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'History',exercises:'Exercises',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
 function render(){const m=$('#main');ro.disconnect();
- m.innerHTML=V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail();
- document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
+ m.innerHTML=V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail();
+ document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutOn();$('#tabs').classList.toggle('t7',nutOn());$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',wk:'history',ex:sub2==='wk'?'history':sub2||'exercises'}[V]||V;
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));
  const f=$('#fig');if(f){ro.observe(f);drawChart()}}
@@ -888,7 +905,7 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
 
 
 /* ---------- backup ---------- */
-const buildBackup=()=>({app:'spotter',v:2,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0});
+const buildBackup=()=>({app:'spotter',v:2,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,nut:S.nut||null,nlog:S.nlog||{}});
 async function saveBackup(){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
  let f=null;try{f=new File([t],name,{type:'application/json'})}catch(e){}
  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Spotter backup'});S.lastBackup=Date.now();saveLocal();toast('Backup saved');return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -897,6 +914,7 @@ async function restoreFrom(text){try{const j=JSON.parse(text);if(!Array.isArray(
  if(!await ask('Replace routines, custom exercises and history with this backup?','Restore',true))return;
  for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;
  if(j.pos)S.pos=j.pos;if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;
+ if(j.nut){S.nut=j.nut;saveNut()}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();toast('Backup restored');render()}catch(err){toast('That backup could not be read')}}
 document.addEventListener('change',async e=>{if(e.target.id==='bkFile'&&e.target.files[0]){const t=await e.target.files[0].text();e.target.value='';restoreFrom(t)}});
 function bkNag(){if(col||!S.workouts.length)return'';const d=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;if(d!==null&&d<7)return'';
@@ -927,11 +945,210 @@ function obDraw(){const o=OB,ch=(k,v,l)=>`<button class="chip ${String(o[k])===S
 function obApply(){const o=OB;S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created')}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 
+/* ---------- nutrition ---------- */
+const NG=[['pro','Protein'],['veg','Vegetables'],['fruit','Fruit'],['dairy','Dairy & alternatives'],['grain','Grains & starches'],['fat','Fats, nuts & seeds'],['treat','Treats & snacks'],['drink','Drinks'],['oth','Other']];
+/* id, name, serving, group, protein g, kcal, sat fat g, soluble fiber g, flags.
+   flags: m meat/poultry, r red meat, x processed meat, f fish, s shellfish, e egg, d dairy, g gluten, n peanut, t tree nut, y soy, z sesame, H honey,
+   F fried, k simple carb, a added sugar, w protein powder, v veg serving, u fruit serving, l leafy green, o omega-3, h starch, S plant sterols.
+   Values are rounded USDA-style averages per serving. */
+const FD=[
+['chk','Chicken breast','4 oz cooked','pro',35,185,1,0,'m'],['chkth','Chicken thigh, skinless','4 oz cooked','pro',28,210,2.7,0,'m'],['turk','Turkey breast','4 oz cooked','pro',34,170,.5,0,'m'],['grturk','Ground turkey, 93% lean','4 oz cooked','pro',29,200,3,0,'m'],
+['egg','Egg','1 large','pro',6,72,1.6,0,'e'],['eggw','Egg whites','1/2 cup (about 4)','pro',13,63,0,0,'e'],
+['salmon','Salmon','4 oz cooked','pro',25,235,2.5,0,'fo'],['tuna','Tuna, canned in water','1 can (4 oz drained)','pro',25,120,.3,0,'f'],['sard','Sardines, canned','1 can (3.75 oz)','pro',23,190,1.5,0,'fo'],['mack','Mackerel','4 oz cooked','pro',27,290,3.5,0,'fo'],['trout','Trout','4 oz cooked','pro',27,190,1.4,0,'fo'],['wfish','White fish (cod, tilapia)','4 oz cooked','pro',26,120,.3,0,'f'],['shrimp','Shrimp','4 oz cooked','pro',27,120,.3,0,'s'],
+['beefl','Lean beef (93% ground, sirloin)','4 oz cooked','pro',29,200,3.5,0,'mr'],['beef80','Ground beef, 80% lean','4 oz cooked','pro',26,290,7.5,0,'mr'],['steak','Steak (ribeye)','4 oz cooked','pro',27,310,9,0,'mr'],['pork','Pork loin or tenderloin','4 oz cooked','pro',30,165,1.5,0,'mr'],['lamb','Lamb','4 oz cooked','pro',28,290,8,0,'mr'],
+['bacon','Bacon','3 slices','pro',9,130,3.3,0,'mrx'],['saus','Pork sausage','1 link (3 oz)','pro',12,260,8,0,'mrx'],['hotdog','Hot dog','1 frank','pro',5,150,5,0,'mrx'],['ham','Deli ham','3 oz','pro',15,90,1,0,'mrx'],['delit','Deli turkey or chicken','3 oz','pro',15,80,.5,0,'mx'],['salami','Salami or pepperoni','1 oz','pro',6,110,3.5,0,'mrx'],['jerky','Beef jerky','1 oz','pro',9,115,1,0,'mrxgy'],['csaus','Chicken sausage','1 link (3 oz)','pro',14,170,3,0,'mx'],
+['tofu','Tofu, firm','1/2 block (7 oz)','pro',20,180,1.5,0,'y'],['tempeh','Tempeh','4 oz','pro',21,220,2.5,0,'y'],['seitan','Seitan','3 oz','pro',21,120,0,0,'g'],['edam','Edamame','1 cup shelled','pro',18,190,.8,1,'yv'],
+['lent','Lentils','1 cup cooked','pro',18,230,.1,1.5,''],['bbean','Black beans','1 cup cooked','pro',15,227,.1,2.5,''],['kbean','Kidney beans','1 cup cooked','pro',15,225,.1,3,''],['chick','Chickpeas','1 cup cooked','pro',15,270,.4,1.5,''],
+['whey','Whey protein','1 scoop (30 g)','pro',24,120,.5,0,'dw'],['casein','Casein protein','1 scoop (33 g)','pro',24,120,.5,0,'dw'],['eggpw','Egg white protein powder','1 scoop (30 g)','pro',24,110,0,0,'ew'],['soypw','Soy protein isolate','1 scoop (30 g)','pro',25,110,0,0,'yw'],['blendpw','Pea + rice protein blend','1 scoop (30 g)','pro',24,120,.5,0,'w'],['peapw','Pea protein','1 scoop (30 g)','pro',24,120,.5,0,'w'],['ricepw','Brown rice protein','1 scoop (30 g)','pro',22,110,.5,0,'w'],['pbar','Protein bar','1 bar','pro',20,210,3,0,'da'],
+['fchk','Fried chicken','1 piece','pro',20,320,4,0,'mFg'],['nugg','Chicken nuggets','6 pieces','pro',15,280,3,0,'mxFg'],['ffish','Fried fish','1 fillet','pro',17,290,2.5,0,'fFg'],['fshrimp','Fried shrimp','4 oz','pro',20,275,2,0,'sFg'],['falafel','Falafel','4 pieces','pro',8,230,1,1,'F'],
+['gyog','Greek yogurt, plain nonfat','1 cup','dairy',23,130,.3,0,'d'],['gyog2','Greek yogurt, plain 2%','1 cup','dairy',20,170,2.5,0,'d'],['cott','Cottage cheese, low-fat','1 cup','dairy',28,180,1.5,0,'d'],['skim','Milk, skim','1 cup','dairy',8,85,.1,0,'d'],['milk2','Milk, 2%','1 cup','dairy',8,122,3,0,'d'],['milkw','Milk, whole','1 cup','dairy',8,150,4.6,0,'d'],['kefir','Kefir, plain low-fat','1 cup','dairy',9,110,1.5,0,'d'],['ched','Cheese (cheddar, swiss)','1 oz','dairy',7,115,6,0,'d'],['mozz','Mozzarella, part-skim','1 oz','dairy',7,85,3,0,'d'],['fyog','Flavored yogurt','6 oz','dairy',6,150,1,0,'dka'],
+['soym','Soy milk, unsweetened','1 cup','dairy',7,80,.5,0,'y'],['almm','Almond milk, unsweetened','1 cup','dairy',1,30,0,0,'t'],['oatm','Oat milk','1 cup','dairy',3,120,.5,.5,''],['soyyog','Soy yogurt, plain','6 oz','dairy',6,110,.5,0,'y'],
+['spin','Spinach','1 cup cooked or 2 cups raw','veg',5,40,.1,.5,'vl'],['kale','Kale','1 cup cooked or 2 cups raw','veg',3,40,.1,.5,'vl'],['greens','Salad greens','2 cups','veg',1,15,0,.3,'vl'],['bokc','Bok choy','1 cup cooked','veg',3,20,0,.3,'vl'],
+['broc','Broccoli','1 cup','veg',4,55,.1,1.2,'v'],['brus','Brussels sprouts','1 cup','veg',4,56,.1,2,'v'],['caul','Cauliflower','1 cup','veg',2,28,0,.8,'v'],['carr','Carrots','1 cup','veg',1,50,0,1.1,'v'],['pepp','Bell pepper','1 cup','veg',1,30,0,.5,'v'],['tom','Tomatoes','1 cup','veg',2,32,0,.4,'v'],['cuke','Cucumber','1 cup','veg',1,16,0,.2,'v'],['zuc','Zucchini or squash','1 cup','veg',2,30,0,.5,'v'],['gbean','Green beans','1 cup','veg',2,40,0,1,'v'],['asp','Asparagus','1 cup','veg',4,40,0,.7,'v'],['mush','Mushrooms','1 cup','veg',3,25,0,.3,'v'],['onion','Onions','1 cup','veg',1,45,0,.9,'v'],['cabb','Cabbage','1 cup','veg',1,22,0,.6,'v'],['okra','Okra','1 cup','veg',2,35,0,1.5,'v'],['eggp','Eggplant','1 cup','veg',1,35,0,1,'v'],['peas','Green peas','1 cup','veg',8,117,.1,1.3,'v'],
+['apple','Apple','1 medium','fruit',.5,95,0,1,'u'],['banana','Banana','1 medium','fruit',1,105,.1,.6,'u'],['orange','Orange','1 medium','fruit',1,62,0,1.8,'u'],['blueb','Blueberries','1 cup','fruit',1,85,0,.5,'u'],['strawb','Strawberries','1 cup','fruit',1,50,0,.8,'u'],['raspb','Raspberries','1 cup','fruit',1.5,65,0,1,'u'],['grape','Grapes','1 cup','fruit',1,104,0,.3,'u'],['pear','Pear','1 medium','fruit',.6,100,0,1.5,'u'],['peach','Peach','1 medium','fruit',1.4,60,0,.8,'u'],['kiwi','Kiwi','2 fruit','fruit',1.6,90,0,.7,'u'],['mango','Mango','1 cup','fruit',1.4,100,.1,.7,'u'],['pine','Pineapple','1 cup','fruit',1,82,0,.3,'u'],['melon','Melon','1 cup','fruit',1,50,0,.2,'u'],['cherry','Cherries','1 cup','fruit',1.5,90,0,.7,'u'],['grapef','Grapefruit','1/2 fruit','fruit',1,52,0,1,'u'],
+['oats','Oatmeal','1 cup cooked','grain',6,165,.6,2,'hg'],['oatsgf','Oatmeal, certified gluten-free','1 cup cooked','grain',6,165,.6,2,'h'],['brice','Brown rice','1 cup cooked','grain',5,218,.4,.3,'h'],['quin','Quinoa','1 cup cooked','grain',8,222,.4,.4,'h'],['barley','Barley','1 cup cooked','grain',4,193,.1,2,'hg'],['wwbread','Whole-wheat bread','2 slices','grain',8,160,.5,.7,'hg'],['wwpasta','Whole-wheat pasta','1 cup cooked','grain',8,175,.3,.6,'hg'],['ctort','Corn tortillas','2 small','grain',3,110,.2,.3,'h'],['popc','Popcorn, air-popped','3 cups','grain',3,95,.1,.2,'h'],
+['sweetp','Sweet potato','1 medium','grain',2,112,0,1,'vh'],['potato','Potato','1 medium','grain',4,160,0,1,'vh'],['corn','Corn','1 cup','grain',5,125,.3,.3,'vh'],
+['wrice','White rice','1 cup cooked','grain',4,205,.1,0,'hk'],['wbread','White bread','2 slices','grain',5,150,.4,.2,'hkg'],['pasta','Pasta','1 cup cooked','grain',8,220,.3,.3,'hkg'],['bagel','Bagel','1 medium','grain',10,280,.3,.4,'hkg'],['ftort','Flour tortilla','1 large','grain',5,200,1.5,.2,'hkg'],['crack','Crackers','1 oz','grain',2,130,1,.1,'hkg'],['cereal','Sweetened cereal','1 cup','grain',2,150,.3,.2,'hkga'],['granola','Granola','1/2 cup','grain',5,250,2,.8,'hkgat'],['fries','French fries','1 medium serving','grain',4,365,2,.4,'hF'],
+['olive','Olive oil','1 tbsp','fat',0,120,2,0,''],['butter','Butter','1 tbsp','fat',0,100,7,0,'d'],['coco','Coconut oil','1 tbsp','fat',0,120,12,0,''],['avo','Avocado','1/2 fruit','fat',2,120,1.6,1.4,'u'],['almond','Almonds','1 oz','fat',6,165,1,.3,'t'],['walnut','Walnuts','1 oz','fat',4,185,1.7,.3,'to'],['cashew','Cashews','1 oz','fat',5,157,2.2,.2,'t'],['peanut','Peanuts','1 oz','fat',7,165,2,.3,'n'],['pb','Peanut butter','2 tbsp','fat',7,190,3,.3,'n'],['pumps','Pumpkin seeds','1 oz','fat',9,160,1.6,.2,''],['chia','Chia seeds','2 tbsp','fat',5,140,.6,1,'o'],['flax','Ground flaxseed','2 tbsp','fat',3,75,.5,1,'o'],['tahini','Tahini','1 tbsp','fat',3,90,1.2,.2,'z'],['hummus','Hummus','1/4 cup','fat',5,100,.6,.6,'z'],
+['pizza','Pizza','1 slice','treat',12,285,5,.3,'hkgd'],['cookie','Cookies','2 cookies','treat',2,160,3,.1,'hkgade'],['candy','Candy','1 oz','treat',0,110,0,0,'ka'],['dchoc','Dark chocolate','1 oz','treat',2,170,7,.5,'ka'],['mchoc','Milk chocolate','1 oz','treat',2,150,5,.1,'kad'],['icecr','Ice cream','1/2 cup','treat',2,140,4.5,0,'kad'],['cake','Cake','1 slice','treat',3,350,5,.2,'kgade'],['pastry','Croissant or pastry','1 piece','treat',5,260,8,.2,'kgad'],['muffin','Muffin','1 medium','treat',5,400,3,.3,'kgade'],['donut','Donut','1 donut','treat',3,250,6,.2,'kgadeF'],['gbar','Granola bar','1 bar','treat',2,120,1,.4,'kga'],['honey','Honey','1 tbsp','treat',0,64,0,0,'kaH'],['pretz','Pretzels','1 oz','treat',3,110,0,.1,'hkg'],
+['chips','Potato chips','1 oz','treat',2,155,1,.2,'hF'],['tchips','Tortilla chips','1 oz','treat',2,140,1,.3,'hF'],['orings','Onion rings','8 rings','treat',4,280,2.5,.3,'Fg'],['mozzs','Mozzarella sticks','4 sticks','treat',14,340,6,0,'dFg'],
+['soda','Soda','12 oz','drink',0,150,0,0,'ka'],['ojuice','Orange juice','1 cup','drink',2,110,0,.3,'k'],['sport','Sports drink','20 oz','drink',0,140,0,0,'ka'],['lattes','Sweetened coffee drink','16 oz','drink',10,250,4,0,'kad'],['beer','Beer','12 oz','drink',2,150,0,0,'g'],['wine','Wine','5 oz','drink',0,125,0,0,''],['coffee','Coffee or tea, unsweetened','1 cup','drink',0,2,0,0,''],['dsoda','Diet soda or sparkling water','12 oz','drink',0,0,0,0,''],
+['psyl','Psyllium husk','1 tbsp','oth',0,20,0,3.5,''],['sterol','Plant sterols (supplement or fortified food)','1 g sterols','oth',0,10,0,0,'S'],['algae','Algae oil omega-3','1 serving','oth',0,10,0,0,'o'],['fishoil','Fish oil','1 serving','oth',0,10,0,0,'fo']
+].map(([id,n,s,g,p,k,sf,fs,fl])=>({id,n,s,g,p,k,sf,fs,fl}));
+const ALG=[['n','Peanut'],['t','Tree nut'],['s','Shellfish'],['f','Fish'],['e','Egg'],['y','Soy'],['z','Sesame']];
+const BL={m:'meat',f:'fish',s:'shellfish',e:'egg',d:'dairy',H:'honey',g:'gluten',n:'peanut',t:'tree nut',y:'soy',z:'sesame'};
+const FLL=[['m','Meat or poultry'],['r','Red meat'],['x','Processed meat'],['f','Fish'],['s','Shellfish'],['e','Egg'],['d','Dairy'],['g','Gluten'],['n','Peanut'],['t','Tree nut'],['y','Soy'],['z','Sesame'],['F','Fried'],['k','Simple carb or sweet'],['a','Added sugar'],['v','Vegetable serving'],['u','Fruit serving'],['l','Leafy green'],['o','Omega-3 source'],['w','Protein powder']];
+const NPR={low:[.7,.8],std:[.8,1],cut:[1,1.2]};
+let ND=null,NV='day',NF=null,NB=null;
+const nutOn=()=>!!(S.nut&&S.nut.on);
+const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:'',bwu:S.units,pr:'std',like:{},lim:{},kb:null,sfc:13,custom:[]});
+const fAll=()=>FD.concat((S.nut&&S.nut.custom)||[]);
+const fBy=id=>fAll().find(f=>f.id===id)||{id,n:'Unknown food',s:'',g:'oth',p:0,k:0,sf:0,fs:0,fl:''};
+const has=(f,c)=>f.fl.includes(c);
+const tierOf=f=>has(f,'F')||has(f,'a')?'c':f.g==='pro'?'p':f.g==='veg'||f.g==='fruit'||f.g==='oth'?'u':f.g==='dairy'?'d':f.g==='drink'&&f.k<=5?'u':'c';
+const TIERL={u:'Unlimited',p:'Protein',d:'Dairy',c:'Counted'};
+const meatEater=()=>!['pesc','veg','vegan'].includes(S.nut.diet);
+function nBlock(f){const N=S.nut,d=N.diet||'omni',x=[];if(d==='vegan')x.push('m','f','s','e','d','H');else if(d==='veg')x.push('m','f','s');else if(d==='pesc')x.push('m');if(N.gf)x.push('g');if(N.df)x.push('d');(N.alg||[]).forEach(a=>x.push(a));return x.find(c=>has(f,c))||''}
+const allowed=f=>!nBlock(f);
+const limCat=f=>has(f,'k')?'k':has(f,'x')?'x':has(f,'F')?'F':'';
+const liked=f=>!limCat(f)||!!(S.nut.like||{})[f.id];
+const r1=x=>Math.round(x*10)/10;
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dkAdd=(k,m)=>{const[y,mo,d]=k.split('-').map(Number);return dk(new Date(y,mo-1,d+m))};
+const wkKeys=k=>{const[y,mo,d]=k.split('-').map(Number),s=-new Date(y,mo-1,d).getDay();return Array.from({length:7},(_,i)=>dkAdd(k,s+i))};
+const saveNut=()=>put('nut',{n:S.nut});
+function saveNL(k){const m=k.slice(0,7),d={};for(const x in S.nlog||{})if(x.startsWith(m))d[x]=S.nlog[x];put('nl-'+m,Object.keys(d).length?{d}:null)}
+function nLog(k,id,dq){const NL=S.nlog||(S.nlog={}),L=NL[k]||(NL[k]=[]),e=L.find(x=>x.f===id);
+ if(e){e.q=Math.max(0,Math.round((e.q+dq)*2)/2);if(!e.q)L.splice(L.indexOf(e),1)}else if(dq>0)L.push({f:id,q:dq,t:Date.now()});
+ if(!L.length)delete NL[k];saveNL(k)}
+function recent(days){const out=[],seen=new Set(),cut=dkAdd(dk(Date.now()),-days);Object.keys(S.nlog||{}).filter(k=>k>=cut).sort().reverse().forEach(k=>S.nlog[k].slice().reverse().forEach(e=>{if(!seen.has(e.f)){seen.add(e.f);out.push(e.f)}}));return out}
+function dTot(k){const o={p:0,kc:0,sf:0,fs:0,v:0,u:0,st:0};((S.nlog||{})[k]||[]).forEach(e=>{const f=fBy(e.f),q=e.q,t=tierOf(f);o.p+=f.p*q;o.sf+=f.sf*q;o.fs+=f.fs*q;if(has(f,'v'))o.v+=q;if(has(f,'u'))o.u+=q;if(has(f,'S'))o.st+=q;if(t==='c'||t==='d')o.kc+=f.k*q});return o}
+const isPlant=f=>!/[mfsedHFkaw]/.test(f.fl)&&(['veg','fruit','grain','fat'].includes(f.g)||f.g==='pro')&&!['olive','coco'].includes(f.id);
+function wTally(k){const o={r:0,x:0,F:0,k:0,l:0,o:0,pl:new Set()};wkKeys(k).forEach(d=>((S.nlog||{})[d]||[]).forEach(e=>{const f=fBy(e.f),q=e.q;if(has(f,'x'))o.x+=q;else if(has(f,'r'))o.r+=q;if(has(f,'F'))o.F+=q;if(has(f,'k'))o.k+=q;if(has(f,'l'))o.l+=q;if(has(f,'o'))o.o+=q;if(isPlant(f))o.pl.add(f.id)}));return o}
+const limDef=()=>S.nut.chol?{r:2,x:1,F:1,k:null}:{r:3,x:2,F:2,k:null};
+const lims=()=>Object.assign(limDef(),S.nut.lim||{});
+function pTgt(){const N=S.nut,b=n(N.bw);if(!b)return null;const lb=(N.bwu||S.units)==='kg'?b*2.2046:b,r=NPR[N.pr||'std'];return[Math.round(lb*r[0]),Math.round(lb*r[1])]}
+const ptxt=()=>{const t=pTgt();return t?`Target: <b>${t[0]}–${t[1]} g</b> protein a day`:'Add body weight to get a target'};
+function noteOf(f){if(has(f,'w'))return(['peapw','ricepw'].includes(f.id)?'On its own it runs low in some essential amino acids; a blend or soy covers the full set. ':'')+'Pick one that is third-party tested (NSF Certified for Sport or Informed Choice). Flavored powders can carry added sugar.';
+ if(f.id==='grapef')return'Raises blood levels of some statins (simvastatin, lovastatin, atorvastatin). Check with a pharmacist if you take one.';
+ if(f.id==='oats')return'Regular oats are often cross-contaminated with wheat.';return''}
+function powPick(){const N=S.nut,o=N.diet==='vegan'||N.df?['soypw','blendpw','peapw','ricepw']:['whey','casein','soypw','blendpw','eggpw','peapw'];return o.map(fBy).filter(allowed)}
+function proFoods(){return FD.filter(f=>allowed(f)&&!/[rxFwa]/.test(f.fl)&&(f.g==='pro'||(f.g==='dairy'&&f.p>=15))).sort((a,b)=>b.p-a.p)}
+const nRedraw=()=>NB?nbDraw():render();
+
+/* setup sections, shared by the first-run sheet and settings */
+function secDiet(){const N=S.nut,b=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
+ return `<p class="mute" style="margin:0">Pick what applies. All optional, all changeable later.</p><div class="opt">${[['omni','Eat everything'],['pesc','Pescatarian'],['veg','Vegetarian'],['vegan','Vegan']].map(([v,l])=>b('nDietB',v,l,N.diet===v)).join('')}</div><div class="opt">${[['gf','Gluten-free'],['df','Dairy-free'],['chol','High cholesterol']].map(([v,l])=>b('nTog',v,l,N[v])).join('')}</div>
+ <p class="mute" style="margin:14px 0 0"><b>Allergies</b></p><div class="opt">${ALG.map(([v,l])=>b('nAlg',v,l,N.alg.includes(v))).join('')}</div><p class="mute" style="margin:10px 0 0">Filtering is only as good as the food tags here and the ones you add. It doesn't replace reading labels.</p>`}
+function secPro(){const N=S.nut;return `<p class="mute" style="margin:0 0 10px">The default is 0.8–1 g per lb of body weight (about 1.8–2.2 g/kg). In the largest meta-analysis of protein and lifting (Morton 2018, 49 trials) gains leveled off near 0.7 g/lb, with the upper estimate at 1 g/lb. Going higher matters most when eating in a calorie deficit.</p>
+ <input class="f" inputmode="decimal" data-f="nbw" value="${esc(N.bw)}" placeholder="Body weight (${N.bwu||S.units})"><div class="opt">${[['low','0.7–0.8 g/lb'],['std','0.8–1 g/lb (default)'],['cut','1–1.2 g/lb, eating in a deficit']].map(([v,l])=>`<button class="chip ${(N.pr||'std')===v?'on':''}" data-a="nPr" data-v="${v}">${l}</button>`).join('')}</div><p id="nbwt" style="margin:10px 0 0">${ptxt()}</p>`}
+function secLikes(c){const fs=FD.filter(f=>limCat(f)===c&&allowed(f));if(!fs.length)return'';const T={k:'Simple carbs and treats',x:'Processed meats',F:'Fried foods'};
+ return `<p class="mute" style="margin:14px 0 0"><b>${T[c]}</b> · ${fs.filter(liked).length} liked</p><div class="opt">${fs.map(f=>`<button class="chip ${liked(f)?'on':''}" data-a="nLike" data-id="${f.id}">${esc(f.n)}</button>`).join('')}</div>`}
+function secLims(){const L=lims(),opts=[['off','No limit'],[0,'None'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[7,'7'],[10,'10'],[14,'14']];
+ const row=(k,l)=>`<label class="row"><span class="sp">${l}</span><select class="f" style="width:auto" data-f="nlim" data-k="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(L[k]??'off')===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ return `<p class="mute" style="margin:0">Servings per week, Sunday to Saturday.${S.nut.chol?' Defaults are tighter with high cholesterol.':''}</p><div style="display:grid;gap:8px;margin-top:8px">${meatEater()?row('r','Red meat (beef, pork, lamb)')+row('x','Processed meat'):''}${row('F','Fried food')}${row('k','Simple carbs and treats')}</div>`}
+function secKcal(){const kb=S.nut.kb;return `<label class="row"><span class="sp">Daily budget for counted calories<span class="mute" style="display:block">Dairy, starches, sweets, fats and fried food only</span></span><select class="f" style="width:auto" data-f="nkb">${[['','None'],[300],[500],[750],[1000],[1250],[1500],[2000]].map(([v,t])=>`<option value="${v}" ${String(kb??'')===String(v)?'selected':''}>${t||v}</option>`).join('')}</select></label>`}
+function secChol(){return `<label class="row"><span class="sp">Daily saturated fat cap<span class="mute" style="display:block">The American Heart Association suggests 5–6% of calories, about 11–13 g on 2,000 kcal</span></span><select class="f" style="width:auto" data-f="nsfc">${[10,11,13,16,20].map(v=>`<option ${v==S.nut.sfc?'selected':''}>${v}</option>`).join('')}</select></label>`}
+function conflicts(){const N=S.nut,ids=new Set([...Object.keys(N.like||{}).filter(i=>N.like[i]),...(N.custom||[]).map(f=>f.id),...recent(60)]);const c=[...ids].map(fBy).filter(f=>nBlock(f));if(!c.length)return'';
+ return `<div class="card"><b>Hidden by your diet settings</b><p class="mute" style="margin:4px 0 6px">Kept, not deleted. They come back if you change the setting.</p>${c.map(f=>`<div style="font-size:15px">${esc(f.n)} <span class="mute">· ${BL[nBlock(f)]}</span></div>`).join('')}</div>`}
+
+function nbOpen(){if(!S.nut)S.nut=nBase();NB={step:0};nbDraw()}
+function nbDraw(){const s=NB.step,N=S.nut;let body='';
+ if(s===0)body=`<h2>Nutrition tracking</h2><p>Protein first, then vegetables and fruit. Calories only count for dairy, starches, sweets, fats and fried food. Simple carbs, processed meat and fried food you don't actually like get dropped instead of rationed.</p><p class="mute">Optional. Turn it off in Settings and the Food tab disappears.</p>`;
+ if(s===1)body=`<h2>Your diet</h2>`+secDiet();
+ if(s===2)body=`<h2>Protein target</h2>`+secPro();
+ if(s===3)body=`<h2>Simple carbs and treats</h2><p class="mute" style="margin:0">Tap only the ones you actually like. The rest drop off your list.</p>`+secLikes('k');
+ if(s===4)body=`<h2>${meatEater()?'Processed meat and fried food':'Fried food'}</h2><p class="mute" style="margin:0">Same idea: tap only the ones you actually like. Liked ones stay, on a weekly limit${N.chol?' that is tighter with high cholesterol':''}.</p>`+secLikes('x')+secLikes('F');
+ if(s===5)body=`<h2>Limits</h2><div style="display:grid;gap:12px">${secLims()}${secKcal()}${N.chol?secChol():''}</div>`;
+ $('#modal').innerHTML=`<div class="ov"><div class="sheet">${body}<div class="row" style="margin-top:16px">${s?'<button class="btn sp" data-a="nbBack">Back</button>':'<button class="btn sp" data-a="nbSkip">Not now</button>'}${s===5?'<button class="btn pri sp" data-a="nbDone">Start tracking</button>':`<button class="btn pri sp" data-a="nbNext">${s?'Next':'Set up'}</button>`}</div></div></div>`}
+
+/* food picker */
+function nfOpen(){NF={q:'',g:'all',cx:false,fl:''};nfDraw()}
+function nfDraw(){$('#modal').innerHTML=`<div class="ov"><div class="sheet"><div class="row"><h2 class="sp" style="margin:0">Add food</h2><button class="btn sm pri" data-a="closeM">Done</button></div><input class="f" id="nfq" data-f="nfq" value="${esc(NF.q)}" placeholder="Search foods" autocomplete="off" style="margin-top:10px"><div class="chips">${[['all','All']].concat(NG).map(([v,l])=>`<button class="chip ${NF.g===v?'on':''}" data-a="nG" data-v="${v}">${l}</button>`).join('')}</div><div id="nfl"></div></div></div>`;nfList()}
+function nfItem(f,cnt){const t=tierOf(f),c=t==='c'||t==='d',bd=[],N=S.nut;
+ if(has(f,'r')&&!has(f,'x'))bd.push(['Less',N.chol]);if(limCat(f))bd.push([liked(f)?'Limit':'Not on your list',N.chol&&limCat(f)!=='k']);if(N.chol&&f.sf>=4)bd.push(['High sat fat',1]);const nt=noteOf(f);
+ return `<button class="pl nfi" data-a="nAdd" data-id="${f.id}"><span class="tdot t${t}" style="margin-top:7px"></span><span class="sp"><span style="display:block;font-weight:500">${esc(f.n)}${bd.map(([l,h])=>` <span class="nbadge ${h?'hi':''}">${l}</span>`).join('')}</span><span class="mute" style="font-size:13px">${esc(f.s)} · ${r1(f.p)} g protein${c?' · '+f.k+' kcal':''}${N.chol&&f.sf?' · '+f.sf+' g sat fat':''}</span>${nt?`<span class="mute" style="display:block;font-size:12px;line-height:1.35">${nt}</span>`:''}</span><span class="nq">${cnt[f.id]?'×'+cnt[f.id]:'+'}</span></button>`}
+function nfList(){const el=$('#nfl');if(!el)return;if(NF.cx){el.innerHTML=cxForm();return}
+ const q=NF.q.trim().toLowerCase(),g=NF.g,cnt={};((S.nlog||{})[ND]||[]).forEach(e=>cnt[e.f]=e.q);
+ let fs=fAll().filter(f=>allowed(f)&&(q||g==='all'||f.g===g)&&(!q||f.n.toLowerCase().includes(q)));if(!q)fs=fs.filter(liked);
+ fs=fs.map((f,i)=>[f,i]).sort((a,b)=>(liked(b[0])-liked(a[0]))||(has(a[0],'r')-has(b[0],'r'))||a[1]-b[1]).map(x=>x[0]);
+ let rec='';if(!q&&g==='all'){const r=recent(30).map(fBy).filter(f=>allowed(f)&&f.n!=='Unknown food').slice(0,8);if(r.length)rec=`<p class="mute" style="margin:8px 0 0"><b>Recent</b></p>${r.map(f=>nfItem(f,cnt)).join('')}<p class="mute" style="margin:14px 0 0"><b>All foods</b></p>`}
+ el.innerHTML=rec+(fs.map(f=>nfItem(f,cnt)).join('')||'<p class="empty">No match. Add it as a custom food.</p>')+`<button class="btn wide" style="margin-top:12px" data-a="nfCx">+ Custom food</button>`}
+function cxForm(){return `<div class="card" style="margin-top:10px;display:grid;gap:8px"><b>Custom food</b><input class="f" id="cfn" placeholder="Name" value="${esc(NF.q)}"><input class="f" id="cfs" placeholder="Serving, e.g. 1 cup"><select class="f" id="cfg">${NG.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><div class="row"><input class="f sp" id="cfp" inputmode="decimal" placeholder="Protein g" style="width:0"><input class="f sp" id="cfk" inputmode="decimal" placeholder="Calories" style="width:0"></div><div class="row"><input class="f sp" id="cfsf" inputmode="decimal" placeholder="Sat fat g" style="width:0"><input class="f sp" id="cffs" inputmode="decimal" placeholder="Soluble fiber g" style="width:0"></div>
+ <p class="mute" style="margin:4px 0 0">Tag what's in it so diet and allergy filters work</p><div class="opt">${FLL.map(([c,l])=>`<button class="chip ${NF.fl.includes(c)?'on':''}" data-a="cfFl" data-c="${c}">${l}</button>`).join('')}</div><div class="row"><button class="btn sp" data-a="nfCxNo">Cancel</button><button class="btn pri sp" data-a="cfSave">Save and log</button></div></div>`}
+
+/* screens */
+function nOffer(){if(S.nut||S.active||!(S.ob||S.routines.length||S.workouts.length))return'';
+ return `<div class="card" style="margin-bottom:10px"><b>Nutrition tracking</b><p class="mute" style="margin:4px 0 10px">Protein-first food log with diet and allergy filters. Optional, and you can turn it off later.</p><div class="row"><button class="btn sm" data-a="nNo">No thanks</button><button class="btn sm pri" data-a="nSetup">Set up</button></div></div>`}
+const ndots=(v,mx,c)=>Array.from({length:mx},(_,i)=>`<i class="${v>=i+1?c:''}"></i>`).join('');
+const nbar=(v,mx,over)=>`<div class="nbar"><i class="${over?'over':''}" style="width:${mx?Math.min(100,v/mx*100):0}%"></i></div>`;
+function nSugg(k,T,tg){const N=S.nut,out=[],today=k===dk(Date.now()),plant=!meatEater();
+ if(tg&&today){const gap=tg[0]-T.p;let short=false;if(!plant){let c=0;for(let i=1;i<=3;i++){const d=dkAdd(k,-i),L=(S.nlog||{})[d];if(L&&L.length&&dTot(d).p<tg[0])c++}short=c===3}
+  if(gap>25&&(plant||short)){const pw=powPick()[0],fd=proFoods().filter(f=>!pw||f.id!==pw.id).slice(0,3);
+   out.push(`<div class="card nsug"><b>${Math.round(gap)} g protein to go</b><p class="mute" style="margin:4px 0 8px">${plant?'Meat-free days often run short.':'Short of your target three days running.'}${pw?' A scoop of powder is the cheapest way to close the gap.':''}</p><div class="opt">${[pw,...fd].filter(Boolean).map(f=>`<button class="chip" data-a="nQuick" data-id="${f.id}">+ ${esc(f.n)} · ${f.p} g</button>`).join('')}</div></div>`)}}
+ const L=((S.nlog||{})[k]||[]).map(e=>fBy(e.f)),bad=L.filter(f=>/[rxF]/.test(f.fl)),lm=lims(),W=wTally(k),NM={r:'red meat',x:'processed meat',F:'fried food'},over=['r','x','F'].filter(c=>lm[c]!=null&&W[c]>lm[c]);
+ if(bad.length&&(N.chol||over.length)){const sw=['chk','salmon','turk','wfish','tofu','lent','bbean','tempeh'].map(fBy).filter(allowed).slice(0,4);
+  out.push(`<div class="card nsug"><b>Swap ideas</b><p class="mute" style="margin:4px 0 8px">${over.length?'Over your weekly limit for '+over.map(c=>NM[c]).join(' and ')+'. ':''}${N.chol?'With high cholesterol, red meat, processed meat and fried food are the first to trade out. ':''}Next time, try:</p><div class="opt">${sw.map(f=>`<span class="nbadge" style="font-size:13px;padding:3px 10px">${esc(f.n)}</span>`).join('')}</div></div>`)}
+ return out.join('')}
+function nTips(){const N=S.nut,t=[];
+ if(N.diet==='vegan')t.push('<b>Vitamin B12</b> has no reliable plant source. Take a supplement or eat fortified foods.');
+ if(N.diet==='vegan'||N.df)t.push('<b>Calcium and vitamin D</b>: fortified plant milk, calcium-set tofu, kale and bok choy for calcium; vitamin D mostly comes from fortified foods or a supplement.');
+ if(N.diet==='veg'||N.diet==='vegan')t.push('<b>Iron</b> from plants absorbs less well. Pair beans, lentils, tofu and greens with vitamin C (peppers, citrus, berries).');
+ if(N.gf)t.push('<b>Gluten</b> tags cover main ingredients. Sauces, soy sauce, oats and packaged foods can carry hidden gluten; with celiac disease, read every label.');
+ if(N.alg.length)t.push('<b>Allergies</b>: filtering depends on these tags. Read labels.');
+ if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
+ return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
+function vFood(){if(!nutOn())return `<div class="card"><b>Nutrition tracking is off</b><p class="mute" style="margin:4px 0 10px">Turn it on to log food and see protein, produce and weekly limits.</p><button class="btn pri" data-a="nOnOff" data-v="on">Turn on</button></div>`;
+ if(NV==='set')return vNutSet();
+ const today=dk(Date.now());if(!ND||ND>today)ND=today;const k=ND,N=S.nut,T=dTot(k),W=wTally(k),tg=pTgt(),L=lims(),E=(S.nlog||{})[k]||[];
+ const lbl=k===today?'Today':k===dkAdd(today,-1)?'Yesterday':(()=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})})();
+ const C=351.86,pct=tg?Math.min(1,T.p/tg[0]):0,inr=tg&&T.p>=tg[0];
+ const st=!tg?'Add body weight in nutrition settings to get a target':T.p>=tg[1]?'Top of your range':inr?'In range':Math.round(tg[0]-T.p)+' g to the low end of '+tg[0]+'–'+tg[1]+' g';
+ const kc=Math.round(T.kc);
+ const lrows=[...(meatEater()?[['r','Red meat'],['x','Processed meat']]:[]),['F','Fried food'],['k','Simple carbs and treats']];
+ return `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="nDay" data-d="-1" aria-label="Previous day">‹</button><b class="sp" style="text-align:center">${lbl}</b><button class="btn sm" data-a="nDay" data-d="1" ${k>=today?'disabled style="opacity:.35"':''} aria-label="Next day">›</button></div>
+ <div class="npanel"><div style="display:flex;gap:16px;align-items:center"><div class="nring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="${inr?'#7fe0a6':'#a9b4ff'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div class="c"><b>${Math.round(T.p)}</b><small>g protein</small></div></div>
+ <div class="nstat"><div><div class="row" style="font-size:14px"><span class="sp">Vegetables</span><b>${r1(T.v)} / 5</b></div><div class="ndots">${ndots(T.v,5,'f')}</div></div><div><div class="row" style="font-size:14px"><span class="sp">Fruit</span><b>${r1(T.u)} / 2</b></div><div class="ndots">${ndots(T.u,2,'fu')}</div></div>
+ <div style="font-size:14px"><div class="row"><span class="sp">Counted kcal</span><b>${kc}${N.kb?' / '+N.kb:''}</b></div>${N.kb?`<div class="ndots"><i class="${kc>N.kb?'ov':'f'}" style="flex:none;width:${Math.min(100,kc/N.kb*100)}%"></i></div>`:''}</div></div></div>
+ <p class="pnx" style="margin:12px 0 0">${st}</p></div>
+ ${nSugg(k,T,tg)}
+ <div class="card">${E.length?E.map(e=>{const f=fBy(e.f),t=tierOf(f);return `<div class="nrow"><span class="tdot t${t}"></span><div class="sp"><div style="font-weight:500">${esc(f.n)}</div><div class="mute" style="font-size:13px">${e.q} × ${esc(f.s)} · ${r1(f.p*e.q)} g protein${t==='c'||t==='d'?' · '+Math.round(f.k*e.q)+' kcal':''}</div></div><button class="ib" data-a="nDec" data-id="${f.id}" aria-label="Less">−</button><button class="ib" data-a="nInc" data-id="${f.id}" aria-label="More">+</button></div>`}).join(''):'<p class="mute" style="margin:0 0 4px">Nothing logged.</p>'}<button class="btn pri wide" style="margin-top:10px" data-a="nAddOpen">Add food</button></div>
+ ${N.chol?`<h2>Cholesterol</h2><div class="card" style="display:grid;gap:10px"><div><div class="row" style="font-size:14px"><span class="sp">Saturated fat</span><b>${r1(T.sf)} / ${N.sfc} g cap</b></div>${nbar(T.sf,N.sfc,T.sf>N.sfc)}</div><div><div class="row" style="font-size:14px"><span class="sp">Soluble fiber (oats, barley, beans, psyllium, fruit)</span><b>${r1(T.fs)} / 10 g</b></div>${nbar(T.fs,10)}</div><div><div class="row" style="font-size:14px"><span class="sp">Plant sterols</span><b>${r1(T.st)} / 2 g</b></div>${nbar(T.st,2)}</div></div>`:''}
+ <h2>This week <span class="mute" style="font:400 14px Inter,sans-serif">Sun–Sat</span></h2><div class="card" style="display:grid;gap:10px">${lrows.map(([c,l])=>{const v=W[c],m=L[c],ov=m!=null&&v>m;return `<div><div class="row" style="font-size:14px"><span class="sp">${l}${c==='r'?' <span class="nbadge">lean toward less</span>':''}</span><b ${ov?'style="color:var(--acc)"':''}>${r1(v)}${m!=null?' / '+m:''}</b></div>${m!=null?nbar(v,m||1,ov||(m===0&&v>0)):''}</div>`}).join('')}</div>
+ <h2>Performance extras</h2><div class="card" style="display:grid;gap:10px"><p class="mute" style="margin:0">This week. The evidence here is weak and mostly observational, so treat these as nudges.</p>
+ <div><div class="row" style="font-size:14px"><span class="sp">Different plant foods</span><b>${W.pl.size} / 30</b></div>${nbar(W.pl.size,30)}<div class="mute" style="font-size:12px">American Gut Project (2018): 30+ plant types a week went with more varied gut bacteria</div></div>
+ <div><div class="row" style="font-size:14px"><span class="sp">Leafy greens</span><b>${r1(W.l)} / 6</b></div>${nbar(W.l,6)}<div class="mute" style="font-size:12px">MIND diet (a brain-health eating pattern) target; its 2023 trial found no cognitive benefit over a control diet</div></div>
+ <div><div class="row" style="font-size:14px"><span class="sp">Omega-3 servings</span><b>${r1(W.o)} / 2</b></div>${nbar(W.o,2)}<div class="mute" style="font-size:12px">${allowed(fBy('salmon'))?'Fatty fish twice a week, the American Heart Association target':'Flax, chia, walnuts or algae oil; algae oil is the only plant source of the long-chain forms found in fish'}</div></div></div>
+ ${nTips()}<button class="btn wide" style="margin-top:8px" data-a="nSet">Nutrition settings</button>`}
+function vNutSet(){return `<button class="btn sm" data-a="nBackDay">← Food</button><h2>Diet and allergies</h2><div class="card">${secDiet()}</div>${conflicts()}<h2>Protein</h2><div class="card">${secPro()}</div>
+ <h2>Foods you actually like</h2><div class="card"><p class="mute" style="margin:0">Unticked foods drop off your list. Searching by name still finds them.</p>${secLikes('k')}${secLikes('x')}${secLikes('F')}</div>
+ <h2>Limits and calories</h2><div class="card" style="display:grid;gap:12px">${secLims()}${secKcal()}${S.nut.chol?secChol():''}</div><button class="btn wide danger" data-a="nOff" style="margin-top:8px">Turn off nutrition tracking</button>`}
+
+async function nutClick(a,b){
+ if(a==='nSetup'){nbOpen();return true}
+ if(a==='nNo'){S.nut=nBase();saveNut();render();return true}
+ if(a==='nbNext'){NB.step++;nbDraw();return true}
+ if(a==='nbBack'){NB.step=Math.max(0,NB.step-1);nbDraw();return true}
+ if(a==='nbSkip'){if(!S.nut.set)S.nut.on=0;saveNut();NB=null;closeM();render();return true}
+ if(a==='nbDone'){S.nut.on=1;S.nut.set=1;saveNut();NB=null;closeM();ND=null;NV='day';go('food');return true}
+ if(a==='nOnOff'){if(b.dataset.v==='on'){if(!S.nut||!S.nut.set)nbOpen();else{S.nut.on=1;saveNut();render()}}else if(S.nut){S.nut.on=0;saveNut();render()}return true}
+ if(a==='nOff'){if(await ask('Turn off nutrition tracking? Your food log and settings are kept.','Turn off')){S.nut.on=0;saveNut();NV='day';go('workout')}return true}
+ if(a==='nSet'){NV='set';render();window.scrollTo(0,0);return true}
+ if(a==='nBackDay'){NV='day';render();window.scrollTo(0,0);return true}
+ if(a==='nDay'){const t=dk(Date.now()),k=dkAdd(ND||t,+b.dataset.d);ND=k>t?t:k;render();return true}
+ if(a==='nDietB'){S.nut.diet=b.dataset.v;saveNut();nRedraw();return true}
+ if(a==='nTog'){const k=b.dataset.v;S.nut[k]=S.nut[k]?0:1;saveNut();nRedraw();return true}
+ if(a==='nAlg'){const v=b.dataset.v,A=S.nut.alg,i=A.indexOf(v);i<0?A.push(v):A.splice(i,1);saveNut();nRedraw();return true}
+ if(a==='nPr'){S.nut.pr=b.dataset.v;saveNut();nRedraw();return true}
+ if(a==='nLike'){const L=S.nut.like||(S.nut.like={}),id=b.dataset.id;if(L[id])delete L[id];else L[id]=1;saveNut();nRedraw();return true}
+ if(a==='nAddOpen'){nfOpen();return true}
+ if(a==='nG'){NF.g=b.dataset.v;NF.cx=false;nfDraw();return true}
+ if(a==='nAdd'||a==='nQuick'){const f=fBy(b.dataset.id);nLog(ND,f.id,1);render();if(a==='nAdd')nfList();
+  const c=has(f,'x')?'x':has(f,'r')?'r':has(f,'F')?'F':'',lm=lims(),W=wTally(ND),NM={r:'red meat',x:'processed meat',F:'fried food'};
+  toast(c&&lm[c]!=null&&W[c]>lm[c]?'Over your weekly '+NM[c]+' limit ('+r1(W[c])+' / '+lm[c]+')':'Added '+f.n);return true}
+ if(a==='nInc'||a==='nDec'){nLog(ND,b.dataset.id,a==='nInc'?.5:-.5);render();return true}
+ if(a==='nfCx'){NF.cx=true;NF.fl='';nfList();return true}
+ if(a==='nfCxNo'){NF.cx=false;nfList();return true}
+ if(a==='cfFl'){const c=b.dataset.c;NF.fl=NF.fl.includes(c)?NF.fl.replace(c,''):NF.fl+c;b.classList.toggle('on');return true}
+ if(a==='cfSave'){const nm=$('#cfn').value.trim();if(!nm){toast('Name it first');return true}let fl=NF.fl;if(/[rx]/.test(fl)&&!fl.includes('m'))fl+='m';if(fl.includes('x')&&!fl.includes('r')&&/beef|pork|ham|bacon|salami|pepperoni/i.test(nm))fl+='r';
+  const f={id:'cf-'+uid(),n:nm,s:$('#cfs').value.trim()||'1 serving',g:$('#cfg').value,p:n($('#cfp').value),k:n($('#cfk').value),sf:n($('#cfsf').value),fs:n($('#cffs').value),fl};
+  (S.nut.custom||(S.nut.custom=[])).push(f);if(limCat(f))(S.nut.like||(S.nut.like={}))[f.id]=1;saveNut();NF.cx=false;NF.q='';
+  if(!allowed(f)){toast('Saved, but hidden by your diet settings ('+BL[nBlock(f)]+')');nfDraw();return true}
+  nLog(ND,f.id,1);render();nfDraw();toast('Saved and logged '+f.n);return true}
+ return false}
+function nutField(f,t){if(f==='nfq'){NF.q=t.value;nfList();return true}
+ if(f==='nbw'){S.nut.bw=t.value;S.nut.bwu=S.units;saveNut();const e=$('#nbwt');if(e)e.innerHTML=ptxt();return true}
+ if(f==='nlim'){const L=S.nut.lim||(S.nut.lim={});L[t.dataset.k]=t.value==='off'?null:+t.value;saveNut();if(!NB)render();return true}
+ if(f==='nkb'){S.nut.kb=t.value?+t.value:null;saveNut();if(!NB)render();return true}
+ if(f==='nsfc'){S.nut.sfc=+t.value;saveNut();if(!NB)render();return true}
+ return false}
+
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='askYes'||a==='askNo'){closeM();const r=askRes;askRes=null;r&&r(a==='askYes');return}
- if(a==='tab')return go(b.dataset.v);
+ if(a==='tab'){if(b.dataset.v==='food'){ND=null;NV='day'}return go(b.dataset.v)}
  if(posClick(a,b))return;
+ if(await nutClick(a,b))return;
  if(coachClick(a,b))return;
  if(a==='noteX'){S.dismissed=Object.assign({},S.dismissed,{[b.dataset.k]:Date.now()});saveMeta();return render()}
  if(a==='calMove'){CAL.m+=+b.dataset.d;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}return render()}
@@ -988,7 +1205,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;
   for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();toast('Backup restored');render()}catch(err){toast('That backup could not be read')}return}
 });
-function onField(e){const t=e.target,f=t.dataset.f;if(!f)return;if(f==='obbw'){OB.bw=t.value;return}const v=t.value,i=+t.dataset.i,j=+t.dataset.j,A=S.active;
+function onField(e){const t=e.target,f=t.dataset.f;if(!f)return;if(f==='obbw'){OB.bw=t.value;return}if(nutField(f,t))return;const v=t.value,i=+t.dataset.i,j=+t.dataset.j,A=S.active;
  if(f==='wname'){A.name=v;saveActive()}
  else if(f==='w'||f==='r'){A.items[i].sets[j][f]=v;saveActive()}
  else if(f==='note'){A.items[i].note=v;saveActive()}

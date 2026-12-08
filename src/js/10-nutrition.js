@@ -73,14 +73,18 @@ const bankSize=()=>wwOn()?Math.max(7,wwDay()*7):sethBank();
 function bankState(k){const keys=wkKeys(k),full=bankSize(),st=S.nut.start&&S.nut.start>keys[0]?keys.indexOf(S.nut.start):0,si=st<0?7:st,B=Math.round(full*(7-Math.min(si,6))/7*100)/100,idx=keys.indexOf(k),sp=keys.map((d,i)=>i<si?0:dTot(d).sq),before=sp.slice(0,idx).reduce((a,b)=>a+b,0),nd=7-Math.max(idx,0),share=(B-before)/nd,today=sp[idx];
  return{keys,B,per:full/7,idx,sp,si,share,today,left:share-today,over:Math.max(0,today-Math.max(0,share)),nd,used:before+today}}
 function bankStrip(bs){if(wwOn())return wwStrip(bs);const ws=S.nut.ws||0,DN=['S','M','T','W','T','F','S'],MAX=12;
- const cells=arr=>{let out=[];arr.forEach(([v,c])=>{const h=half(Math.max(0,v));for(let i=0;i<Math.floor(h);i++)out.push(c);if(h%1)out.push(c+' h')});const extra=out.length-MAX;if(extra>0)out=out.slice(0,MAX);return out.map(c=>`<i class="${c}"></i>`).join('')+(extra>0?`<em>+${extra}</em>`:'')};
+ /* pack amounts bottom-up into whole cells; a half square fills half of one cell, and only the top cell can be short */
+ const cells=arr=>{const sg=arr.map(([v,c])=>[half(Math.max(0,v)),c]).filter(x=>x[0]>0),tot=sg.reduce((a,x)=>a+x[0],0),nc=Math.ceil(tot-1e-9);let out=[],si=0,rem=sg.length?sg[0][0]:0;
+  for(let k=0;k<nc;k++){const cap=Math.min(1,tot-k),parts=[];let need=cap;while(need>1e-9&&si<sg.length){const t=Math.min(need,rem);parts.push([t,sg[si][1]]);need-=t;rem-=t;if(rem<=1e-9){si++;rem=si<sg.length?sg[si][0]:0}}out.push({cap,parts})}
+  const extra=out.length-MAX;if(extra>0)out=out.slice(0,MAX);
+  return out.map(({cap,parts})=>{const top=parts[parts.length-1][1];let acc=0;const inner=parts.slice(0,-1).map(([t,c])=>{const s=`<b class="${c}" style="bottom:${acc/cap*100}%;height:${t/cap*100}%"></b>`;acc+=t;return s}).join('');return `<i class="${top}${cap<1?' h':''}">${inner}</i>`}).join('')+(extra>0?`<em>+${extra}</em>`:'')};
  const futGrey=bs.nd>1?bs.over/(bs.nd-1):0,sh=Math.max(0,bs.share);
  return `<div class="bk">${bs.keys.map((d,i)=>{let c;
   if(i<bs.si){c='<i class="n"></i>'}
   else if(i<bs.idx){const s=bs.sp[i],base=bs.per;c=cells([[Math.min(s,base),'f'],[s-base,'o'],[base-s,'e']])}
   else if(i===bs.idx){const fill=Math.min(bs.today,sh);c=cells([[fill,'f'],[bs.nd===1?bs.today-sh:0,'o'],[sh-fill,'e']])}
   else{const g=Math.min(sh,futGrey);c=cells([[g,'x'],[sh-g,'e']])}
-  return `<div class="bkc ${i===bs.idx?'t':''}">${c}<span class="bkd">${DN[(ws+i)%7]}</span></div>`}).join('')}</div>`}
+  return `<div class="bkc ${i===bs.idx?'t':''}"><span class="bkd">${DN[(ws+i)%7]}</span>${c}</div>`}).join('')}</div>`}
 
 /* setup sections */
 function secDiet(){const N=S.nut,b=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;

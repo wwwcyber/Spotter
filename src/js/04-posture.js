@@ -93,7 +93,7 @@ function vPosture(){const tabs=[['session','Session'],['levels','Levels'],['chec
 const XINTRO={posture:'A daily 3–5 minute routine for rib flare, a forward-tipped pelvis (anterior pelvic tilt) and tech neck. Lifting builds the strength; this retrains how your ribs, pelvis and head stack when you stand and sit.',
  squat:'A six-level ladder toward resting comfortably in a full deep squat, heels down. Short supported holds each day build the ankle, hip and knee range; log your best hold and move up when you pass a level.',
  mob:'Stretching routines for the ranges lifting needs: squat depth, overhead reach and hip rotation. A 5-minute warm-up before workouts, a 10-minute daily routine, and a longer session once or twice a week.',
- voice:'Exercises for muscle tension dysphonia (MTD), a strained or hoarse voice from overworked throat muscles. Massage loosens the voice box, straw work and lip trills make voicing easier, and humming builds a resonant voice you practise holding.',
+ voice:'Exercises for muscle tension dysphonia (MTD), a strained or hoarse voice from overworked throat muscles. Massage loosens the voice box, straw work and lip trills make voicing easier, and humming builds a resonant voice you practice holding.',
  eyes:'A warm-compress and blinking routine for meibomian gland dysfunction (MGD): dry, gritty eyes from clogged oil glands in the eyelids, usually worse after screen time.'};
 function vExtras(){const tabs=[['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],['eyes','Eyes']];
  const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${XT===k?'on':''}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>`+`<p class="xintro">${XINTRO[XT]||''}</p>`;

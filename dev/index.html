@@ -1180,7 +1180,7 @@ function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutr
  <div class="npanel"><span class="pnx" style="display:block">${spent?(k===today?"Today's":"That day's")+' share':'Remaining'}</span><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="bkh">${bigTxt}</b>${bigUn?`<span class="pnx">${bigUn}</span>`:''}</div><p class="pnx" style="margin:6px 0 0">${subTxt}</p><p class="pnx" style="margin:2px 0 0;opacity:.8">${fmtSq(bs.used)} of ${fmtSq(bs.B)} used this week${bs.si?' · first week, prorated':''}</p>${bankStrip(bs)}</div>
  ${vegCard(k,T)}
  ${wwOn()?wwToday(k):''}
- ${/\/beta\//.test(location.pathname)||wwOn()?'':`<div class="qrow"><button class="btn" data-a="nQuick" data-id="pshk-${shakeG()}" data-lp="nShakeSet">+ ${shakeG()} g protein shake<small>hold to change</small></button><button class="btn" data-a="nSwig">+ Swig of milk</button><button class="btn" data-a="nQuick" data-id="strc">+ String cheese</button></div>`}
+ ${wwOn()?'':`<div class="qrow"><button class="btn" data-a="nQuick" data-id="pshk-${shakeG()}" data-lp="nShakeSet">+ ${shakeG()} g protein shake<small>hold to change</small></button>${/\/beta\//.test(location.pathname)?'':`<button class="btn" data-a="nSwig">+ Swig of milk</button><button class="btn" data-a="nQuick" data-id="strc">+ String cheese</button>`}</div>`}
  ${N.chol?`<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat</span><b>${r1(T.sf)} g</b></div>${nbar(T.sf,13)}<p class="mute" style="margin:6px 0 0;font-size:13px">Information only. For scale, the American Heart Association's suggestion works out to about 13 g on a 2,000-calorie day.</p></div>`:''}
  ${nSugg(k,T,tg)}
  <div class="card">${E.length?E.map(e=>{const f=fBy(e.f),out=f.g==='out',sq=eSq(e);return `<div class="nrow">${ddot(f)}<div class="sp"><div style="font-weight:500">${esc(f.n)}</div><div class="mute" style="font-size:13px">${e.sw?`Swig · ${r1(e.q*8)} fl oz`:out?'Meal out':`${r1(e.q)} × ${esc(f.s)}`}${f.p?' · '+r1(f.p*(out?1:e.q))+' g protein':''} · ${listOf(f)==='c'?fmtSq(sq)+' '+US():listOf(f)==='f'?LBF():'Unsorted'}</div></div><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="-1" aria-label="Less">−</button><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="1" aria-label="More">+</button></div>`}).join(''):'<p class="mute" style="margin:0 0 4px">Nothing logged.</p>'}<button class="btn pri wide" style="margin-top:10px" data-a="nAddOpen">Add food</button></div>
@@ -1421,7 +1421,7 @@ function trClick(a,b){if(a==='tipO3'){S.nut.o3=1;saveNut();render();toast('Noted
  if(a==='tipReset'){S.nut.tipx={};S.nut.o3=0;saveNut();render();return true}return false}
 /* ---------- WW style (dev only): points weighted by calories, sugar, saturated fat and protein; zero-point foods; weigh-ins ---------- */
 const wwOn=()=>!!(S.nut&&S.nut.plan==='ww');
-const WWOK=!/\/beta\//.test(location.pathname);
+const WWOK=true;
 /* sugar per serving, g, for foods where it moves the points; fruit and vegetables are zero-point anyway */
 const SUG={soda:39,ojuice:21,ajuice:24,cjuice:9,gjuice:36,sport:34,lattes:35,wine:1,candy:20,dchoc:5,mchoc:15,lindor:6,icecr:28,cake:35,pastry:15,muffin:30,donut:12,gbar:8,honey:17,cookie:9,gcookie:20,gcookie4:30,cereal:12,granola:12,fyog:20,pbar:5,outsh:15,dfruit:12,pinec:30,milk1:12,skim:12,milk2:12,milkw:12,kefir:12,gyog2:8,cott:8,oatm:7,soym:1,premier:1,oikos:1,myp:1,quesa:3,avotoast:2,gbread:2,pizza:4,shin:4,bagel:6,wbread:3,wwbread:4,crack:1,pretz:1,ketch:4,hummus:0,pb:3,granb:12,sweetp:6,corn:6,o_pz2:8,o_pxg:20,o_pxp:30,o_cfs:6,o_cff:7,o_bur:5,o_cal:6,o_mon:8,o_caf:6,o_pzw:30,out_l:10,out_s:20,out_b:35};
 const sugOf=f=>SUG[f.id]!=null?SUG[f.id]:has(f,'a')?Math.round((f.k||0)*.5/4):0;
@@ -1488,7 +1488,7 @@ async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted an
  S={units:'lb',rest:90,custom:[],routines:[],workouts:[],active:null,mv:12,nu:1,pos:{sess:[],level:0,holds:[],checks:[]}};
  OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='posture';render();toast('Spotter reset');maybeOnboard()}
 /* ---------- Hevy import (dev only): Hevy's "Export Workouts" CSV → Spotter history ---------- */
-const HVOK=!/\/beta\//.test(location.pathname);
+const HVOK=true;
 let HV=null;
 function csvParse(t){t=t.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];

@@ -1,5 +1,5 @@
 /* ---------- Hevy import (dev only): Hevy's "Export Workouts" CSV → Spotter history ---------- */
-const HVOK=!/\/beta\//.test(location.pathname);
+const HVOK=true;
 let HV=null;
 function csvParse(t){t=t.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];

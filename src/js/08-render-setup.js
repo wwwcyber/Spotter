@@ -24,17 +24,42 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
 
 
 /* ---------- backup ---------- */
-const buildBackup=()=>({app:'spotter',v:2,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{}});
+const BKV=3;
+const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{}});
+let BKJ=null;
 async function saveBackup(){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
  let f=null;try{f=new File([t],name,{type:'application/json'})}catch(e){}
  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Spotter backup'});S.lastBackup=Date.now();saveLocal();toast('Backup saved');return}}catch(err){if(err&&err.name==='AbortError')return}
  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.lastBackup=Date.now();saveLocal();toast('Backup downloaded')}
-async function restoreFrom(text){try{const j=JSON.parse(text);if(!Array.isArray(j.workouts))throw 0;
- if(!await ask('Replace routines, custom exercises and history with this backup?','Restore',true))return;
+function bkSum(j){const b=j.body,sc=b&&Array.isArray(b.scans)?b.scans.length:0,mk=b&&Array.isArray(b.marks)?b.marks.length:0,L=(j.nut&&j.nut.lists)||{};
+ return [`${(j.workouts||[]).length} workouts`,(j.custom||[]).length?`${j.custom.length} custom exercises`:'',b&&b.enc?'passcode-locked scans':sc?`${sc} scans`:'',mk?`${mk} injury or surgery markers`:'',Object.keys(L).length?`${Object.keys(L).length} foods sorted Free or Counted`:'',Object.keys(j.nlog||{}).length?`${Object.keys(j.nlog).length} food log days`:''].filter(Boolean).join(', ')}
+function restoreFrom(text){let j;try{j=JSON.parse(text);if(!j||!Array.isArray(j.workouts))throw 0}catch(err){toast('That backup could not be read');return}
+ if((j.app&&j.app!=='spotter')||(j.v||1)>BKV){toast('That backup is from a newer or different app and cannot be read here');return}
+ BKJ=j;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Restore backup</h2><p style="margin:0 0 6px">${j.at?'Saved '+new Date(j.at).toLocaleDateString()+'. ':''}Contains ${esc(bkSum(j))}.</p><p class="mute" style="margin:0 0 14px;font-size:14px"><b>Merge</b> adds what's missing and keeps everything already here. <b>Replace</b> erases this device's data first and uses only the backup.</p><div style="display:grid;gap:10px"><button class="btn pri" data-a="bkMerge">Merge into what's here</button><button class="btn danger" data-a="bkReplace">Replace everything</button><button class="btn" data-a="closeM">Cancel</button></div></div></div>`}
+async function bkReplace(){const j=BKJ;BKJ=null;if(!j)return;if(!await ask('Replace everything on this device with the backup? This cannot be undone.','Replace',true))return;
  for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;
  if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}
+ S.hvmap=j.hvmap||{};
  if(j.nut){S.nut=j.nut;saveNut()}if(j.wlog){S.wlog=j.wlog;put('wlog',{w:S.wlog})}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
- for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();toast('Backup restored');render()}catch(err){toast('That backup could not be read')}}
+ for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();closeM();toast('Backup restored');render()}
+async function bkMerge(){const j=BKJ;BKJ=null;if(!j)return;const r={w:0,x:0,sc:0,mk:0,fd:0,nl:0,skip:[]},uni=(a,b,k)=>{const h=new Set((a||[]).map(k)),o=(a||[]).slice();(b||[]).forEach(x=>{if(!h.has(k(x))){h.add(k(x));o.push(x)}});return o};
+ const have=new Set(S.custom.map(x=>x.id));(j.custom||[]).forEach(x=>{if(!have.has(x.id)&&!EX.some(e=>e.id===x.id)){S.custom.push(x);r.x++}});
+ S.routines=uni(S.routines,j.routines,x=>x.id||x.name);
+ const f=j.units&&j.units!==S.units?(j.units==='lb'?.45359237:1/.45359237):1,ids=new Set(S.workouts.map(w=>w.id)),keys=new Set(S.workouts.map(w=>Math.round(w.start/6e4)+'|'+w.name));
+ j.workouts.forEach(w0=>{const k=Math.round(w0.start/6e4)+'|'+w0.name;if(ids.has(w0.id)||keys.has(k))return;const w=JSON.parse(JSON.stringify(w0));
+  if(f!==1)(w.items||[]).forEach(it=>{const ex=exBy(it.ex);if(ex&&ex.k==='t')return;(it.sets||[]).forEach(s=>{if(n(s.w))s.w=String(Math.round(n(s.w)*f*10)/10)})});
+  S.workouts.push(w);ids.add(w.id);keys.add(k);put('w-'+w.id,{w});r.w++});
+ if(j.pos){const P=S.pos,Q=j.pos;['sess','mob','checks','holds'].forEach(k=>{P[k]=uni(P[k],Q[k],x=>JSON.stringify(x))});P.level=Math.max(P.level||0,Q.level||0);savePos()}
+ const jb=j.body;if(jb){const cb=S.body,empty=!cb||(!cb.enc&&!(cb.scans||[]).length);
+  if(empty){S.body=jb;SCANS=null;BKEY=null;put('body',{b:S.body});r.sc=(jb.scans||[]).length;r.mk=(jb.marks||[]).length}
+  else if(cb.enc||jb.enc)r.skip.push('scans (a passcode-locked copy cannot be merged; unlock and use Replace, or merge them by hand)');
+  else{bodyInit();const sc0=SCANS.length,mk0=BMK.length;SCANS.splice(0,SCANS.length,...uni(SCANS,jb.scans,x=>x.d));BMK.splice(0,BMK.length,...uni(BMK,jb.marks,x=>x.id));r.sc=SCANS.length-sc0;r.mk=BMK.length-mk0;if(r.sc||r.mk){bCal();await saveBody()}}}
+ if(j.nut){const N=S.nut||(S.nut={});for(const k of Object.keys(j.nut)){const v=j.nut[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&['lists','sq','hide'].includes(k)){const o=N[k]||(N[k]={});for(const q in v)if(!(q in o)){o[q]=v[q];if(k==='lists')r.fd++}}else if(!(k in N))N[k]=v}saveNut()}
+ if(j.nlog){S.nlog=S.nlog||{};const mo=new Set();for(const d in j.nlog)if(!(d in S.nlog)){S.nlog[d]=j.nlog[d];mo.add(d.slice(0,7));r.nl++}mo.forEach(m=>saveNL(m+'-01'))}
+ if(j.wlog){S.wlog=Object.assign({},j.wlog,S.wlog||{});put('wlog',{w:S.wlog})}
+ S.hvmap=Object.assign({},j.hvmap||{},S.hvmap||{});
+ saveMeta();saveLocal();closeM();render();
+ $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Merged</h2><p style="margin:0">Added ${r.w} workout${r.w===1?'':'s'}${r.x?`, ${r.x} custom exercise${r.x===1?'':'s'}`:''}${r.sc?`, ${r.sc} scan${r.sc===1?'':'s'}`:''}${r.mk?`, ${r.mk} marker${r.mk===1?'':'s'}`:''}${r.fd?`, ${r.fd} sorted food${r.fd===1?'':'s'}`:''}${r.nl?`, ${r.nl} food log day${r.nl===1?'':'s'}`:''}. Anything already here was kept.${f!==1?` Weights were converted from ${esc(j.units)} to ${esc(S.units)}.`:''}</p>${r.skip.length?`<p class="mute" style="margin:8px 0 0">Not merged: ${esc(r.skip.join('; '))}.</p>`:''}<button class="btn pri wide" style="margin-top:14px" data-a="closeM">Done</button></div></div>`}
 document.addEventListener('change',async e=>{if(e.target.id==='bkFile'&&e.target.files[0]){const t=await e.target.files[0].text();e.target.value='';restoreFrom(t)}});
 function bkNag(){if(col||!S.workouts.length)return'';const d=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;if(d!==null&&d<7)return'';
  return `<div class="card" style="margin-bottom:10px"><b>${d===null?'No backup yet':'Last backup '+d+' days ago'}</b><p class="mute" style="margin:4px 0 10px">Your data is stored only on this phone.</p><button class="btn sm pri" data-a="bkSave">Save backup</button></div>`}

@@ -63,12 +63,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='obNext'){const m=obCheck();if(m){toast(m);return}OB.step++;obDraw();return}
  if(a==='obDone'){obApply();return}
  if(a==='bkSave'){await saveBackup();return}
- if(a==='export'){const t=JSON.stringify({units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts});try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(err){$('#io').innerHTML='<p class="mute">Copy this text:</p><textarea class="f" rows="5" readonly></textarea>';$('#io textarea').value=t}return}
+ if(a==='export'){const t=JSON.stringify(buildBackup());S.lastBackup=Date.now();saveLocal();try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(err){$('#io').innerHTML='<p class="mute">Copy this text:</p><textarea class="f" rows="5" readonly></textarea>';$('#io textarea').value=t}return}
  if(a==='import'){$('#io').innerHTML='<textarea class="f" rows="5" placeholder="Paste a backup here"></textarea><button class="btn pri sm" style="margin-top:8px" data-a="importGo">Restore</button>';return}
- if(a==='importGo'){try{const j=JSON.parse($('#io textarea').value);if(!Array.isArray(j.workouts))throw 0;
-  if(!await ask('Replace routines, custom exercises and history with this backup?','Restore',true))return;
-  for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;
-  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();toast('Backup restored');render()}catch(err){toast('That backup could not be read')}return}
+ if(a==='importGo'){restoreFrom($('#io textarea').value);return}
+ if(a==='bkMerge'){await bkMerge();return}
+ if(a==='bkReplace'){await bkReplace();return}
 });
 function onField(e){const t=e.target,f=t.dataset.f;if(!f)return;if(f==='obbw'){OB.bw=t.value;return}if(nutField(f,t))return;const v=t.value,i=+t.dataset.i,j=+t.dataset.j,A=S.active;
  if(f==='wname'){A.name=v;saveActive()}

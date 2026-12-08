@@ -1,18 +1,19 @@
 /* ---------- body scans (DEXA) ---------- */
-let SCANS=null,BKEY=null,BF=null,BPW=false;
+let SCANS=null,BMK=null,BCAL=null,BKEY=null,BF=null,BPW=false,DR=null,BME=null;
+const calNew=()=>({from:null,adj:[],seen:{}});
 const BFIELDS=[['wt','Weight'],['bf','Body fat','%'],['fat','Fat mass'],['lean','Lean mass'],['bmc','Bone mineral content'],['vat','Visceral fat (VAT) mass'],['bmd','Bone density, total','g/cm²'],['z','Bone density Z-score',''],['ra','Right arm lean'],['la','Left arm lean'],['rl','Right leg lean'],['ll','Left leg lean'],['tr','Trunk lean']];
-function bodyInit(){if(!S.body)S.body={scans:[]};if(!S.body.enc&&!SCANS)SCANS=S.body.scans||(S.body.scans=[])}
+function bodyInit(){if(!S.body)S.body={scans:[]};if(!S.body.enc&&!SCANS){SCANS=S.body.scans||(S.body.scans=[]);BMK=S.body.marks||(S.body.marks=[]);BCAL=S.body.cal||(S.body.cal=calNew())}}
 const bLocked=()=>{bodyInit();return !!S.body.enc&&!SCANS};
 const b64=a=>{let s='';new Uint8Array(a).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function bDerive(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function saveBody(){if(!SCANS)return;SCANS.sort((a,b)=>a.d<b.d?-1:1);
- if(BKEY){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},BKEY.k,new TextEncoder().encode(JSON.stringify(SCANS)));S.body={enc:{s:BKEY.s,i:b64(iv),c:b64(ct)}}}
- else S.body={scans:SCANS};put('body',{b:S.body})}
+ if(BKEY){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},BKEY.k,new TextEncoder().encode(JSON.stringify({scans:SCANS,marks:BMK,cal:BCAL})));S.body={enc:{s:BKEY.s,i:b64(iv),c:b64(ct)}}}
+ else S.body={scans:SCANS,marks:BMK,cal:BCAL};put('body',{b:S.body})}
 const bU=s=>s.u||'lb',b1=x=>x===''||x==null||isNaN(x)?'–':String(Math.abs(x)<10?Math.round(x*100)/100:Math.round(x*10)/10),bOK=x=>x!==''&&x!=null&&!isNaN(x);
 const bDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 function bDelta(a,b,k,goodDown){if(!b||!bOK(a[k])||!bOK(b[k]))return'';const d=a[k]-b[k];if(Math.abs(d)<.05)return'<span class="mute">±0</span>';const good=goodDown?d<0:d>0;return `<span style="color:${goodDown==null?'var(--mute)':good?'var(--pri)':'var(--acc)'}">${d>0?'+':'−'}${b1(Math.abs(d))}</span>`}
-function bSpark(vals){const W=300,H=60,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1,pts=vals.map((v,i)=>[6+i/(vals.length-1)*(W-12),H-8-(v-mn)/r*(H-16)]);
- return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" aria-hidden="true"><polyline points="${pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--pri)"/>`).join('')}</svg>`}
+function bSpark(vals,rec){const W=300,H=60,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1,pts=vals.map((v,i)=>[6+i/(vals.length-1)*(W-12),H-8-(v-mn)/r*(H-16)]);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" aria-hidden="true"><polyline points="${pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p,i)=>rec&&rec[i]?`<rect x="${(p[0]-9).toFixed(1)}" y="0" width="18" height="${H}" fill="var(--mute)" opacity=".15" rx="4"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--card)" stroke="var(--mute)" stroke-width="2"/>`:`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--pri)"/>`).join('')}</svg>`}
 function vBody(){bodyInit();
  if(bLocked())return `<div class="card"><b>Body data is locked</b><p class="mute" style="margin:4px 0 10px">Enter your passcode to view your scans.</p><input class="f" id="bpass" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn pri wide" style="margin-top:10px" data-a="bUnlock">Unlock</button></div>`;
  const sc=SCANS.slice().sort((a,b)=>a.d<b.d?-1:1),L=sc[sc.length-1],P=sc[sc.length-2];
@@ -22,7 +23,7 @@ function vBody(){bodyInit();
  ${BPW?`<div style="display:grid;gap:8px"><input class="f" id="bnew1" type="password" autocomplete="new-password" placeholder="New passcode"><input class="f" id="bnew2" type="password" autocomplete="new-password" placeholder="Repeat it"><p class="mute" style="margin:0">If you forget it, the scans can't be recovered. Nobody can reset it.</p><div class="row"><button class="btn sm sp" data-a="bPwCancel">Cancel</button><button class="btn sm pri sp" data-a="bSetPass">Save passcode</button></div></div>`:''}</div>`;
  if(!L)return `<div class="card"><b>Add your first scan</b><p class="mute" style="margin:4px 0 12px">Import a BodySpec PDF report and the numbers are read on this phone, or type them in from any DEXA (dual-energy X-ray absorptiometry) report.</p>${addRow}</div>`+sec;
  const u=bU(L),tile=(l,v,un,dl)=>`<div class="tile"><span class="mute">${l}</span><span class="num">${v}</span><span class="mute">${un}${dl?' · '+dl:''}</span></div>`;
- const trend=(k,l,un,down)=>{const v=sc.filter(s=>bOK(s[k]));if(v.length<2)return'';const a=v[0],z=v[v.length-1];return `<div class="btr"><div class="row" style="font-size:14px"><span class="sp">${l}</span><b>${b1(z[k])} ${un}</b><span class="mute" style="font-size:13px">since ${bDate(a.d)}: ${bDelta(z,a,k,down)}</span></div>${bSpark(v.map(s=>+s[k]))}</div>`};
+ const trend=(k,l,un,down)=>{const v=sc.filter(s=>bOK(s[k]));if(v.length<2)return'';const a=v[0],z=v[v.length-1];return `<div class="btr"><div class="row" style="font-size:14px"><span class="sp">${l}</span><b>${b1(z[k])} ${un}</b><span class="mute" style="font-size:13px">since ${bDate(a.d)}: ${bDelta(z,a,k,down)}</span></div>${bSpark(v.map(s=>+s[k]),v.map(s=>!!recOf(s,sc)))}</div>`};
  const bal=(r,l,name)=>{if(!bOK(L[r])||!bOK(L[l]))return'';const R=+L[r],Lf=+L[l],d=(R-Lf)/((R+Lf)/2)*100;return `<div class="row btr" style="font-size:15px"><span class="sp">${name}</span><span>R ${b1(R)} · L ${b1(Lf)} ${u}</span><b style="min-width:62px;text-align:right">${Math.abs(d)<.5?'even':(d>0?'R':'L')+' +'+b1(Math.abs(d))+'%'}</b></div>`};
  const tr=[trend('bf','Body fat','%',1),trend('lean','Lean mass',u,0),trend('fat','Fat mass',u,1),trend('vat','Visceral fat',u,1),trend('wt','Weight',u,null)].join('');
  return `<p class="mute" style="margin:0 0 8px">Latest scan · ${bDate(L.d)}${P?' · changes since '+bDate(P.d):''}</p>
@@ -30,7 +31,7 @@ function vBody(){bodyInit();
  ${addRow}
  ${tr?`<h2>Trends</h2><div class="card bgr">${tr}</div>`:''}
  ${bOK(L.ra)||bOK(L.rl)?`<h2>Left and right</h2><div class="card bgr">${bal('ra','la','Arms')}${bal('rl','ll','Legs')}<p class="mute" style="margin:8px 0 0">Lean mass by side on your latest scan. Watch whether the gap shrinks or grows between scans.</p></div>`:''}
- <h2>Scans</h2><div class="card bgr">${sc.slice().reverse().map(s=>`<div class="row btr"><span class="sp">${bDate(s.d)}<span class="mute" style="display:block;font-size:13px">${b1(s.bf)}% fat · ${b1(s.lean)} ${bU(s)} lean${s.part?' · summary only':''}</span></span><button class="btn sm" data-a="bEdit" data-id="${s.id}">Edit</button></div>`).join('')}</div>`+sec}
+ ${tr&&sc.some(x=>recOf(x,sc))?'<p class="mute" style="margin:-6px 0 12px;font-size:13px">Hollow, shaded points are recovery scans.</p>':''}${bTimeline(sc)}${bCalCard()}`+sec}
 function bfOpen(s,note){BF={s:Object.assign({id:uid(),d:dk(Date.now()),u:S.units},s||{}),note:note||'',extra:[]};bfDraw()}
 function bfDraw(){const s=BF.s,u=s.u,old=SCANS.some(x=>x.id===s.id);$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>${old?'Edit scan':'New scan'}</h2>${BF.note?`<p class="mute" style="margin-top:-4px">${BF.note}</p>`:''}
  <div style="display:grid;gap:10px"><label class="row"><span class="sp">Scan date</span><input class="f" style="width:auto" type="date" id="bf_d" value="${esc(s.d)}"></label><div class="row"><span class="sp">Units</span>${['lb','kg'].map(x=>`<button class="chip ${u===x?'on':''}" data-a="bfUnit" data-v="${x}">${x}</button>`).join('')}</div>
@@ -56,8 +57,51 @@ async function bImport(file){toast('Reading the report…');let txt;try{txt=awai
  const r=parseDexa(txt);if(!r.hist.length){bfOpen({},'No BodySpec summary table was found in that PDF. Enter the numbers from the report.');return}
  const h=r.hist.slice().sort((a,b)=>a.d<b.d?-1:1),last=h[h.length-1],ex=SCANS.find(s=>s.d===last.d);
  bfOpen(Object.assign({},ex||{},last,r.x,ex?{id:ex.id}:{}),`Read from the report. Check the numbers against it before saving.${h.length>1?` It also lists ${h.length-1} earlier scan${h.length>2?'s':''}, which will be added with their summary numbers.`:''}`);BF.extra=h.slice(0,-1)}
+/* calibration and surgery markers */
+const recW=m=>m.win||(S.nut&&S.nut.recw)||8;
+function gapOf(m,sc){if(m.date)return sc.filter(s=>s.d<=m.date).length;if(!m.after)return 0;const i=sc.findIndex(s=>s.id===m.after);return i<0?0:i+1}
+function recOf(s,sc,ign){if(s.ok&&!ign)return'';for(const m of BMK||[]){if(m.date){if(s.d>m.date&&s.d<=dkAdd(m.date,recW(m)*7))return m.name}else{const g=gapOf(m,sc);if(sc[g]&&sc[g].id===s.id)return m.name}}return''}
+function bTimeline(sc){const N=sc.length,mk=g=>(BMK||[]).filter(m=>gapOf(m,sc)===g);
+ const gap=g=>`<div class="bgap" data-gap="${g}">${mk(g).map(m=>`<div class="bmark"><span class="bdrag" data-drag="${m.id}" aria-label="Drag to move">⋮⋮</span><button class="sp bmk" data-a="bmEdit" data-id="${m.id}"><b>✚ ${esc(m.name)}</b><span class="mute" style="display:block;font-size:13px">${m.date?bDate(m.date)+' · '+recW(m)+'-week recovery':'No date · next scan counts as recovery'}</span></button></div>`).join('')}<button class="bgadd" data-a="bmAdd" data-g="${g}">+ Surgery ${g===N?'after the latest scan':g===0?'before the first scan':'between these scans'}</button></div>`;
+ let h=gap(N);for(let i=N-1;i>=0;i--){const s=sc[i],r=recOf(s,sc),raw=recOf(s,sc,1),base=BCAL&&BCAL.from&&s.d<=BCAL.from;
+  h+=`<div class="row btr bscan ${r?'rec':''}"><span class="sp">${bDate(s.d)}<span class="mute" style="display:block;font-size:13px">${b1(s.bf)}% fat · ${b1(s.lean)} ${bU(s)} lean${s.part?' · summary only':''}</span>${r?`<button class="nbadge hi bsb" data-a="bRec" data-id="${s.id}">Recovery · ${esc(r)} · tap if recovered</button>`:raw?`<button class="nbadge bsb" data-a="bRec" data-id="${s.id}">Marked recovered · tap to undo</button>`:''}${base?'<span class="nbadge bsb">Baseline</span>':''}</span><button class="btn sm" data-a="bEdit" data-id="${s.id}">Edit</button></div>`+gap(i)}
+ return `<h2>Scans and surgeries</h2><p class="mute" style="margin:-4px 0 8px;font-size:13px">Newest first. Drag a surgery by its handle to move it between scans.</p><div class="card bgr">${h}</div>`}
+function bCalCard(){const ns=S.nut&&S.nut.set;let h;
+ if(!BCAL.from)h=`<p class="mute" style="margin:0 0 10px">Upload all your past scans first. They're charted but change nothing. Then tap below: every scan after that can adjust your weekly bank of squares.</p><button class="btn sm pri" data-a="bCalStart">All past scans uploaded</button>`;
+ else h=`<p class="mute" style="margin:0">Baseline set ${bDate(BCAL.from)}. Later scans adjust your weekly bank${ns?` (now ${bankSize()} squares)`:' once nutrition is set up'}.</p>${BCAL.adj.length?BCAL.adj.slice().reverse().map(a=>`<div class="btr" style="font-size:14px"><b>${bDate(a.d)}</b> · ${a.delta?`bank ${a.delta>0?'+':'−'}${Math.abs(a.delta)} → ${a.to}`:'no change'}<span class="mute" style="display:block;font-size:13px">${esc(a.why)}</span></div>`).join(''):'<p class="mute" style="margin:6px 0 0">No scans since the baseline yet.</p>'}`;
+ return `<h2>Bank calibration</h2><div class="card">${h}</div>`}
+function bWeeks(a,b){const W={};let d=dkAdd(a,1);while(d<=b){const w=wkKeys(d)[0];W[w]=W[w]||0;if(((S.nlog||{})[d]||[]).length)W[w]++;d=dkAdd(d,1)}const all=Object.keys(W);return{all:all.length,ok:all.filter(w=>W[w]>=4).length}}
+function bCal(){if(!BCAL||!BCAL.from||!SCANS)return[];const sc=SCANS.slice().sort((a,b)=>a.d<b.d?-1:1),out=[];
+ for(const s of sc){if(s.d<=BCAL.from||BCAL.seen[s.id]||recOf(s,sc))continue;const prev=sc.filter(x=>x.d<s.d&&!recOf(x,sc)).pop();if(!prev)continue;BCAL.seen[s.id]=1;
+  if(![s.fat,prev.fat,s.lean,prev.lean].every(bOK)){out.push({d:s.d,delta:0,why:'Fat or lean mass is missing on one of the two scans.'});continue}
+  const lb=(v,x)=>bU(x)==='kg'?v*2.2046:+v,dF=lb(s.fat,s)-lb(prev.fat,prev),dL=lb(s.lean,s)-lb(prev.lean,prev),w=bWeeks(prev.d,s.d);
+  const ch=`Fat ${dF>=0?'+':'−'}${b1(Math.abs(dF))} lb, lean ${dL>=0?'+':'−'}${b1(Math.abs(dL))} lb since ${bDate(prev.d)}.`;let delta=0,why;
+  if(!(S.nut&&S.nut.set))why=ch+' Nutrition isn\'t set up, so the bank wasn\'t changed.';
+  else if(w.ok<2||w.ok<w.all/2)why=ch+` Food was logged on 4+ days in only ${w.ok} of ${w.all} weeks, so this comparison wasn't used.`;
+  else if(dF>=1){delta=-5;why=ch+' Fat mass went up.'}
+  else if(dL<=-1&&dF<=-1){delta=5;why=ch+' Lean mass dropped while fat dropped.'}
+  else why=ch+(dL>=1?' Fat steady or down, lean up.':' Within the steady range.');
+  if(delta)S.nut.bank=Math.max(7,bankSize()+delta);out.push({d:s.d,delta,why,to:S.nut&&S.nut.set?bankSize():null})}
+ BCAL.adj.push(...out);if(out.some(x=>x.delta))saveNut();return out}
+function bmOpen(m,isNew){BME={m:Object.assign({},m),isNew};bmDraw()}
+function bmDraw(){const m=BME.m;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>${BME.isNew?'Add surgery':'Edit surgery'}</h2><div style="display:grid;gap:10px"><input class="f" id="bm_n" placeholder="Name" value="${esc(m.name||'')}"><label class="row"><span class="sp">Date (optional)</span><input class="f" style="width:auto" type="date" id="bm_d" value="${esc(m.date||'')}"></label><label class="row"><span class="sp">Recovery window</span><select class="f" style="width:auto" id="bm_w">${[2,4,6,8,10,12,16,24].map(w=>`<option value="${w}" ${recW(m)===w?'selected':''}>${w} weeks</option>`).join('')}</select></label><p class="mute" style="margin:0">With a date, scans inside the window after it count as recovery, and the marker sits where the date falls. Without a date, it stays where you put it and the next scan counts as recovery until you mark it recovered.</p></div><div class="row" style="margin-top:16px">${BME.isNew?'':'<button class="btn danger" data-a="bmDel">Delete</button>'}<button class="btn sp" data-a="bmCancel">Cancel</button><button class="btn pri sp" data-a="bmSave">Save</button></div></div></div>`}
+const bScSorted=()=>SCANS.slice().sort((a,b)=>a.d<b.d?-1:1);
+function bNearGap(y){let best=null,bd=1e9;document.querySelectorAll('.bgap').forEach(x=>{const r=x.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-y);if(d<bd){bd=d;best=x}});return best}
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-drag]');if(!h)return;e.preventDefault();const el=h.closest('.bmark');DR={id:h.dataset.drag,el,y0:e.clientY};el.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!DR)return;DR.el.style.transform=`translateY(${e.clientY-DR.y0}px)`;const g=bNearGap(e.clientY);document.querySelectorAll('.bgap').forEach(x=>x.classList.toggle('hot',x===g))});
+async function bDrop(e){if(!DR)return;const d=DR;DR=null;const g=e.type==='pointerup'?bNearGap(e.clientY):null;const m=(BMK||[]).find(x=>x.id===d.id);
+ if(g&&m){const gi=+g.dataset.gap,sc=bScSorted();if(gapOf(m,sc)!==gi){m.after=gi?sc[gi-1].id:null;if(m.date){delete m.date;toast('Date cleared to match the new spot')}bCal();await saveBody()}}render()}
+document.addEventListener('pointerup',bDrop);document.addEventListener('pointercancel',bDrop);
 async function bodyClick(a,b){
  if(a==='bAdd'){bfOpen();return true}
+ if(a==='bCalStart'){const sc=bScSorted(),from=sc.length?sc[sc.length-1].d:dk(Date.now());if(await ask(`Use your ${sc.length} uploaded scan${sc.length===1?'':'s'} as the baseline? Scans dated after ${bDate(from)} will adjust your weekly bank.`,'Set baseline')){BCAL.from=from;await saveBody()}render();return true}
+ if(a==='bRec'){const s=SCANS.find(x=>x.id===b.dataset.id);if(s){if(s.ok)delete s.ok;else s.ok=1;const ch=bCal();await saveBody();render();if(ch.some(x=>x.delta))toast('Weekly bank adjusted from this scan')}return true}
+ if(a==='bmAdd'){const g=+b.dataset.g,sc=bScSorted();bmOpen({id:uid(),name:'',after:g?sc[g-1].id:null,win:(S.nut&&S.nut.recw)||8},true);return true}
+ if(a==='bmEdit'){const m=BMK.find(x=>x.id===b.dataset.id);if(m)bmOpen(m,false);return true}
+ if(a==='bmCancel'){BME=null;closeM();return true}
+ if(a==='bmSave'){const nm=$('#bm_n').value.trim();if(!nm){toast('Give it a name');return true}const m=BME.m;m.name=nm;const d=$('#bm_d').value;if(d)m.date=d;else delete m.date;m.win=+$('#bm_w').value;
+  const k=BMK.findIndex(x=>x.id===m.id);if(k<0)BMK.push(m);else BMK[k]=m;BME=null;const ch=bCal();await saveBody();closeM();render();if(ch.some(x=>x.delta))toast('Weekly bank adjusted');return true}
+ if(a==='bmDel'){const id=BME.m.id;if(await ask('Delete this surgery marker?','Delete',true)){BMK=BMK.filter(x=>x.id!==id);BME=null;bCal();await saveBody();render()}else bmDraw();return true}
  if(a==='bEdit'){bfOpen(JSON.parse(JSON.stringify(SCANS.find(s=>s.id===b.dataset.id))));return true}
  if(a==='bfUnit'){bfRead();BF.s.u=b.dataset.v;bfDraw();return true}
  if(a==='bfCancel'){BF=null;closeM();return true}
@@ -65,10 +109,10 @@ async function bodyClick(a,b){
   BF.extra.forEach(e=>{if(!SCANS.some(y=>y.d===e.d))SCANS.push(Object.assign({id:uid(),part:1},e))});
   const k=SCANS.findIndex(y=>y.id===s.id||y.d===s.d);if(k<0)SCANS.push(s);else SCANS[k]=Object.assign({},s,{id:SCANS[k].id});
   const sv=SCANS.find(y=>y.d===s.d);if(sv)delete sv.part;
-  await saveBody();BF=null;closeM();render();toast('Scan saved');return true}
+  const ch=bCal();await saveBody();BF=null;closeM();render();const dd=ch.filter(x=>x.delta);toast(dd.length?`Scan saved · weekly bank ${dd[dd.length-1].delta>0?'+':'−'}5 → ${dd[dd.length-1].to} squares`:'Scan saved');return true}
  if(a==='bDel'){const id=BF.s.id;if(await ask('Delete this scan?','Delete',true)){SCANS=SCANS.filter(x=>x.id!==id);await saveBody();BF=null;render()}else bfDraw();return true}
- if(a==='bUnlock'){const p=$('#bpass').value;if(!p)return true;try{const salt=ub64(S.body.enc.s),k=await bDerive(p,salt),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(S.body.enc.i)},k,ub64(S.body.enc.c));SCANS=JSON.parse(new TextDecoder().decode(pt));BKEY={k,s:S.body.enc.s};render()}catch(e){toast('Wrong passcode')}return true}
- if(a==='bLock'){if(BKEY){SCANS=null;BKEY=null;BPW=false;render()}return true}
+ if(a==='bUnlock'){const p=$('#bpass').value;if(!p)return true;try{const salt=ub64(S.body.enc.s),k=await bDerive(p,salt),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(S.body.enc.i)},k,ub64(S.body.enc.c));{const x=JSON.parse(new TextDecoder().decode(pt));if(Array.isArray(x)){SCANS=x;BMK=[];BCAL=calNew()}else{SCANS=x.scans||[];BMK=x.marks||[];BCAL=x.cal||calNew()}}BKEY={k,s:S.body.enc.s};render()}catch(e){toast('Wrong passcode')}return true}
+ if(a==='bLock'){if(BKEY){SCANS=null;BMK=null;BCAL=null;BKEY=null;BPW=false;render()}return true}
  if(a==='bPwOpen'){BPW=true;render();return true}
  if(a==='bPwCancel'){BPW=false;render();return true}
  if(a==='bSetPass'){const p1=$('#bnew1').value,p2=$('#bnew2').value;if(p1.length<4){toast('Use at least 4 characters');return true}if(p1!==p2){toast('Those don\'t match');return true}

@@ -60,9 +60,9 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:var(--field);font-size:14px;font-weight:500}
 .chip.on{background:var(--pri);color:var(--on)}
-.chips:has(>[data-a=xt]){gap:20px;padding:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.chip[data-a=xt]{background:none;border-radius:0;padding:0 2px;min-height:44px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
-.chip[data-a=xt].on{background:none;color:var(--pri);border-bottom-color:var(--pri)}
+.chips:has(>[data-a=xt]),.chips:has(>[data-a=ptab]){gap:20px;padding:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.chip[data-a=xt],.chip[data-a=ptab]{background:none;border-radius:0;padding:0 2px;min-height:44px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.chip[data-a=xt].on,.chip[data-a=ptab].on{background:none;color:var(--pri);border-bottom-color:var(--pri)}
 .chips:has(>[data-a=pt]){background:var(--field);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
 .chip[data-a=pt]{flex:1 0 auto;background:none;border-radius:9px;min-height:36px;padding:0 10px;font-size:14px;font-weight:600;color:var(--mute)}
 .chip[data-a=pt].on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.28)}
@@ -143,8 +143,6 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 <div class="rest" id="rest"><div class="restin" id="restin"><div class="restfill" id="restfill"></div><span class="num" id="restt">1:30</span><button data-a="restMinus">−15</button><button data-a="restPlus">+15</button><button data-a="restSkip">Skip</button></div></div>
 <nav class="tabs" id="tabs">
 <button class="tab" data-a="tab" data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Workout</button>
-<button class="tab" data-a="tab" data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
-<button class="tab" data-a="tab" data-v="exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Exercises</button>
 <button class="tab" data-a="tab" data-v="food" id="nutTab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.2 1.2-3.5 4-3.5 8h3.5"/></svg>Food</button>
 <button class="tab" data-a="tab" data-v="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.2"/><path d="M6 9.5h12M12 9.5v5.5M9.5 21l2.5-6 2.5 6"/></svg>Body</button>
 <button class="tab" data-a="tab" data-v="extras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v14"/><path d="M8 16h8l-4 6z"/></svg>Extras</button>
@@ -301,7 +299,6 @@ const heads=k=>k==='t'?['TIME','M']:k==='r'?['+'+S.units.toUpperCase(),'REPS']:[
 const sTxt=(k,s)=>k==='t'?(s.w?s.w+(String(s.w).includes(':')?'':' min'):'')+(s.r?' · '+s.r+' m':''):k==='r'?(n(s.w)?'+'+s.w+' × ':'')+(s.r||'–')+(n(s.w)?'':' reps'):(s.w||0)+' × '+(s.r||'–');
 const sorted=()=>S.workouts.slice().sort((a,b)=>b.end-a.end);
 function lastMap(){const m={};for(const w of sorted())for(const it of w.items)if(!m[it.ex])m[it.ex]=it.sets;return m}
-
 /* ---------- persistence ---------- */
 const LSK=/\/dev\//.test(location.pathname)?'spotter.dev':'plates.v1';
 let lt;function saveLocal(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}},300)}
@@ -336,7 +333,6 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 let askRes=null;
 function ask(msg,ok='OK',danger){return new Promise(r=>{askRes=r;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><p style="font-size:17px;margin:4px 0 16px">${esc(msg)}</p><div class="row"><button class="btn sp" data-a="askNo">Cancel</button><button class="btn sp ${danger?'danger':'pri'}" data-a="askYes">${esc(ok)}</button></div></div></div>`})}
 const closeM=()=>{$('#modal').innerHTML=''};
-
 /* ---------- workout view ---------- */
 function newSet(tw='',tr='',t='n'){return{w:'',r:'',tw,tr,t,done:false}}
 function startFrom(name,items,ubf){S.active={id:uid(),name,start:Date.now(),items,ubf:!!ubf};saveActive();V='workout';render();window.scrollTo(0,0)}
@@ -433,7 +429,6 @@ function drawChart(){const s=$('#chart');if(!s||!chartPts.length)return;const W=
  s.innerHTML=g+`<path d="${d}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round"/>`+chartPts.map(x=>`<circle cx="${X1(x.t)}" cy="${Y(x.v)}" r="4" fill="var(--card)" stroke="var(--pri)" stroke-width="2"/>`).join('')+
  `<text x="${p.l}" y="${H-8}" font-size="12" fill="var(--mute)">${sd(t0)}</text>`+(chartPts.length>1?`<text x="${W-p.r}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mute)">${sd(t1)}</text>`:'')}
 const ro=new ResizeObserver(()=>drawChart());
-
 /* ---------- progress ---------- */
 function vStats(){const now=new Date(),mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()};
  const wk=mon(now),weeks=[];for(let i=9;i>=0;i--)weeks.push(wk-i*7*864e5);
@@ -447,7 +442,6 @@ function vStats(){const now=new Date(),mon=d=>{const x=new Date(d);x.setHours(0,
  <h2>Working sets by muscle, last 30 days</h2><div class="card">${Object.keys(ms).sort((a,b)=>ms[b]-ms[a]).map(m=>`<div class="bar"><span>${m}</span><span><i style="width:${ms[m]/mm*100}%;background:var(--acc)"></i></span><span>${ms[m]} sets</span></div>`).join('')||'<p class="mute">Nothing logged in the last 30 days.</p>'}</div>
 ${vCoach()}
 `}
-
 /* ---------- posture (Plumb Line) ---------- */
 const CAT={rp:['Ribs + pelvis','#ff6b3d'],ri:['Ribs','#ff8a9a'],pv:['Pelvis','#f2a65a'],nk:['Neck','#ffc23d'],ub:['Upper back','#4cc3ff'],sh:['Shoulders','#7f8cff'],sq:['Squat','#ff5fa2'],vo:['Voice','#c08bff'],ey:['Eyes','#3fe0cf']};
 const PE={
@@ -580,7 +574,6 @@ function posClick(a,b){const i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='holdSave'){const v=parseInt($('#holdIn').value,10);if(!(v>0))return true;S.pos.holds.push({d:dstr(),s:v,l:S.pos.level+1});savePos();render();return true}
  if(a==='chkSave'){S.pos.checks.push({d:dstr(),L:$('#cL').value||'–',R:$('#cR').value||'–',H:$('#cH').value,G:$('#cG').value||'–',Rb:$('#cRb').value});savePos();toast('Check-in saved');render();return true}
  return false}
-
 /* ---------- coach (mesocycle + autoregulation) ---------- */
 const SORE=[['never','Never got sore'],['early','Healed a while ago'],['ontime','Healed just in time'],['still','Still sore']];
 const PUMP=[['low','Low'],['mod','Moderate'],['great','Great']];
@@ -797,7 +790,6 @@ const TL={rp:['Rib flare + pelvic tilt','2–4 weeks for the new rib and pelvis 
  voice:['Voice (MTD)','Some change can show within one practice session. With a voice therapist, people average about 5–12 sessions over roughly 6–8 weeks. Practising alone without feedback is usually slower, so plan on 8–12 weeks.'],
  eyes:['Eyes (MGD)','Symptoms often ease within 2–4 weeks of daily heat. Gland function and tear film take about 8–12 weeks. Results depend heavily on doing it every day.']};
 const tlCard=ks=>`<div class="card"><b>Projected timeline</b>${ks.map(k=>`<div style="margin-top:8px"><b style="font-size:14px">${TL[k][0]}</b><p class="mute" style="margin:2px 0 0">${TL[k][1]}</p></div>`).join('')}</div>`;
-
 /* ---------- mobility ---------- */
 Object.assign(CAT,{mh:['Hips','#e0a458'],ml:['Legs','#7ac47a'],ms:['Spine','#5fb4c9'],mw:['Shoulders','#b08cf0']});
 Object.assign(PE,{
@@ -859,7 +851,6 @@ function ladderCard(k){const D=LADS[k],v=lvGet(k),L=D.L;
  return `<div class="card"><div class="row"><h2 class="sp" style="margin:0">${esc(D.n)}</h2><b class="num" style="font-size:20px;color:var(--pri)">Level ${v+1} of ${L.length}</b></div>
  <div class="stairs" style="height:110px">${L.map((l,i)=>`<div class="${i<v?'ok':i===v?'cur':''}" style="height:${32+i*13.6}%">${i+1}</div>`).join('')}</div>
  <ol class="lad">${L.map((l,i)=>`<li class="${i===v?'cur':''}"><b>${i+1}. ${esc(l[0])}${i<v?' ✓':''}</b><div class="mute">${esc(l[1])}</div>${i===v?`<div class="row" style="margin-top:8px">${i<L.length-1?`<button class="btn pri sm" data-a="lvl" data-k="${k}" data-d="1">Passed — move up</button>`:''}${i>0?`<button class="btn sm" data-a="lvl" data-k="${k}" data-d="-1">Step back</button>`:''}</div>`:''}</li>`).join('')}</ol></div>`}
-
 /* ---------- weekly set slots ---------- */
 function weekLoad(){const mon=(()=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()})(),L={};
  S.workouts.filter(w=>w.end>=mon).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)L[k]=(L[k]||0)+l[k]});
@@ -888,11 +879,12 @@ function suggestRepl(id,skip){const ex=exBy(id),mine=yours(),out=[];(REPL[id]||[
  return [...new Set(out)].filter(x=>x!==id&&!(skip||[]).includes(x)).slice(0,3)}
 function doSwap(i,id){const A=S.active,it=A.items[i];if(id===it.ex)return;if(!it.base)it.base=it.ex;it.ex=id;it.sets=it.sets.map(s=>s.done?s:newSet('',s.tr||'',s.t==='w'?'n':s.t));it.fb=null;const need=defSets(id),wk=it.sets.filter(x=>x.t!=='w');for(let k=wk.length;k<need;k++){const l=wk[wk.length-1]||newSet();it.sets.push(newSet('',l.tr||'',l.t==='w'?'n':l.t))}if(A.mid&&S.meso.on)plan(it,A.mw,null);saveActive()}
 /* ---------- render ---------- */
-const TITLES={body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'History',exercises:'Exercises',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
+const pNav=()=>`<div class="chips">${[['stats','Progress'],['history','History'],['exercises','Exercises']].map(([v,l])=>`<button class="chip ${V===v?'on':''}" data-a="ptab" data-v="${v}">${l}</button>`).join('')}</div>`;
+const TITLES={body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
 function render(){const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
- m.innerHTML=V==='body'?vBody():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail();
+ m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBody():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
  document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutTab();$('#tabs').classList.toggle('t7',[...document.querySelectorAll('.tab')].filter(t=>!t.hidden).length>6);$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
- const tv={routine:'workout',wk:'history',ex:sub2==='wk'?'history':sub2||'exercises'}[V]||V;
+ const tv={routine:'workout',history:'stats',exercises:'stats',wk:'stats',ex:sub2==='workout'?'workout':'stats'}[V]||V;
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));
  const f=$('#fig');if(f){ro.observe(f);drawChart()}}
 function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v==='ex')sub2=from||null;render();window.scrollTo(0,0)}
@@ -960,7 +952,6 @@ function obDraw(){const o=OB,ch=(k,v,l)=>`<button class="chip ${String(o[k])===S
  $('#modal').innerHTML=`<div class="ov setup"><div class="sheet">${body}<div class="row" style="margin-top:16px">${o.step?'<button class="btn sp" data-a="obBack">Back</button>':'<button class="btn sp" data-a="obSkip">Skip setup</button>'}${last?'<button class="btn pri sp" data-a="obDone">Create routines</button>':'<button class="btn pri sp" data-a="obNext">Next</button>'}</div></div></div>`}
 function obApply(){const o=OB;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units;if(S.nut&&!n(S.nut.bw)){S.nut.bw=o.bw;S.nut.bwu=o.units;saveNut()}}S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
-
 /* ---------- nutrition ---------- */
 const NG=[['pro','Protein'],['veg','Vegetables'],['fruit','Fruit'],['dairy','Dairy & alternatives'],['grain','Grains & starches'],['fat','Fats, nuts & seeds'],['treat','Treats & snacks'],['drink','Drinks'],['oth','Other']];
 /* id, name, serving, group, protein g, kcal, sat fat g, soluble fiber g, flags.
@@ -1160,8 +1151,6 @@ function nutField(f,t){if(f==='nfq'){NF.q=t.value;nfList();return true}
  if(f==='nkb'){S.nut.kb=t.value?+t.value:null;saveNut();if(!NB)render();return true}
  if(f==='nsfc'){S.nut.sfc=+t.value;saveNut();if(!NB)render();return true}
  return false}
-
-
 /* ---------- mode, settings, reset ---------- */
 const fresh=()=>!S.ob&&!S.workouts.length&&!S.routines.length;
 function modeOpen(){const f=fresh();$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>${f?'Welcome to Spotter':'What do you use Spotter for?'}</h2><p class="mute" style="margin-top:-4px">${f?'What do you want to use it for? ':''}You can change this any time in Settings.</p><div style="display:grid;gap:10px;margin-top:12px">${[['w','Workouts','Routines, logging, a coach and progress'],['n','Nutrition','A food log built around vegetables, fruit and protein'],['b','Both','Everything']].map(([v,t,d])=>`<button class="btn wide" style="min-height:66px;flex-direction:column;align-items:flex-start;gap:0;padding:10px 16px;text-align:left" data-a="modeSet" data-v="${v}"><span style="font-size:17px">${t}</span><span class="mute" style="font-weight:400">${d}</span></button>`).join('')}</div></div></div>`}
@@ -1183,7 +1172,6 @@ async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted an
  try{localStorage.removeItem(LSK)}catch(e){}
  S={units:'lb',rest:90,custom:[],routines:[],workouts:[],active:null,mv:12,nu:1,pos:{sess:[],level:0,holds:[],checks:[]}};
  OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='posture';render();toast('Spotter reset');maybeOnboard()}
-
 /* ---------- body scans (DEXA) ---------- */
 let SCANS=null,BKEY=null,BF=null,BPW=false;
 const BFIELDS=[['wt','Weight'],['bf','Body fat','%'],['fat','Fat mass'],['lean','Lean mass'],['bmc','Bone mineral content'],['vat','Visceral fat (VAT) mass'],['bmd','Bone density, total','g/cm²'],['z','Bone density Z-score',''],['ra','Right arm lean'],['la','Left arm lean'],['rl','Right leg lean'],['ll','Left leg lean'],['tr','Trunk lean']];
@@ -1263,7 +1251,6 @@ async function bodyClick(a,b){
  if(a==='bRmPass'){if(await ask('Remove the passcode? Scans will be stored unencrypted.','Remove',true)){BKEY=null;await saveBody();render()}return true}
  return false}
 document.addEventListener('change',e=>{if(e.target.id==='bodyPdf'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';bImport(f)}});
-
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='askYes'||a==='askNo'){closeM();const r=askRes;askRes=null;r&&r(a==='askYes');return}
@@ -1271,6 +1258,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(posClick(a,b))return;
  if(await nutClick(a,b))return;
  if(await bodyClick(a,b))return;
+ if(a==='ptab'){go(b.dataset.v);return}
  if(a==='modeSet'){modeSet(b.dataset.v);return}
  if(a==='resetAll'){await resetAll();return}
  if(a==='nGoSet'){V='food';NV='set';render();window.scrollTo(0,0);return}

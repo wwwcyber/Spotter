@@ -93,20 +93,24 @@ function bankStrip(bs){if(wwOn())return wwStrip(bs);const ws=S.nut.ws||0,DN=['S'
   return `<div class="bkc ${i===bs.idx?'t':''}"><span class="bkd">${DN[(ws+i)%7]}</span>${c}</div>`}).join('')}</div>`}
 
 /* setup sections */
-/* saturated fat limit: percent of calories, or custom grams; shown as daily total or running 7-day average */
-const sfBasis=()=>{const t=typeof calTarget==='function'?calTarget():null;return t||2000};
-const sfG=pct=>Math.round(sfBasis()*pct/100/9);
-function sfLimit(){const N=S.nut,m=N.sfm||'6';if(m==='c'&&n(N.sfg)>0)return n(N.sfg);return sfG(m==='10'?10:6)}
+/* saturated fat: share of logged calories (sat fat g x 9 / kcal), limit as % of calories; calories are never shown */
+const sfTgt=()=>{const t=typeof calTarget==='function'?calTarget():null;return t||2000};
+const sfGt=pct=>Math.round(sfTgt()*pct/100/9);
+function sfPct(){const N=S.nut,m=N.sfm||'6';return m==='c'&&n(N.sfp)>0?n(N.sfp):m==='10'?10:6}
 function sfSection(){const N=S.nut;if(!N.chol)return'';const m=N.sfm||'6',b=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
- return `<p class="mute" style="margin:14px 0 0"><b>Saturated fat limit</b></p><p class="mute" style="margin:4px 0 0;font-size:13px">Based on ${sfBasis().toLocaleString()} calories a day${calOn()?' (your calorie target)':''}. The bar is information only.</p>
- <div class="opt">${b('nSfm','6',`6% of calories (AHA, about ${sfG(6)} g/day)`,m==='6')}${b('nSfm','10',`10% of calories (federal Dietary Guidelines, about ${sfG(10)} g/day)`,m==='10')}${b('nSfm','c','Custom grams',m==='c')}</div>
- ${m==='c'?`<input class="f" inputmode="decimal" data-f="nsfg" value="${esc(N.sfg||'')}" placeholder="Grams per day" style="margin-top:8px">`:''}
- <p class="mute" style="margin:12px 0 0"><b>Show as</b></p><div class="opt">${b('nSfs','d','Daily total',(N.sfs||'d')==='d')}${b('nSfs','w','Weekly average',N.sfs==='w')}</div>
- <p class="mute" style="margin:4px 0 0;font-size:13px">Weekly average is the running 7-day average of the days you logged, measured against the same daily limit.</p>`}
-function sfCard(k,T){const N=S.nut,lim=sfLimit(),wk=N.sfs==='w';let v=T.sf,note;
- if(wk){const ds=[];for(let i=0;i<7;i++){const d=dkAdd(k,-i);if(((S.nlog||{})[d]||[]).length)ds.push(d)}v=ds.length?ds.reduce((a,d)=>a+dTot(d).sf,0)/ds.length:0;note=ds.length?`Average of the ${ds.length} day${ds.length>1?'s':''} you logged in the 7 days ending ${k===dk(Date.now())?'today':'that day'}. Today alone: ${r1(T.sf)} g.`:'Nothing logged in the last 7 days.'}
- else note=`Limit: ${lim} g a day.`;
- return `<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat${wk?' · 7-day average':''}</span><b>${r1(v)} / ${lim} g</b></div>${nbar(v,lim)}<p class="mute" style="margin:6px 0 0;font-size:13px">${note}</p></div>`}
+ return `<p class="mute" style="margin:14px 0 0"><b>Sat fat limit</b></p><p class="mute" style="margin:4px 0 0;font-size:13px">Measured as a share of the calories you log. The bar is information only.</p>
+ <div class="opt">${b('nSfm','6',`6% of calories (AHA, about ${sfGt(6)} g/day)`,m==='6')}${b('nSfm','10',`10% of calories (federal Dietary Guidelines, about ${sfGt(10)} g/day)`,m==='10')}${b('nSfm','c','Custom %',m==='c')}</div>
+ ${m==='c'?`<input class="f" inputmode="decimal" data-f="nsfp" value="${esc(N.sfp||'')}" placeholder="Percent of calories" style="margin-top:8px"><p class="mute" style="margin:4px 0 0;font-size:13px">${n(N.sfp)>0?`About ${sfGt(n(N.sfp))} g/day at your calorie target.`:''}</p>`:''}
+ <p class="mute" style="margin:12px 0 0"><b>Show as</b></p><div class="opt">${b('nSfs','d','Daily',(N.sfs||'d')==='d')}${b('nSfs','w','Weekly',N.sfs==='w')}</div>
+ <p class="mute" style="margin:4px 0 0;font-size:13px">Weekly pools the 7 days ending on the day you're viewing: all the saturated fat over all the calories, not an average of daily percentages. When you've logged under about 80% of your calorie target, the bar shows grams against the limit instead of a percentage, since a half-logged day makes a percentage misleading.</p>`}
+function sfCard(k,T){const N=S.nut,pc=sfPct(),wk=N.sfs==='w',tg=sfTgt();let sf=T.sf,kc=T.k,days=1,lbl='Saturated fat';
+ if(wk){sf=0;kc=0;days=0;for(let i=0;i<7;i++){const d=dkAdd(k,-i);if(((S.nlog||{})[d]||[]).length){const t=dTot(d);sf+=t.sf;kc+=t.k;days++}}lbl='Saturated fat · 7 days'}
+ const when=wk?(days?`Pooled over the ${days} day${days>1?'s':''} you logged in the 7 days ending ${k===dk(Date.now())?'today':'that day'}.`:'Nothing logged in the last 7 days.'):'';
+ if(!days||!kc)return `<div class="card"><div class="row" style="font-size:14px"><span class="sp">${lbl}</span><b>${r1(sf)} g</b></div>${nbar(0,1)}<p class="mute" style="margin:6px 0 0;font-size:13px">${wk?when:'Log food to see how saturated fat compares with your limit.'} Limit: ${pc}% of calories.</p></div>`;
+ const low=kc<.8*tg*days;
+ if(low){const lim=Math.round(tg*pc/100/9*days);return `<div class="card"><div class="row" style="font-size:14px"><span class="sp">${lbl}</span><b>${r1(sf)} / ${lim} g</b></div>${nbar(sf,lim)}<p class="mute" style="margin:6px 0 0;font-size:13px">Less than about 80% of your calorie target is logged, so this compares grams with the limit (${pc}% of calories${days>1?', for '+days+' days':''}) rather than showing a percentage. ${when}</p></div>`}
+ const act=sf*9/kc*100;
+ return `<div class="card"><div class="row" style="font-size:14px"><span class="sp">${lbl}</span><b>${r1(act)}% · ${r1(sf)} g</b></div>${nbar(act,pc)}<p class="mute" style="margin:6px 0 0;font-size:13px">Limit: ${pc}% of calories. ${when}</p></div>`}
 function secDiet(){const N=S.nut,b=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
  return `<p class="mute" style="margin:0">Pick what applies. All optional, all changeable later.</p><div class="opt">${[['omni','Eat everything'],['pesc','Pescatarian'],['veg','Vegetarian'],['vegan','Vegan']].map(([v,l])=>b('nDietB',v,l,N.diet===v)).join('')}</div><div class="opt">${[['gf','Gluten-free'],['df','Dairy-free'],['chol','High cholesterol']].map(([v,l])=>b('nTog',v,l,N[v])).join('')}</div>
  <p class="mute" style="margin:14px 0 0"><b>Allergies</b></p><div class="opt">${ALG.map(([v,l])=>b('nAlg',v,l,N.alg.includes(v))).join('')}</div><p class="mute" style="margin:10px 0 0">Filtering is only as good as the food tags here and the ones you add. It doesn't replace reading labels.</p>${sfSection()}`}
@@ -294,6 +298,6 @@ function nutField(f,t){if(calField(f,t))return true;if(f==='nfq'){NF.q=t.value;n
  if(f==='nmq'){NM.q=t.value;const pos=t.selectionStart;render();const e=$('#nmq');if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}return true}
  if(f==='nbw'){S.nut.bw=t.value;S.nut.bwu=S.units;S.bw=t.value;S.bwu=S.units;saveMeta();saveNut();const e=$('#nbwt');if(e)e.innerHTML=ptxt();return true}
  if(f==='nws'){S.nut.ws=+t.value;saveNut();render();return true}
- if(f==='nsfg'){S.nut.sfg=t.value;saveNut();return true}
+ if(f==='nsfp'){S.nut.sfp=t.value;saveNut();return true}
  if(f==='nrecw'){S.nut.recw=+t.value;saveNut();render();return true}
  return false}

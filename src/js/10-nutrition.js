@@ -7,7 +7,7 @@ const prKey=()=>{const o=prOpts().map(x=>x[0]);return o.includes(S.nut.pr)?S.nut
 let ND=null,NV='day',NF=null,NB=null,NA=null,NM={q:'',f:'c'},NAMT=1;
 const nutOn=()=>!!(S.nut&&S.nut.on)&&S.mode!=='w';
 const wOn=()=>S.mode!=='n';
-const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',plan:'seth',cal:{},lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
+const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',plan:isBeta?'cal':'seth',cal:{},lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
 const fAll=()=>FD.concat((S.nut&&S.nut.custom)||[]);
 const shakeF=g=>({id:'pshk-'+g,n:`Protein shake, ${g} g`,s:'1 shake',g:'pro',p:g,k:Math.round(g*5.3),sf:.5,fs:0,fl:'dw'});
 const shakeG=()=>Math.max(1,n((S.nut||{}).shakeG)||30);
@@ -130,7 +130,7 @@ function nTips(){const N=S.nut,t=[];
  if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
  return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 
-function nbOpen(){if(NB){nbDraw();return}if(!S.nut)S.nut=nBase();if(!S.nut.plan)S.nut.plan='seth';if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.bw;S.nut.bwu=S.bwu||S.units}NB={step:0};nbDraw()}
+function nbOpen(){if(NB){nbDraw();return}if(!S.nut)S.nut=nBase();if(!S.nut.plan)S.nut.plan=isBeta?'cal':'seth';if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.bw;S.nut.bwu=S.bwu||S.units}NB={step:0};nbDraw()}
 const nbSteps=()=>NB.only?NB.only:['plan',...(calOn()?['cal','pro']:wwOn()?['cal','diet','pro']:['diet','pro'])];
 function nbDraw(){const st=nbSteps(),s=st[NB.step],last=NB.step===st.length-1;let body='';
  if(s==='plan')body=`<h2>How do you want to track food?</h2>`+planPick();

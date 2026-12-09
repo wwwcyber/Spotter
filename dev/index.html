@@ -1124,12 +1124,14 @@ function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan
 const HIDE0=new Set(['okra','tempeh','eggp','bokc','sard','mack','trout','wfish','shrimp','ffish','fshrimp','lamb','saus','csaus','turk','grturk','whey','casein','eggpw','soypw','blendpw','peapw','ricepw','gcookie4']);
 const hidden=f=>{if(f.id==='vegany'&&wwOn())return true;const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&!/\/beta\//.test(location.pathname)&&HIDE0.has(f.id)};
 const listOf=f=>wwOn()?(((S.nut.wl)||{})[f.id]||(wwZero(f)?'f':'c')):has(f,'x')?'c':((S.nut&&S.nut.lists)||{})[f.id]||defList(f);
-const sqOf=f=>{if(wwOn()){const w=(S.nut.wp||{})[f.id];return w!=null?w:wwPts(f)}const o=((S.nut&&S.nut.sq)||{})[f.id];return o!=null?o:f.sq!=null?f.sq:SQ0[f.id]!=null?SQ0[f.id]:Math.round((f.k||0)/25)/4};
+const sqOf=f=>wwOn()?wwBase(f):sethSq(f);
+const wwBase=f=>{const w=(S.nut.wp||{})[f.id];return w!=null?w:wwPts(f)};
+const sethSq=f=>{const o=((S.nut&&S.nut.sq)||{})[f.id];return o!=null?o:f.sq!=null?f.sq:SQ0[f.id]!=null?SQ0[f.id]:Math.round((f.k||0)/25)/4};
 const kcalOf=f=>f.k||(f.sq?f.sq*100:0);
 const dens=f=>{const k=kcalOf(f);if(k<10)return'g';const d=f.p/k*100;return d>=8?'g':d>=4?'y':'r'};
 const ddot=f=>`<span class="dd ${dens(f)}" title="${r1(f.p/Math.max(1,kcalOf(f))*100)} g protein per 100 kcal"></span>`;
-const outFrac=(e,f)=>{const b=sqOf(f)||1;return e.sq!=null?e.sq/b:e.wp!=null?e.wp/b:1};
-const eSq=e=>{const f=fBy(e.f);if(wwOn()){if(e.qa)return wwPts({id:'',k:e.qa.k,p:e.qa.p||0,sf:0,fl:''})*e.q;return listOf(f)==='c'?(e.wp!=null?e.wp:sqOf(f)*(f.g==='out'?1:e.q)):0}return listOf(f)==='c'?(e.sq!=null?e.sq:sqOf(f)*e.q):0};
+const outFrac=(e,f)=>e.sq!=null?e.sq/(sethSq(f)||1):e.wp!=null?e.wp/(wwBase(f)||1):1;
+const eSq=e=>{const f=fBy(e.f);if(wwOn()){if(e.qa)return wwPts({id:'',k:e.qa.k,p:e.qa.p||0,sf:0,fl:''})*e.q;return listOf(f)==='c'?(e.wp!=null?e.wp:f.g==='out'?Math.round(wwBase(f)*outFrac(e,f)):sqOf(f)*e.q):0}return listOf(f)==='c'?(e.sq!=null?e.sq:f.g==='out'?half(sethSq(f)*outFrac(e,f)):sqOf(f)*e.q):0};
 const listTag=f=>{const l=listOf(f);return l==='f'?LBF():l==='c'?fmtSq(sqOf(f))+' '+US():'Sort on first log'};
 
 /* log */
@@ -1137,15 +1139,15 @@ function nList(k){const L=(S.nlog||{})[k]||[];L.forEach(e=>{if(!e.i)e.i=uid()});
 function nAdd(k,fid,q,extra){const NL=S.nlog||(S.nlog={}),L=NL[k]||(NL[k]=[]),f=fBy(fid),sep=(extra&&(extra.sw||extra.sq!=null))||f.g==='out';
  let e=sep?null:L.find(x=>x.f===fid&&!x.sw&&x.sq==null);if(e){if(!e.i)e.i=uid();e.q=Math.round((e.q+q)*1000)/1000}else{e=Object.assign({i:uid(),f:fid,q,t:Date.now()},extra||{});L.push(e)}saveNL(k);return e}
 function nAdj(k,i,dir){const NL=S.nlog||{},L=NL[k]||[],e=L.find(x=>x.i===i);if(!e)return;const f=fBy(e.f);
- if(f.g==='out'&&wwOn()){e.wp=Math.max(0,Math.round((e.wp!=null?e.wp:sqOf(f))+dir));if(!e.wp)L.splice(L.indexOf(e),1)}
- else if(f.g==='out'){e.sq=Math.max(0,half((e.sq!=null?e.sq:sqOf(f))+dir*.5));if(!e.sq)L.splice(L.indexOf(e),1)}
+ if(f.g==='out'&&wwOn()){e.wp=Math.max(0,Math.round(eSq(e)+dir));delete e.sq;if(!e.wp)L.splice(L.indexOf(e),1)}
+ else if(f.g==='out'){e.sq=Math.max(0,half(eSq(e)+dir*.5));delete e.wp;if(!e.sq)L.splice(L.indexOf(e),1)}
  else{const st=e.sw?.125:f.id==='milk1'?.25:.5;e.q=Math.max(0,Math.round((e.q+dir*st)*1000)/1000);
   if(e.sw&&e.swi!=null&&S.nut.swig&&e.q>0){S.nut.swig.h[e.swi]=e.q;saveNut()}if(!e.q)L.splice(L.indexOf(e),1)}
  if(!L.length)delete NL[k];saveNL(k)}
 const swigSize=()=>{const h=((S.nut.swig||{}).h||[]).filter(x=>x>0);return h.length?Math.max(.125,Math.round(h.reduce((a,b)=>a+b,0)/h.length*8)/8):.5};
 function logSwig(){const sw=S.nut.swig||(S.nut.swig={h:[]}),q=swigSize(),ex={sw:1};if(sw.h.length<5){ex.swi=sw.h.length;sw.h.push(q);saveNut()}nAdd(ND,'milk1',q,ex)}
 function recent(days){const out=[],seen=new Set(),cut=dkAdd(dk(Date.now()),-days);Object.keys(S.nlog||{}).filter(k=>k>=cut).sort().reverse().forEach(k=>S.nlog[k].slice().reverse().forEach(e=>{if(!seen.has(e.f)){seen.add(e.f);out.push(e.f)}}));return out}
-function dTot(k){const o={p:0,sf:0,v:0,u:0,sq:0,n:0,k:0};((S.nlog||{})[k]||[]).forEach(e=>{const f=fBy(e.f),q=e.q;o.n++;if(e.qa){o.p+=(e.qa.p||0)*q;o.k+=e.qa.k*q;return}o.k+=f.g==='out'?(e.sq!=null?e.sq:sqOf(f))*100:kcalOf(f)*q;o.p+=f.p*(f.g==='out'?outFrac(e,f):q);o.sf+=f.sf*(f.g==='out'?outFrac(e,f):q);if(has(f,'v'))o.v+=q;if(has(f,'u'))o.u+=q;o.sq+=eSq(e)});return o}
+function dTot(k){const o={p:0,sf:0,v:0,u:0,sq:0,n:0,k:0};((S.nlog||{})[k]||[]).forEach(e=>{const f=fBy(e.f),q=e.q;o.n++;if(e.qa){o.p+=(e.qa.p||0)*q;o.k+=e.qa.k*q;return}o.k+=f.g==='out'?sethSq(f)*outFrac(e,f)*100:kcalOf(f)*q;o.p+=f.p*(f.g==='out'?outFrac(e,f):q);o.sf+=f.sf*(f.g==='out'?outFrac(e,f):q);if(has(f,'v'))o.v+=q;if(has(f,'u'))o.u+=q;o.sq+=eSq(e)});return o}
 function pTgt(){const N=S.nut,own=n(N.bw),b=own||n(S.bw);if(!b)return null;const lb=((own?N.bwu:S.bwu)||S.units)==='kg'?b*2.2046:b,r=NPR[prKey()];return[Math.round(lb*r[0]),Math.round(lb*r[1])]}
 const ptxt=()=>{const t=pTgt();return t?`Target: <b>${t[0]}–${t[1]} g</b> protein a day`:'Add body weight to get a target'};
 function noteOf(f){if(has(f,'w'))return(['peapw','ricepw'].includes(f.id)?'On its own it runs low in some essential amino acids; a blend or soy covers the full set. ':'')+'Pick one that is third-party tested (NSF Certified for Sport or Informed Choice).';
@@ -1392,7 +1394,7 @@ function calSuggest(){const tr=wTrend();if(tr.length<8)return null;const z=tr[tr
  const days=[];for(let d=from;d<=z.d;d=dkAdd(d,1)){const L=(S.nlog||{})[d];if(L&&L.length)days.push(dTot(d).k)}if(days.length<14)return null;
  const avg=days.reduce((x,y)=>x+y,0)/days.length,perDay=(z.t-a.t)/((new Date(z.d)-new Date(a.d))/864e5),kcalPer=S.units==='kg'?7700:3500,tdee=avg-perDay*kcalPer,c=S.nut.cal||{},sug=Math.round((tdee+(c.goal??-250))/10)*10,t=calTarget();
  return t&&Math.abs(sug-t)>=100?{tdee:Math.round(tdee/10)*10,sug:Math.max(c.sex==='f'?1200:1500,sug)}:null}
-function calRow(e){const f=fBy(e.f),qa=e.qa,out=f.g==='out',k=qa?qa.k*e.q:out?(e.sq!=null?e.sq:sqOf(f))*100:kcalOf(f)*e.q,p=qa?(qa.p||0)*e.q:f.p*(out?outFrac(e,f):e.q);
+function calRow(e){const f=fBy(e.f),qa=e.qa,out=f.g==='out',k=qa?qa.k*e.q:out?sethSq(f)*outFrac(e,f)*100:kcalOf(f)*e.q,p=qa?(qa.p||0)*e.q:f.p*(out?outFrac(e,f):e.q);
  return `<div class="nrow" data-lp="nDel" data-i="${e.i}"><div class="sp"><div style="font-weight:500">${esc(qa?(qa.n||'Quick add'):f.n)}</div><div class="mute" style="font-size:13px">${qa?'':e.sw?`Swig · ${r1(e.q*8)} fl oz · `:out?(outFrac(e,f)<1?'Partial · ':''):`${r1(e.q)} × ${esc(f.s)} · `}${Math.round(k)} kcal${p?' · '+r1(p)+' g protein':''}</div></div><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="-1" aria-label="Less">−</button><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="1" aria-label="More">+</button></div>`}
 function vKcal(){if(NV==='set')return vCalSet();if(NV==='wt')return vWeight();
  const today=dk(Date.now());if(!ND||ND>today)ND=today;const k=ND,T=dTot(k),tg=calTarget(),pt=pTgt(),E=nList(k),left=tg?tg-T.k:null,sug=k===today?calSuggest():null,tr=wTrend(),last=tr[tr.length-1],rate=wRate(tr);

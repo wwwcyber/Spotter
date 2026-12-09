@@ -6,7 +6,7 @@ const SUG={soda:39,ojuice:21,ajuice:24,cjuice:9,gjuice:36,sport:34,lattes:35,win
 const sugOf=f=>SUG[f.id]!=null?SUG[f.id]:has(f,'a')?Math.round((f.k||0)*.5/4):0;
 /* zero-point foods, modeled on WW's published list: fruit, non-starchy vegetables, corn and peas, eggs, skinless chicken and turkey breast, fish and shellfish, beans and lentils, tofu, tempeh, edamame, plain nonfat Greek yogurt */
 const WWZ=new Set(['chk','turk','egg','eggw','salmon','tuna','sard','mack','trout','wfish','shrimp','tofu','tempeh','edam','lent','bbean','kbean','chick','gyog','corn','peas','vegany','pickle','ctom']);
-const wwZero=f=>WWZ.has(f.id)||(f.g==='veg'&&has(f,'v'))||(f.g==='fruit'&&!['dfruit','pinec'].includes(f.id));
+const wwZero=f=>WWZ.has(f.id)||(f.g==='veg'&&has(f,'v'))||(f.g==='fruit'&&!['dfruit','pinec','canfr'].includes(f.id));
 const wwPts=f=>Math.max(0,Math.round((f.k||0)*.0305+(f.sf||0)*.275+sugOf(f)*.12-(f.p||0)*.098));
 const wwFromK=k=>Math.max(23,Math.round((k-700)*.0305));
 const wwCalc=()=>{const t=calTarget();return t?wwFromK(t):null};

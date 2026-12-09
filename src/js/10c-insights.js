@@ -51,7 +51,7 @@ function nTipsHabit(W,W7){const N=S.nut,tg=pTgt(),tips=[],ld=W.logged.length,wks
   const av=byD.map((s,i)=>cnt[i]?s/cnt[i]:null),hi=av.reduce((b,v,i)=>v!=null&&(b<0||v>av[b])?i:b,-1);
   if(hi>=0&&cnt[hi]>=2){const rest=av.filter((v,i)=>v!=null&&i!==hi),ra=rest.reduce((a,b)=>a+b,0)/Math.max(1,rest.length);if(av[hi]>=(wwOn()?24:6)&&av[hi]>ra*1.8)add('dow',`${['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][hi]} run heavy`,`They average ${fmtSq(av[hi])} ${UN()} against ${fmtSq(ra)} on other days. The weekly bank absorbs it; it's only worth changing if the rest of the week ends up squeezed.`)}}
  /* fruit */
- if(!calOn()){const fav=W.logged.reduce((a,d)=>a+dTot(d).u,0)/ld;if(fav<1)add('fruit','Fruit',`You average ${r1(fav)} servings a day. ${wwOn()?'Fresh fruit is zero points':'Berries, citrus, kiwi and melon are free'} and adds vitamin C and fiber.`)}
+ if(!calOn()){const fav=W.logged.reduce((a,d)=>a+dTot(d).u,0)/ld;if(fav<1)add('fruit','Fruit',`You average ${r1(fav)} servings a day. ${wwOn()?'Fresh fruit is zero points':'Fresh whole fruit is free'} and adds vitamin C and fiber.`)}
  /* cholesterol */
  if(N.chol){const sf=W.logged.reduce((a,d)=>a+dTot(d).sf,0)/ld,fib=W.ent.reduce((a,{e,f})=>a+(f.fs||0)*eQ(e),0)/ld;
   if(sf>13)add('sf','Saturated fat',`About ${r1(sf)} g a day. It's the main food lever on LDL (the "bad" cholesterol); ${(()=>{const s={};W.ent.forEach(({e,f})=>{if(f.sf)s[f.id]=(s[f.id]||0)+f.sf*eQ(e)});return Object.keys(s).sort((a,b)=>s[b]-s[a]).slice(0,2).map(fBy).map(lnm).join(' and ')})()} supply the most.`);

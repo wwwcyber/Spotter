@@ -95,7 +95,7 @@ const XINTRO={posture:'A daily 3–5 minute routine for rib flare, a forward-tip
  mob:'Mobility for life: keeping the range you need to reach overhead, turn, get down to the floor and walk well. A 5-minute wake-up, a 12-minute daily routine, and a longer session once or twice a week.',
  voice:'Exercises for muscle tension dysphonia (MTD), a strained or hoarse voice from overworked throat muscles. Massage loosens the voice box, straw work and lip trills make voicing easier, and humming builds a resonant voice you practice holding.',
  eyes:'A warm-compress and blinking routine for meibomian gland dysfunction (MGD): dry, gritty eyes from clogged oil glands in the eyelids, usually worse after screen time.'};
-function vExtras(){const tabs=[['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],['eyes','Eyes']];
+function vExtras(){const tabs=[['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],...(isBeta?[]:[['eyes','Eyes']])];if(isBeta&&XT==='eyes')XT='posture';
  const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${XT===k?'on':''}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>`+`<p class="xintro">${XINTRO[XT]||''}</p>`;
  if(XT==='posture')return head+vPosture();
  ensureRk(XT);

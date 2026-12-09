@@ -409,8 +409,8 @@ function vHistory(){const ws=sorted();if(!ws.length)return vCal()+'<div class="c
 function vWorkoutDetail(){const w=S.workouts.find(x=>x.id===sub);if(!w)return'';
  return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.end)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>
  <div class="card" style="display:flex;align-items:center;gap:16px">${bodyMap(w.items,150)}<div class="mute">${Object.entries(muscleLoad(w.items)).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div>${esc(m)} <b style="color:var(--ink)">${Math.round(v*2)/2}</b></div>`).join('')}<div style="margin-top:6px;font-size:12px">sets · half credit for helper muscles</div></div></div>
- ${vNotes()}
  ${w.items.map(it=>{const ex=exBy(it.ex);let c=0;return `<div class="card"><button class="exname" data-a="openEx" data-ex="${esc(it.ex)}">${esc(ex.name)}</button>${it.note?`<p class="mute" style="margin:2px 0 6px">${esc(it.note)}</p>`:''}${it.sets.map(s=>`<div class="row" style="padding:3px 0"><span class="num" style="width:28px;color:var(--mute)">${s.t==='n'?++c:s.t.toUpperCase()}</span><span class="sp">${esc(sTxt(ex.k,s)+rpeTxt(s))}</span>${prTag(s)}</div>`).join('')}</div>`}).join('')}
+ ${vNotes()}
  <div style="display:grid;gap:8px"><button class="btn pri" data-a="wRepeat">Repeat this workout</button><button class="btn" data-a="wSaveR">Save as routine</button><button class="btn danger" data-a="wDel">Delete workout</button></div>`}
 
 /* ---------- exercises ---------- */

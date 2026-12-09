@@ -26,10 +26,12 @@ const saveNut=()=>put('nut',{n:S.nut});
 function saveNL(k){const m=k.slice(0,7),d={};for(const x in S.nlog||{})if(x.startsWith(m))d[x]=S.nlog[x];put('nl-'+m,Object.keys(d).length?{d}:null)}
 
 /* free and counted lists */
-const FREE0=new Set(['almond','walnut','pumps','nuts','clem','milk1','strc','blueb','strawb','raspb','blackb','melon','kiwi','grapef','lemon','lime','ospray','chkter']);
+const FREE0=new Set(['almond','walnut','pumps','nuts','clem','milk1','strc','blueb','strawb','raspb','blackb','melon','kiwi','grapef','lemon','lime','ospray']);
+/* Seth's own Free foods (dev only; beta users decide their own) */
+const FREE_SETH=new Set(['chkter','steak','jbstrip','ccsoup']);
 const SQ0={orange:.5,peach:.5,plum:.5,cant:.5,apple:1,pear:1,banana:1,grape:1,mango:1,cherry:1,pine:1,pinec:1.5,dfruit:.5,ojuice:1,ajuice:1,cjuice:1,gjuice:1.5,lindor:.75,dchoc:1,avotoast:3,gbread:2,mozz:1,olive:1.2,lent:2,bbean:2,kbean:2,chick:2.5,edam:1,lupini:.5,hummus:1,rchick:1.5,refried:1,cashew:2,peanut:2,smartb:.75,odrz:.5,butpat:.25,outsh:.75,seaw:.25,pb:2,icecr:3,quesa:4,tamale:3,ramen:4,shin:5,gcookie:3,gcookie4:4,cookie:1};
 const LEG=new Set(['lent','bbean','kbean','chick','edam','lupini']);
-function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan'].includes(S.nut&&S.nut.diet)?'f':'c';if(FREE0.has(f.id))return'f';if(f.id in SQ0||f.g==='out'||has(f,'F'))return'c';
+function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan'].includes(S.nut&&S.nut.diet)?'f':'c';if(FREE0.has(f.id)||(!isBeta&&FREE_SETH.has(f.id)))return'f';if(f.id in SQ0||f.g==='out'||has(f,'F'))return'c';
  if(f.g==='veg'||f.g==='oth')return'f';
  if(f.g==='drink'&&f.k<=5)return'f';
  return freeRule(f)?'f':'c'}

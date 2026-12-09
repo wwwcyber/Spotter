@@ -1050,7 +1050,7 @@ const NG=[['out','Meals out'],['pro','Protein'],['veg','Vegetables'],['fruit','F
    F fried, k simple carb, a added sugar, w protein powder, v veg serving, u fruit serving, l leafy green, o omega-3, h starch, S plant sterols.
    Values are rounded USDA-style averages per serving. */
 const FD=[
-['chk','Chicken breast','4 oz cooked','pro',35,185,1,0,'m'],['chkth','Chicken thigh, skinless','4 oz cooked','pro',28,210,2.7,0,'m'],['chkter','Teriyaki chicken, trimmed thigh (Panda Express Mandarin sauce marinade)','4 oz cooked','pro',28,240,2.7,0,'ma'],['turk','Turkey breast','4 oz cooked','pro',34,170,.5,0,'m'],['grturk','Ground turkey, 93% lean','4 oz cooked','pro',29,200,3,0,'m'],
+['chk','Chicken breast','4 oz cooked','pro',35,185,1,0,'m'],['chkth','Chicken thigh, skinless','4 oz cooked','pro',28,210,2.7,0,'m'],['jbstrip','Just Bare chicken breast strip, lightly breaded','1 strip','pro',8.5,85,.5,0,'m'],['chkter','Teriyaki chicken, trimmed thigh (Panda Express Mandarin sauce marinade)','4 oz cooked','pro',28,240,2.7,0,'ma'],['turk','Turkey breast','4 oz cooked','pro',34,170,.5,0,'m'],['grturk','Ground turkey, 93% lean','4 oz cooked','pro',29,200,3,0,'m'],
 ['egg','Egg','1 large','pro',6,72,1.6,0,'e'],['eggw','Egg whites','1/2 cup (about 4)','pro',13,63,0,0,'e'],
 ['salmon','Salmon','4 oz cooked','pro',25,235,2.5,0,'fo'],['tuna','Tuna, canned in water','1 can (4 oz drained)','pro',25,120,.3,0,'f'],['sard','Sardines, canned','1 can (3.75 oz)','pro',23,190,1.5,0,'fo'],['mack','Mackerel','4 oz cooked','pro',27,290,3.5,0,'fo'],['trout','Trout','4 oz cooked','pro',27,190,1.4,0,'fo'],['wfish','White fish (cod, tilapia)','4 oz cooked','pro',26,120,.3,0,'f'],['shrimp','Shrimp','4 oz cooked','pro',27,120,.3,0,'s'],
 ['beefl','Lean beef (93% ground, sirloin)','4 oz cooked','pro',29,200,3.5,0,'mr'],['beef80','Ground beef, 80% lean','4 oz cooked','pro',26,290,7.5,0,'mr'],['steak','Steak (ribeye)','4 oz cooked','pro',27,310,9,0,'mr'],['pork','Pork loin or tenderloin','4 oz cooked','pro',30,165,1.5,0,'mr'],['lamb','Lamb','4 oz cooked','pro',28,290,8,0,'mr'],
@@ -1076,7 +1076,7 @@ const FD=[
 ['blackb','Blackberries','1 cup','fruit',2,62,0,1,'u'],['lemon','Lemon','1 fruit','fruit',.5,17,0,.5,'u'],['lime','Lime','1 fruit','fruit',.5,20,0,.5,'u'],['plum','Plum','1 medium','fruit',.5,30,0,.5,'u'],['cant','Cantaloupe','1 cup','fruit',1.5,54,0,.3,'u'],['pinec','Pineapple, canned, half a can with juice','1/2 can','fruit',1,150,0,.3,'u'],['dfruit','Dried fruit','2 tbsp','fruit',.5,50,0,.3,'k'],
 ['ospray','Olive oil spray','1-second spray','fat',0,7,1,0,''],['nuts','Nuts, any kind','1 oz','fat',5,170,2,.3,'t'],
 ['lindor','Lindor truffle','1 truffle','treat',1,75,4,0,'kad'],['avotoast','Avocado toast (eggs logged separately)','1 slice','treat',6,300,3,1,'g'],['gbread','Garlic bread','1 slice','grain',4,200,4,0,'hgd'],['quesa','Quesadilla (protein logged separately)','1 quesadilla','grain',15,400,9,0,'hgd'],['tamale','Del Real chicken tamale, red sauce','1 tamale (4 oz)','grain',9,230,2,0,'mh'],
-['ramen','Instant ramen, Maruchan','1 pack (3 oz)','grain',8,380,7,0,'hgy'],['shin','Shin Ramyun','1 pack','grain',10,500,8,0,'hgy'],['gcookie','Gas-station cookie (large, thin)','1 cookie','treat',3,300,7,0,'kgade'],['gcookie4','Gas-station cookie, thick 4 oz','1 cookie','treat',5,450,10,0,'kgade'],
+['ramen','Instant ramen, Maruchan','1 pack (3 oz)','grain',8,380,7,0,'hgy'],['ccsoup','Carrot celery soup, homemade with bone broth','1 cup','oth',9,70,.3,.7,'m'],['shin','Shin Ramyun','1 pack','grain',10,500,8,0,'hgy'],['gcookie','Gas-station cookie (large, thin)','1 cookie','treat',3,300,7,0,'kgade'],['gcookie4','Gas-station cookie, thick 4 oz','1 cookie','treat',5,450,10,0,'kgade'],
 ['out_l','Meal out: light','protein not included','out',0,500,0,0,'',5],['out_s','Meal out: standard','protein not included','out',0,900,0,0,'',9],['out_b','Meal out: big','protein not included','out',0,1500,0,0,'',15],
 ['o_pz2','Pepperoni pizza, 2 slices','2 slices','out',26,600,12,0,'gdmrx',6],['o_pxg','Panda Express orange chicken + super greens','1 bowl','out',31,600,5,0,'mgFy',6],['o_cfs','Chick-fil-A chicken sandwich','1 sandwich','out',29,400,4,0,'mgFe',4],['o_cfg','Chick-fil-A grilled nuggets + side salad','8-count + salad','out',31,150,2,0,'m',1.5],
 ['o_pxp','Panda Express orange chicken plate, chow mein or fried rice','1 plate','out',40,1000,8,0,'mgFy',10],['o_cff','Chick-fil-A sandwich + medium fries','1 meal','out',34,800,6,0,'mgFe',8],['o_bur','Burrito with rice, beans and cheese','1 burrito','out',35,950,12,0,'mgd',9.5],
@@ -1113,10 +1113,12 @@ const saveNut=()=>put('nut',{n:S.nut});
 function saveNL(k){const m=k.slice(0,7),d={};for(const x in S.nlog||{})if(x.startsWith(m))d[x]=S.nlog[x];put('nl-'+m,Object.keys(d).length?{d}:null)}
 
 /* free and counted lists */
-const FREE0=new Set(['almond','walnut','pumps','nuts','clem','milk1','strc','blueb','strawb','raspb','blackb','melon','kiwi','grapef','lemon','lime','ospray','chkter']);
+const FREE0=new Set(['almond','walnut','pumps','nuts','clem','milk1','strc','blueb','strawb','raspb','blackb','melon','kiwi','grapef','lemon','lime','ospray']);
+/* Seth's own Free foods (dev only; beta users decide their own) */
+const FREE_SETH=new Set(['chkter','steak','jbstrip','ccsoup']);
 const SQ0={orange:.5,peach:.5,plum:.5,cant:.5,apple:1,pear:1,banana:1,grape:1,mango:1,cherry:1,pine:1,pinec:1.5,dfruit:.5,ojuice:1,ajuice:1,cjuice:1,gjuice:1.5,lindor:.75,dchoc:1,avotoast:3,gbread:2,mozz:1,olive:1.2,lent:2,bbean:2,kbean:2,chick:2.5,edam:1,lupini:.5,hummus:1,rchick:1.5,refried:1,cashew:2,peanut:2,smartb:.75,odrz:.5,butpat:.25,outsh:.75,seaw:.25,pb:2,icecr:3,quesa:4,tamale:3,ramen:4,shin:5,gcookie:3,gcookie4:4,cookie:1};
 const LEG=new Set(['lent','bbean','kbean','chick','edam','lupini']);
-function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan'].includes(S.nut&&S.nut.diet)?'f':'c';if(FREE0.has(f.id))return'f';if(f.id in SQ0||f.g==='out'||has(f,'F'))return'c';
+function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan'].includes(S.nut&&S.nut.diet)?'f':'c';if(FREE0.has(f.id)||(!isBeta&&FREE_SETH.has(f.id)))return'f';if(f.id in SQ0||f.g==='out'||has(f,'F'))return'c';
  if(f.g==='veg'||f.g==='oth')return'f';
  if(f.g==='drink'&&f.k<=5)return'f';
  return freeRule(f)?'f':'c'}

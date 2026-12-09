@@ -3,10 +3,15 @@ function newSet(tw='',tr='',t='n'){return{w:'',r:'',tw,tr,t,done:false}}
 function startFrom(name,items,ubf){S.active={id:uid(),name,start:Date.now(),items,ubf:!!ubf};saveActive();V='workout';render();window.scrollTo(0,0)}
 function startRoutine(r){startFrom(r.name,r.items.map(i=>({ex:i.ex,base:i.ex,alts:(i.alts||[]).length?[i.ex].concat(i.alts):[],rest:i.rest??S.rest,note:'',sets:norm(JSON.parse(JSON.stringify(i))).sets.map(s=>newSet(s.w||'',s.r||'',s.t||'n'))})),r.ubf);coachStart(r.name)}
 function ph(it,j,f){const c=it.sets[j];if(f==='w'&&c.cw!=null&&c.cw!=='')return c.cw;if(f==='r'&&c.cr!=null&&c.cr!=='')return c.cr;const p=(lastMap()[it.ex]||[])[j];const s=it.sets[j],u=it.sets[j-1];if(f==='w')return(p&&p.w)||s.tw||(u&&(u.w||u.tw))||'';return s.tr||(p&&p.r)||(u&&(u.r||u.tr))||''}
+function lastRoutineTxt(){
+ const w=S.workouts.reduce((a,x)=>(!a||x.start>a.start)?x:a,null);if(!w)return'';
+ const d=Math.round((new Date().setHours(0,0,0,0)-new Date(w.start).setHours(0,0,0,0))/864e5);
+ const when=d<=0?'today':d===1?'yesterday':d+' days ago';
+ return `<div class="card" style="padding:10px 14px;margin-bottom:10px"><span class="mute">Last workout</span> <b>${esc(w.name||'Workout')}</b> <span class="mute">· ${when}</span></div>`}
 function vWorkout(){
  if(S.active)return vActive();
  const rs=S.routines.map(r=>`<div class="card"><div class="row"><b class="sp" style="font-size:18px">${esc(r.name)}</b><button class="btn sm" data-a="editR" data-id="${r.id}">Edit</button></div><p class="mute" style="margin:6px 0 12px">${esc(r.items.map(i=>exBy(i.ex).name).join(', '))||'No exercises yet'}</p><button class="btn pri wide" data-a="startR" data-id="${r.id}">Start ${esc(r.name)}</button></div>`).join('');
- return bkNag()+`<button class="btn pri wide" data-a="startEmpty" style="min-height:52px;font-size:17px">Start empty workout</button>
+ return bkNag()+lastRoutineTxt()+`<button class="btn pri wide" data-a="startEmpty" style="min-height:52px;font-size:17px">Start empty workout</button>
  <div class="row" style="margin-top:8px"><h2 class="sp">Routines</h2><button class="btn sm" data-a="newR">New routine</button></div>
  ${rs||`<div class="card empty"><p>No routines yet.</p><button class="btn pri" data-a="obOpen">Set up routines for me</button><p class="mute">Answer a few questions and get routines with starting weights, or make your own with New routine.</p></div>`}`}
 function vActive(){

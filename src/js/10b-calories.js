@@ -3,13 +3,13 @@ const calOn=()=>!!(S.nut&&S.nut.plan==='cal');
 const ACT=[[1.2,'Mostly sitting'],[1.375,'Light · 1–3 workouts/wk'],[1.55,'Moderate · 3–5/wk'],[1.725,'Very active · 6–7/wk']];
 const GOAL=[[-500,'Lose ~1 lb/wk'],[-250,'Lose ~½ lb/wk'],[0,'Maintain'],[250,'Gain ~½ lb/wk']];
 const saveW=()=>put('wlog',{w:S.wlog||{}});
-function calBW(){const own=n(S.nut.bw),w=own||n(S.bw);if(!w)return null;return((own?S.nut.bwu:S.bwu)||S.units)==='kg'?w:w/2.2046}
+function calBW(){const dw=typeof wwDx==='function'&&dxWt();if(dw)return dw;const own=n(S.nut.bw),w=own||n(S.bw);if(!w)return null;return((own?S.nut.bwu:S.bwu)||S.units)==='kg'?w:w/2.2046}
 function calBMR(){const c=S.nut.cal||{},kg=calBW();if(!kg||!n(c.age)||!n(c.ht)||!c.sex)return null;const cm=c.htu==='cm'?n(c.ht):n(c.ht)*2.54;return 10*kg+6.25*cm-5*n(c.age)+(c.sex==='m'?5:-161)}
 function calTarget(){const c=S.nut.cal||{};if(n(c.custom))return n(c.custom);const b=calBMR();if(!b)return null;return Math.max(c.sex==='f'?1200:1500,Math.round((b*(c.act||1.375)+(c.goal??-250))/10)*10)}
 const calTxt=()=>{const t=calTarget();if(wwOn())return wwTxt();return t?`Daily target: <b>${t.toLocaleString()} kcal</b>${n((S.nut.cal||{}).custom)?' (set by you)':''}`:'Fill in the fields above to get a target'};
 function secCal(){const c=S.nut.cal||(S.nut.cal={}),kg=S.units==='kg',inch=n(c.ht);
  return `<p class="mute" style="margin:0 0 10px">Estimated with the Mifflin-St Jeor equation (a standard formula for resting energy use) times your activity level, plus your goal.</p><div style="display:grid;gap:10px">
- ${n(S.nut.bw)||n(S.bw)?'':`<input class="f" inputmode="decimal" data-f="nbw" placeholder="Body weight (${S.units})">`}
+ ${n(S.nut.bw)||n(S.bw)||(typeof wwDx==='function'&&dxWt())?'':`<input class="f" inputmode="decimal" data-f="nbw" placeholder="Body weight (${S.units})">`}
  <div class="row"><span class="sp">Sex</span>${[['m','Male'],['f','Female']].map(([v,l])=>`<button class="chip ${c.sex===v?'on':''}" data-a="calSex" data-v="${v}">${l}</button>`).join('')}</div>
  <label class="row"><span class="sp">Age</span><input class="f" style="width:90px" inputmode="numeric" data-f="calage" value="${esc(c.age||'')}"></label>
  ${kg?`<label class="row"><span class="sp">Height (cm)</span><input class="f" style="width:90px" inputmode="decimal" data-f="calcm" value="${c.htu==='cm'?esc(c.ht||''):''}"></label>`:`<div class="row"><span class="sp">Height</span><input class="f" style="width:70px" inputmode="numeric" data-f="calft" placeholder="ft" value="${inch&&c.htu!=='cm'?Math.floor(inch/12):''}"><input class="f" style="width:70px" inputmode="decimal" data-f="calin" placeholder="in" value="${inch&&c.htu!=='cm'?r1(inch%12):''}"></div>`}

@@ -53,7 +53,7 @@ function hvApply(){const map=S.hvmap||(S.hvmap={});
    if(n(r.rpe))s.rpe=n(r.rpe);if(s.w||s.r){cur.it.sets.push(s);sets++}});
   const its=items.filter(i=>i.sets.length);if(!its.length)return;
   const w={id:'hv-'+uid(),name:rs[0].title||'Workout',start,end:Math.max(end,start),items:its,prs:0,mw:null,mid:null,hv:key};if(rs[0].desc)w.desc=rs[0].desc;out.push(w);added++});
- out.forEach(w=>{S.workouts.push(w);put('w-'+w.id,{w})});saveMeta();HV=null;closeM();render();
+ out.forEach(w=>{S.workouts.push(w);put('w-'+w.id,{w})});PRDIRTY=true;saveMeta();HV=null;closeM();render();
  $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Hevy import done</h2><p style="margin:0">${added?`Added <b>${added}</b> workout${added===1?'':'s'} (${sets} sets).`:'No new workouts to add.'}${dup?` Skipped ${dup} already in Spotter.`:''}${bad?` ${bad} had a date that couldn't be read.`:''}</p><button class="btn pri wide" style="margin-top:14px" data-a="closeM">Done</button></div></div>`}
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='hvFile'&&t.files[0]){const txt=await t.files[0].text();t.value='';const r=hvRead(txt);if(typeof r==='string'){toast(r);return}HV=r;if(!HV.un.length&&HV.wunit){hvApply();return}hvMapDraw();return}

@@ -1,7 +1,7 @@
 /* ---------- render ---------- */
 const pNav=()=>`<div class="chips">${[['stats','Progress'],['history','History'],['exercises','Exercises']].map(([v,l])=>`<button class="chip ${V===v?'on':''}" data-a="ptab" data-v="${v}">${l}</button>`).join('')}</div>`;
 const TITLES={body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
-function render(){const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
+function render(){if(PRDIRTY&&ready){PRDIRTY=false;prSync()}const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
  m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBody():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
  document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutTab();$('#tabs').classList.toggle('t7',[...document.querySelectorAll('.tab')].filter(t=>!t.hidden).length>6);$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',history:'stats',exercises:'stats',wk:'stats',ex:sub2==='workout'?'workout':'stats'}[V]||V;
@@ -12,12 +12,10 @@ function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v===
 /* ---------- finish ---------- */
 async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.some(s=>!s.done&&(s.w||s.r)));
  if(!await ask(undone?'Finish? Unchecked sets will be dropped.':'Finish this workout?','Finish'))return;
- const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t}))})).filter(it=>it.sets.length);
+ const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
  if(!items.length){if(await ask('No completed sets. Discard this workout?','Discard',true)){S.active=null;saveActive();render()}return}
- let prs=[];for(const it of items){const ex=exBy(it.ex);if(ex.k!=='w')continue;const prior=exStats(it.ex);if(!prior.length)continue;let best=Math.max(...prior.map(x=>x.best));
-  for(const s of it.sets.filter(work)){const v=e1(n(s.w),n(s.r));if(v>best){best=v;s.pr=1;prs.push(ex.name+': '+sTxt('w',s))}}}
- const w={id:A.id,name:A.name||'Workout',start:A.start,end:Date.now(),items,prs:prs.length,mw:A.mw||null,mid:A.mid||null};
- S.workouts.push(w);put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;
+ const w={id:A.id,name:A.name||'Workout',start:A.start,end:Date.now(),items,prs:0,mw:A.mw||null,mid:A.mid||null};
+ S.workouts.push(w);prSync();PRDIRTY=false;const prs=[];for(const it of items){const ex=exBy(it.ex);for(const s of it.sets)if(s.pr)prs.push(ex.name+': '+sTxt(ex.k,s)+' ('+s.pr+')')}put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;
  V='history';render();
  $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Workout saved</h2><div style="display:flex;justify-content:center;margin:-4px 0 10px">${bodyMap(w.items,140)}</div><div class="tiles"><div class="tile"><span class="mute">Time</span><span class="num">${dur(w.end-w.start)}</span></div><div class="tile"><span class="mute">Volume</span><span class="num">${fmt(wVol(w))}</span></div><div class="tile"><span class="mute">Sets</span><span class="num">${items.reduce((a,i)=>a+i.sets.length,0)}</span></div></div>
  ${prs.length?`<h2 style="color:var(--acc)">New records</h2>${prs.map(p=>`<p style="margin:4px 0">${esc(p)}</p>`).join('')}`:''}${col?'':`<div class="card" style="margin-top:14px"><b>Save a backup</b><p class="mute" style="margin:4px 0 10px">Your data lives only on this phone. Save a copy to Files or iCloud Drive.</p><button class="btn pri wide" data-a="bkSave">Save backup</button></div>`}<button class="btn ${col?'pri':''} wide" style="margin-top:16px" data-a="closeM">Done</button></div></div>`}
@@ -37,12 +35,12 @@ function restoreFrom(text){let j;try{j=JSON.parse(text);if(!j||!Array.isArray(j.
  if((j.app&&j.app!=='spotter')||(j.v||1)>BKV){toast('That backup is from a newer or different app and cannot be read here');return}
  BKJ=j;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Restore backup</h2><p style="margin:0 0 6px">${j.at?'Saved '+new Date(j.at).toLocaleDateString()+'. ':''}Contains ${esc(bkSum(j))}.</p><p class="mute" style="margin:0 0 14px;font-size:14px"><b>Merge</b> adds what's missing and keeps everything already here. <b>Replace</b> erases this device's data first and uses only the backup.</p><div style="display:grid;gap:10px"><button class="btn pri" data-a="bkMerge">Merge into what's here</button><button class="btn danger" data-a="bkReplace">Replace everything</button><button class="btn" data-a="closeM">Cancel</button></div></div></div>`}
 async function bkReplace(){const j=BKJ;BKJ=null;if(!j)return;if(!await ask('Replace everything on this device with the backup? This cannot be undone.','Replace',true))return;
- for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;
+ for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;PRDIRTY=true;
  if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}
  S.hvmap=j.hvmap||{};
  if(j.nut){S.nut=j.nut;saveNut()}if(j.wlog){S.wlog=j.wlog;put('wlog',{w:S.wlog})}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();closeM();toast('Backup restored');render()}
-async function bkMerge(){const j=BKJ;BKJ=null;if(!j)return;const r={w:0,x:0,sc:0,mk:0,fd:0,nl:0,skip:[]},uni=(a,b,k)=>{const h=new Set((a||[]).map(k)),o=(a||[]).slice();(b||[]).forEach(x=>{if(!h.has(k(x))){h.add(k(x));o.push(x)}});return o};
+async function bkMerge(){PRDIRTY=true;const j=BKJ;BKJ=null;if(!j)return;const r={w:0,x:0,sc:0,mk:0,fd:0,nl:0,skip:[]},uni=(a,b,k)=>{const h=new Set((a||[]).map(k)),o=(a||[]).slice();(b||[]).forEach(x=>{if(!h.has(k(x))){h.add(k(x));o.push(x)}});return o};
  const have=new Set(S.custom.map(x=>x.id));(j.custom||[]).forEach(x=>{if(!have.has(x.id)&&!EX.some(e=>e.id===x.id)){S.custom.push(x);r.x++}});
  S.routines=uni(S.routines,j.routines,x=>x.id||x.name);
  const f=j.units&&j.units!==S.units?(j.units==='lb'?.45359237:1/.45359237):1,ids=new Set(S.workouts.map(w=>w.id)),keys=new Set(S.workouts.map(w=>Math.round(w.start/6e4)+'|'+w.name));

@@ -23,7 +23,7 @@ let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put(
  {const nl={},mo=new Set(),loc=S.nlog||{};for(const k in got)if(k.startsWith('nl-')&&got[k].d)Object.assign(nl,got[k].d);for(const d in loc)if(!nl[d]){nl[d]=loc[d];mo.add(d)}S.nlog=nl;mo.forEach(saveNL)}
  const ids=new Set();const cloud=[];for(const k in got)if(k.startsWith('w-')&&got[k].w){cloud.push(got[k].w);ids.add(got[k].w.id)}
  for(const w of S.workouts)if(!ids.has(w.id)){cloud.push(w);put('w-'+w.id,{w})}
- S.workouts=cloud;if(S.mv>=9&&!S.h9cloud){S.h9=0;remapH();S.h9cloud=1;saveMeta()}
+ S.workouts=cloud;PRDIRTY=true;if(S.mv>=9&&!S.h9cloud){S.h9=0;remapH();S.h9cloud=1;saveMeta()}
  if(got.active&&got.active.w)S.active=got.active.w;else if(S.active)put('active',{w:S.active});
  syncMsg='Synced to your Claude account';saveLocal();render();
 }catch(e){syncMsg=typeof claude==='undefined'?'Saved on this device. Use Save backup file to keep a copy':'Cloud sync unavailable; saving on this device'}finally{ready=true;setTimeout(maybeOnboard,0)}})();

@@ -334,7 +334,7 @@ let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put(
  {const nl={},mo=new Set(),loc=S.nlog||{};for(const k in got)if(k.startsWith('nl-')&&got[k].d)Object.assign(nl,got[k].d);for(const d in loc)if(!nl[d]){nl[d]=loc[d];mo.add(d)}S.nlog=nl;mo.forEach(saveNL)}
  const ids=new Set();const cloud=[];for(const k in got)if(k.startsWith('w-')&&got[k].w){cloud.push(got[k].w);ids.add(got[k].w.id)}
  for(const w of S.workouts)if(!ids.has(w.id)){cloud.push(w);put('w-'+w.id,{w})}
- S.workouts=cloud;if(S.mv>=9&&!S.h9cloud){S.h9=0;remapH();S.h9cloud=1;saveMeta()}
+ S.workouts=cloud;PRDIRTY=true;if(S.mv>=9&&!S.h9cloud){S.h9=0;remapH();S.h9cloud=1;saveMeta()}
  if(got.active&&got.active.w)S.active=got.active.w;else if(S.active)put('active',{w:S.active});
  syncMsg='Synced to your Claude account';saveLocal();render();
 }catch(e){syncMsg=typeof claude==='undefined'?'Saved on this device. Use Save backup file to keep a copy':'Cloud sync unavailable; saving on this device'}finally{ready=true;setTimeout(maybeOnboard,0)}})();
@@ -410,7 +410,7 @@ function vWorkoutDetail(){const w=S.workouts.find(x=>x.id===sub);if(!w)return'';
  return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.end)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>
  <div class="card" style="display:flex;align-items:center;gap:16px">${bodyMap(w.items,150)}<div class="mute">${Object.entries(muscleLoad(w.items)).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div>${esc(m)} <b style="color:var(--ink)">${Math.round(v*2)/2}</b></div>`).join('')}<div style="margin-top:6px;font-size:12px">sets · half credit for helper muscles</div></div></div>
  ${vNotes()}
- ${w.items.map(it=>{const ex=exBy(it.ex);let c=0;return `<div class="card"><button class="exname" data-a="openEx" data-ex="${esc(it.ex)}">${esc(ex.name)}</button>${it.note?`<p class="mute" style="margin:2px 0 6px">${esc(it.note)}</p>`:''}${it.sets.map(s=>`<div class="row" style="padding:3px 0"><span class="num" style="width:28px;color:var(--mute)">${s.t==='n'?++c:s.t.toUpperCase()}</span><span class="sp">${esc(sTxt(ex.k,s)+rpeTxt(s))}</span>${s.pr?'<span class="pr">PR</span>':''}</div>`).join('')}</div>`}).join('')}
+ ${w.items.map(it=>{const ex=exBy(it.ex);let c=0;return `<div class="card"><button class="exname" data-a="openEx" data-ex="${esc(it.ex)}">${esc(ex.name)}</button>${it.note?`<p class="mute" style="margin:2px 0 6px">${esc(it.note)}</p>`:''}${it.sets.map(s=>`<div class="row" style="padding:3px 0"><span class="num" style="width:28px;color:var(--mute)">${s.t==='n'?++c:s.t.toUpperCase()}</span><span class="sp">${esc(sTxt(ex.k,s)+rpeTxt(s))}</span>${prTag(s)}</div>`).join('')}</div>`}).join('')}
  <div style="display:grid;gap:8px"><button class="btn pri" data-a="wRepeat">Repeat this workout</button><button class="btn" data-a="wSaveR">Save as routine</button><button class="btn danger" data-a="wDel">Delete workout</button></div>`}
 
 /* ---------- exercises ---------- */
@@ -433,7 +433,7 @@ function vExDetail(){const ex=exBy(sub),ss=exStats(sub),k=ex.k;
  ${exMuscles(ex)}
  ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num" ${String(t[1]).length>6?'style="font-size:clamp(18px,5.4vw,24px)"':''}>${esc(t[1])}</span></div>`).join('')}</div>
  <h2>${k==='w'?'Estimated 1RM':k==='t'?'Minutes':'Top reps'} over time</h2><div class="card"><div class="fig" id="fig"><svg id="chart"></svg></div></div>
- <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.end)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s)+rpeTxt(s))}${s.pr?' <span class="pr">PR</span>':''}</div>`).join('')}</div>`).join('')}`
+ <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.end)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s)+rpeTxt(s))} ${prTag(s)}</div>`).join('')}</div>`).join('')}`
  :'<div class="card empty">Not logged yet. History and charts appear after the first session.</div>'}`}
 let chartPts=[],sub2=null,backW=null;
 function drawChart(){const s=$('#chart');if(!s||!chartPts.length)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -445,6 +445,26 @@ function drawChart(){const s=$('#chart');if(!s||!chartPts.length)return;const W=
  s.innerHTML=g+`<path d="${d}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round"/>`+chartPts.map(x=>`<circle cx="${X1(x.t)}" cy="${Y(x.v)}" r="4" fill="var(--card)" stroke="var(--pri)" stroke-width="2"/>`).join('')+
  `<text x="${p.l}" y="${H-8}" font-size="12" fill="var(--mute)">${sd(t0)}</text>`+(chartPts.length>1?`<text x="${W-p.r}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mute)">${sd(t1)}</text>`:'')}
 const ro=new ResizeObserver(()=>drawChart());
+
+/* ---------- personal records: recomputed over all history in date order ---------- */
+let PRDIRTY=true;
+const PRL={e1:'est. 1RM',hw:'heaviest',sv:'best set',rp:'most reps',aw:'most added weight',tm:'longest',ds:'farthest'};
+function prMetrics(k,s){const w=n(s.w),r=n(s.r);
+ if(k==='w')return w>0&&r>0?{e1:e1(w,r),hw:w,sv:w*r}:{};
+ if(k==='r')return r>0?{rp:r,...(w>0?{aw:w}:{})}:{};
+ return{...(tsec(s.w)>0?{tm:tsec(s.w)}:{}),...(r>0?{ds:r}:{})}}
+function prRecalc(){const best={},changed=[];
+ for(const w of S.workouts.slice().sort((a,b)=>a.start-b.start)){let cnt=0;const was=JSON.stringify(w.items.map(i=>i.sets.map(s=>s.pr||0)))+w.prs;
+  for(const it of w.items){const k=exBy(it.ex).k,B=best[it.ex],ws=it.sets.filter(work),top={};
+   it.sets.forEach(s=>delete s.pr);
+   ws.forEach(s=>{const m=prMetrics(k,s);for(const t in m)if(!top[t]||m[t]>top[t].v)top[t]={v:m[t],s}});
+   if(B){const hit=new Map();for(const t in top)if(B[t]!=null&&top[t].v>B[t]+1e-9){const s=top[t].s;hit.set(s,(hit.get(s)||[]).concat(t))}
+    hit.forEach((ts,s)=>{s.pr=ts.map(t=>PRL[t]).join(', ')});cnt+=hit.size}
+   const nb=best[it.ex]||(best[it.ex]={});for(const t in top)if(nb[t]==null||top[t].v>nb[t])nb[t]=top[t].v}
+  w.prs=cnt;if(JSON.stringify(w.items.map(i=>i.sets.map(s=>s.pr||0)))+w.prs!==was)changed.push(w)}
+ return changed}
+function prSync(){const ch=prRecalc();ch.forEach(w=>put('w-'+w.id,{w}));if(ch.length)saveLocal()}
+const prTag=s=>s.pr?`<span class="pr" title="${esc(typeof s.pr==='string'?s.pr:'')}">PR${typeof s.pr==='string'?' · '+esc(s.pr):''}</span>`:'';
 /* ---------- progress ---------- */
 function vStats(){const now=new Date(),mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()};
  const wk=mon(now),weeks=[];for(let i=9;i>=0;i--)weeks.push(wk-i*7*864e5);
@@ -924,7 +944,7 @@ function doSwap(i,id){const A=S.active,it=A.items[i];if(id===it.ex)return;if(!it
 /* ---------- render ---------- */
 const pNav=()=>`<div class="chips">${[['stats','Progress'],['history','History'],['exercises','Exercises']].map(([v,l])=>`<button class="chip ${V===v?'on':''}" data-a="ptab" data-v="${v}">${l}</button>`).join('')}</div>`;
 const TITLES={body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
-function render(){const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
+function render(){if(PRDIRTY&&ready){PRDIRTY=false;prSync()}const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
  m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBody():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
  document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutTab();$('#tabs').classList.toggle('t7',[...document.querySelectorAll('.tab')].filter(t=>!t.hidden).length>6);$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',history:'stats',exercises:'stats',wk:'stats',ex:sub2==='workout'?'workout':'stats'}[V]||V;
@@ -935,12 +955,10 @@ function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v===
 /* ---------- finish ---------- */
 async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.some(s=>!s.done&&(s.w||s.r)));
  if(!await ask(undone?'Finish? Unchecked sets will be dropped.':'Finish this workout?','Finish'))return;
- const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t}))})).filter(it=>it.sets.length);
+ const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
  if(!items.length){if(await ask('No completed sets. Discard this workout?','Discard',true)){S.active=null;saveActive();render()}return}
- let prs=[];for(const it of items){const ex=exBy(it.ex);if(ex.k!=='w')continue;const prior=exStats(it.ex);if(!prior.length)continue;let best=Math.max(...prior.map(x=>x.best));
-  for(const s of it.sets.filter(work)){const v=e1(n(s.w),n(s.r));if(v>best){best=v;s.pr=1;prs.push(ex.name+': '+sTxt('w',s))}}}
- const w={id:A.id,name:A.name||'Workout',start:A.start,end:Date.now(),items,prs:prs.length,mw:A.mw||null,mid:A.mid||null};
- S.workouts.push(w);put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;
+ const w={id:A.id,name:A.name||'Workout',start:A.start,end:Date.now(),items,prs:0,mw:A.mw||null,mid:A.mid||null};
+ S.workouts.push(w);prSync();PRDIRTY=false;const prs=[];for(const it of items){const ex=exBy(it.ex);for(const s of it.sets)if(s.pr)prs.push(ex.name+': '+sTxt(ex.k,s)+' ('+s.pr+')')}put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;
  V='history';render();
  $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Workout saved</h2><div style="display:flex;justify-content:center;margin:-4px 0 10px">${bodyMap(w.items,140)}</div><div class="tiles"><div class="tile"><span class="mute">Time</span><span class="num">${dur(w.end-w.start)}</span></div><div class="tile"><span class="mute">Volume</span><span class="num">${fmt(wVol(w))}</span></div><div class="tile"><span class="mute">Sets</span><span class="num">${items.reduce((a,i)=>a+i.sets.length,0)}</span></div></div>
  ${prs.length?`<h2 style="color:var(--acc)">New records</h2>${prs.map(p=>`<p style="margin:4px 0">${esc(p)}</p>`).join('')}`:''}${col?'':`<div class="card" style="margin-top:14px"><b>Save a backup</b><p class="mute" style="margin:4px 0 10px">Your data lives only on this phone. Save a copy to Files or iCloud Drive.</p><button class="btn pri wide" data-a="bkSave">Save backup</button></div>`}<button class="btn ${col?'pri':''} wide" style="margin-top:16px" data-a="closeM">Done</button></div></div>`}
@@ -960,12 +978,12 @@ function restoreFrom(text){let j;try{j=JSON.parse(text);if(!j||!Array.isArray(j.
  if((j.app&&j.app!=='spotter')||(j.v||1)>BKV){toast('That backup is from a newer or different app and cannot be read here');return}
  BKJ=j;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Restore backup</h2><p style="margin:0 0 6px">${j.at?'Saved '+new Date(j.at).toLocaleDateString()+'. ':''}Contains ${esc(bkSum(j))}.</p><p class="mute" style="margin:0 0 14px;font-size:14px"><b>Merge</b> adds what's missing and keeps everything already here. <b>Replace</b> erases this device's data first and uses only the backup.</p><div style="display:grid;gap:10px"><button class="btn pri" data-a="bkMerge">Merge into what's here</button><button class="btn danger" data-a="bkReplace">Replace everything</button><button class="btn" data-a="closeM">Cancel</button></div></div></div>`}
 async function bkReplace(){const j=BKJ;BKJ=null;if(!j)return;if(!await ask('Replace everything on this device with the backup? This cannot be undone.','Replace',true))return;
- for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;
+ for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;PRDIRTY=true;
  if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}
  S.hvmap=j.hvmap||{};
  if(j.nut){S.nut=j.nut;saveNut()}if(j.wlog){S.wlog=j.wlog;put('wlog',{w:S.wlog})}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();closeM();toast('Backup restored');render()}
-async function bkMerge(){const j=BKJ;BKJ=null;if(!j)return;const r={w:0,x:0,sc:0,mk:0,fd:0,nl:0,skip:[]},uni=(a,b,k)=>{const h=new Set((a||[]).map(k)),o=(a||[]).slice();(b||[]).forEach(x=>{if(!h.has(k(x))){h.add(k(x));o.push(x)}});return o};
+async function bkMerge(){PRDIRTY=true;const j=BKJ;BKJ=null;if(!j)return;const r={w:0,x:0,sc:0,mk:0,fd:0,nl:0,skip:[]},uni=(a,b,k)=>{const h=new Set((a||[]).map(k)),o=(a||[]).slice();(b||[]).forEach(x=>{if(!h.has(k(x))){h.add(k(x));o.push(x)}});return o};
  const have=new Set(S.custom.map(x=>x.id));(j.custom||[]).forEach(x=>{if(!have.has(x.id)&&!EX.some(e=>e.id===x.id)){S.custom.push(x);r.x++}});
  S.routines=uni(S.routines,j.routines,x=>x.id||x.name);
  const f=j.units&&j.units!==S.units?(j.units==='lb'?.45359237:1/.45359237):1,ids=new Set(S.workouts.map(w=>w.id)),keys=new Set(S.workouts.map(w=>Math.round(w.start/6e4)+'|'+w.name));
@@ -1606,7 +1624,7 @@ function hvApply(){const map=S.hvmap||(S.hvmap={});
    if(n(r.rpe))s.rpe=n(r.rpe);if(s.w||s.r){cur.it.sets.push(s);sets++}});
   const its=items.filter(i=>i.sets.length);if(!its.length)return;
   const w={id:'hv-'+uid(),name:rs[0].title||'Workout',start,end:Math.max(end,start),items:its,prs:0,mw:null,mid:null,hv:key};if(rs[0].desc)w.desc=rs[0].desc;out.push(w);added++});
- out.forEach(w=>{S.workouts.push(w);put('w-'+w.id,{w})});saveMeta();HV=null;closeM();render();
+ out.forEach(w=>{S.workouts.push(w);put('w-'+w.id,{w})});PRDIRTY=true;saveMeta();HV=null;closeM();render();
  $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Hevy import done</h2><p style="margin:0">${added?`Added <b>${added}</b> workout${added===1?'':'s'} (${sets} sets).`:'No new workouts to add.'}${dup?` Skipped ${dup} already in Spotter.`:''}${bad?` ${bad} had a date that couldn't be read.`:''}</p><button class="btn pri wide" style="margin-top:14px" data-a="closeM">Done</button></div></div>`}
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='hvFile'&&t.files[0]){const txt=await t.files[0].text();t.value='';const r=hvRead(txt);if(typeof r==='string'){toast(r);return}HV=r;if(!HV.un.length&&HV.wunit){hvApply();return}hvMapDraw();return}
@@ -1824,7 +1842,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='openW')return go('wk',b.dataset.id);
  if(a==='openEx')return go('ex',b.dataset.ex,V==='ex'?sub2:V);
  if(a==='xy'){X.y=b.dataset.y==='1';return render()}
- if(a==='wDel'){if(await ask('Delete this workout from history?','Delete',true)){S.workouts=S.workouts.filter(w=>w.id!==sub);put('w-'+sub,null);go('history')}return}
+ if(a==='wDel'){if(await ask('Delete this workout from history?','Delete',true)){S.workouts=S.workouts.filter(w=>w.id!==sub);PRDIRTY=true;put('w-'+sub,null);go('history')}return}
  if(a==='wRepeat'||a==='wSaveR'){const w=S.workouts.find(x=>x.id===sub);
   if(a==='wRepeat'){if(A)return toast('Finish or discard the current workout first');return startFrom(w.name,w.items.map(it=>({ex:it.ex,note:'',rest:exBy(it.ex).k==='t'?0:S.rest,sets:it.sets.map(s=>newSet(s.w,s.r,s.t))})))}
   const r={id:uid(),name:w.name,items:w.items.map(it=>{const ws=it.sets.filter(work);const f=ws[0]||it.sets[0];return{ex:it.ex,rest:S.rest,sets:it.sets.map(s=>({w:s.w||'',r:s.r||'',t:s.t||'n'}))}})};S.routines.push(r);saveMeta();return toast('Saved as routine "'+w.name+'"')}

@@ -51,7 +51,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='openW')return go('wk',b.dataset.id);
  if(a==='openEx')return go('ex',b.dataset.ex,V==='ex'?sub2:V);
  if(a==='xy'){X.y=b.dataset.y==='1';return render()}
- if(a==='wDel'){if(await ask('Delete this workout from history?','Delete',true)){S.workouts=S.workouts.filter(w=>w.id!==sub);put('w-'+sub,null);go('history')}return}
+ if(a==='wDel'){if(await ask('Delete this workout from history?','Delete',true)){S.workouts=S.workouts.filter(w=>w.id!==sub);PRDIRTY=true;put('w-'+sub,null);go('history')}return}
  if(a==='wRepeat'||a==='wSaveR'){const w=S.workouts.find(x=>x.id===sub);
   if(a==='wRepeat'){if(A)return toast('Finish or discard the current workout first');return startFrom(w.name,w.items.map(it=>({ex:it.ex,note:'',rest:exBy(it.ex).k==='t'?0:S.rest,sets:it.sets.map(s=>newSet(s.w,s.r,s.t))})))}
   const r={id:uid(),name:w.name,items:w.items.map(it=>{const ws=it.sets.filter(work);const f=ws[0]||it.sets[0];return{ex:it.ex,rest:S.rest,sets:it.sets.map(s=>({w:s.w||'',r:s.r||'',t:s.t||'n'}))}})};S.routines.push(r);saveMeta();return toast('Saved as routine "'+w.name+'"')}

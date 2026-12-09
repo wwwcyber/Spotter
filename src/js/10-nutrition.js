@@ -93,9 +93,23 @@ function bankStrip(bs){if(wwOn())return wwStrip(bs);const ws=S.nut.ws||0,DN=['S'
   return `<div class="bkc ${i===bs.idx?'t':''}"><span class="bkd">${DN[(ws+i)%7]}</span>${c}</div>`}).join('')}</div>`}
 
 /* setup sections */
+/* saturated fat limit: percent of calories, or custom grams; shown as daily total or running 7-day average */
+const sfBasis=()=>{const t=typeof calTarget==='function'?calTarget():null;return t||2000};
+const sfG=pct=>Math.round(sfBasis()*pct/100/9);
+function sfLimit(){const N=S.nut,m=N.sfm||'6';if(m==='c'&&n(N.sfg)>0)return n(N.sfg);return sfG(m==='10'?10:6)}
+function sfSection(){const N=S.nut;if(!N.chol)return'';const m=N.sfm||'6',b=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
+ return `<p class="mute" style="margin:14px 0 0"><b>Saturated fat limit</b></p><p class="mute" style="margin:4px 0 0;font-size:13px">Based on ${sfBasis().toLocaleString()} calories a day${calOn()?' (your calorie target)':''}. The bar is information only.</p>
+ <div class="opt">${b('nSfm','6',`6% of calories (AHA, about ${sfG(6)} g/day)`,m==='6')}${b('nSfm','10',`10% of calories (federal Dietary Guidelines, about ${sfG(10)} g/day)`,m==='10')}${b('nSfm','c','Custom grams',m==='c')}</div>
+ ${m==='c'?`<input class="f" inputmode="decimal" data-f="nsfg" value="${esc(N.sfg||'')}" placeholder="Grams per day" style="margin-top:8px">`:''}
+ <p class="mute" style="margin:12px 0 0"><b>Show as</b></p><div class="opt">${b('nSfs','d','Daily total',(N.sfs||'d')==='d')}${b('nSfs','w','Weekly average',N.sfs==='w')}</div>
+ <p class="mute" style="margin:4px 0 0;font-size:13px">Weekly average is the running 7-day average of the days you logged, measured against the same daily limit.</p>`}
+function sfCard(k,T){const N=S.nut,lim=sfLimit(),wk=N.sfs==='w';let v=T.sf,note;
+ if(wk){const ds=[];for(let i=0;i<7;i++){const d=dkAdd(k,-i);if(((S.nlog||{})[d]||[]).length)ds.push(d)}v=ds.length?ds.reduce((a,d)=>a+dTot(d).sf,0)/ds.length:0;note=ds.length?`Average of the ${ds.length} day${ds.length>1?'s':''} you logged in the 7 days ending ${k===dk(Date.now())?'today':'that day'}. Today alone: ${r1(T.sf)} g.`:'Nothing logged in the last 7 days.'}
+ else note=`Limit: ${lim} g a day.`;
+ return `<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat${wk?' · 7-day average':''}</span><b>${r1(v)} / ${lim} g</b></div>${nbar(v,lim)}<p class="mute" style="margin:6px 0 0;font-size:13px">${note}</p></div>`}
 function secDiet(){const N=S.nut,b=(a,v,l,on)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
  return `<p class="mute" style="margin:0">Pick what applies. All optional, all changeable later.</p><div class="opt">${[['omni','Eat everything'],['pesc','Pescatarian'],['veg','Vegetarian'],['vegan','Vegan']].map(([v,l])=>b('nDietB',v,l,N.diet===v)).join('')}</div><div class="opt">${[['gf','Gluten-free'],['df','Dairy-free'],['chol','High cholesterol']].map(([v,l])=>b('nTog',v,l,N[v])).join('')}</div>
- <p class="mute" style="margin:14px 0 0"><b>Allergies</b></p><div class="opt">${ALG.map(([v,l])=>b('nAlg',v,l,N.alg.includes(v))).join('')}</div><p class="mute" style="margin:10px 0 0">Filtering is only as good as the food tags here and the ones you add. It doesn't replace reading labels.</p>`}
+ <p class="mute" style="margin:14px 0 0"><b>Allergies</b></p><div class="opt">${ALG.map(([v,l])=>b('nAlg',v,l,N.alg.includes(v))).join('')}</div><p class="mute" style="margin:10px 0 0">Filtering is only as good as the food tags here and the ones you add. It doesn't replace reading labels.</p>${sfSection()}`}
 function secPro(){const N=S.nut;return `<p class="mute" style="margin:0 0 10px">${wOn()?`The default is 0.8–1 g per lb of body weight (about 1.8–2.2 g/kg). In the largest meta-analysis of protein and lifting (Morton 2018, 49 trials) gains leveled off near 0.7 g/lb, with the upper estimate at 1 g/lb. Going higher matters most when eating in a deficit.`:`Without lifting, the default is 0.45–0.55 g per lb of body weight (1.0–1.2 g/kg), the range expert groups such as PROT-AGE suggest for adults as they age. The RDA (Recommended Dietary Allowance, the amount that prevents deficiency) is 0.36 g/lb (0.8 g/kg).`}</p>
  <input class="f" inputmode="decimal" data-f="nbw" value="${esc(N.bw)}" placeholder="Body weight (${N.bwu||S.units})"><div class="opt">${prOpts().map(([v,l])=>`<button class="chip ${prKey()===v?'on':''}" data-a="nPr" data-v="${v}">${l}</button>`).join('')}</div><p id="nbwt" style="margin:10px 0 0">${ptxt()}</p>`}
 function conflicts(){const N=S.nut,ids=new Set([...Object.keys(N.lists||{}),...(N.custom||[]).map(f=>f.id),...recent(60)]);const c=[...ids].map(fBy).filter(f=>f.n!=='Unknown food'&&nBlock(f));if(!c.length)return'';
@@ -177,7 +191,7 @@ function vFood(){if(!(S.nut&&S.nut.set))return `<div class="card"><b>Set up nutr
  ${vegCard(k,T)}
  ${wwOn()?wwToday(k):''}
  ${wwOn()?'':`<div class="qrow"><button class="btn" data-a="nQuick" data-id="pshk-${shakeG()}" data-lp="nShakeSet">+ ${shakeG()} g protein shake<small>hold to change</small></button>${qbSlots().map((id,i)=>qbBtn(id,i)).join('')}</div>`}
- ${N.chol?`<div class="card"><div class="row" style="font-size:14px"><span class="sp">Saturated fat</span><b${T.sf>13?' style="color:var(--acc)"':''}>${r1(T.sf)} / 13 g</b></div>${nbar(T.sf,13)}<p class="mute" style="margin:6px 0 0;font-size:13px">${T.sf>13?`${r1(T.sf-13)} g over the daily limit. `:`${r1(13-T.sf)} g left today. `}The 13 g limit is the American Heart Association's suggestion for a 2,000-calorie day.</p></div>`:''}
+ ${N.chol?sfCard(k,T):''}
  ${nSugg(k,T,tg)}
  <div class="card">${E.length?E.map(e=>{const f=fBy(e.f),out=f.g==='out',sq=eSq(e);return `<div class="nrow" data-lp="nDel" data-i="${e.i}">${ddot(f)}<div class="sp"><div style="font-weight:500">${esc(f.n)}</div><div class="mute" style="font-size:13px">${e.sw?`Swig · ${r1(e.q*8)} fl oz`:out?(outFrac(e,f)<1?'Partial meal out':'Meal out'):`${r1(e.q)} × ${esc(f.s)}`}${f.p?' · '+r1(f.p*(out?outFrac(e,f):e.q))+' g protein':''} · ${listOf(f)==='c'?fmtSq(sq)+' '+US():listOf(f)==='f'?LBF():'Unsorted'}</div></div><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="-1" aria-label="Less">−</button><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="1" aria-label="More">+</button></div>`}).join(''):'<p class="mute" style="margin:0 0 4px">Nothing logged.</p>'}<button class="btn pri wide" style="margin-top:10px" data-a="nAddOpen">Add food</button></div>
  <h2>How this works</h2><div class="opt">${(wwOn()?WHYW:WHY).map(([v,l])=>`<button class="chip" data-a="why" data-v="${v}">${l}</button>`).join('')}</div>`}
@@ -234,6 +248,8 @@ async function nutClick(a,b){
  if(a==='nBackDay'){NV='day';render();window.scrollTo(0,0);return true}
  if(a==='nDay'){const t=dk(Date.now()),k=dkAdd(ND||t,+b.dataset.d);ND=k>t?t:k;render();return true}
  if(a==='nDietB'){S.nut.diet=b.dataset.v;saveNut();nRedraw();return true}
+ if(a==='nSfm'){S.nut.sfm=b.dataset.v;saveNut();nRedraw();return true}
+ if(a==='nSfs'){S.nut.sfs=b.dataset.v;saveNut();nRedraw();return true}
  if(a==='nTog'){const k=b.dataset.v;S.nut[k]=S.nut[k]?0:1;saveNut();nRedraw();return true}
  if(a==='nAlg'){const v=b.dataset.v,A=S.nut.alg,i=A.indexOf(v);i<0?A.push(v):A.splice(i,1);saveNut();nRedraw();return true}
  if(a==='nPr'){S.nut.pr=b.dataset.v;saveNut();nRedraw();return true}
@@ -278,5 +294,6 @@ function nutField(f,t){if(calField(f,t))return true;if(f==='nfq'){NF.q=t.value;n
  if(f==='nmq'){NM.q=t.value;const pos=t.selectionStart;render();const e=$('#nmq');if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}return true}
  if(f==='nbw'){S.nut.bw=t.value;S.nut.bwu=S.units;S.bw=t.value;S.bwu=S.units;saveMeta();saveNut();const e=$('#nbwt');if(e)e.innerHTML=ptxt();return true}
  if(f==='nws'){S.nut.ws=+t.value;saveNut();render();return true}
+ if(f==='nsfg'){S.nut.sfg=t.value;saveNut();return true}
  if(f==='nrecw'){S.nut.recw=+t.value;saveNut();render();return true}
  return false}

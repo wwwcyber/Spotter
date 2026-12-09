@@ -4,7 +4,7 @@ const FLL=[['m','Meat or poultry'],['r','Red meat'],['x','Processed meat'],['f',
 const NPR={rda:[.36,.45],gen:[.45,.55],low:[.7,.8],std:[.8,1],cut:[1,1.2]};
 const prOpts=()=>wOn()?[['low','0.7–0.8 g/lb'],['std','0.8–1 g/lb (default)'],['cut','1–1.2 g/lb, eating in a deficit']]:[['rda','0.36–0.45 g/lb, the minimum'],['gen','0.45–0.55 g/lb (default)'],['low','0.7–0.8 g/lb, if you lift or train hard']];
 const prKey=()=>{const o=prOpts().map(x=>x[0]);return o.includes(S.nut.pr)?S.nut.pr:wOn()?'std':'gen'};
-let ND=null,NV='day',NF=null,NB=null,NA=null,NM={q:'',f:'c'};
+let ND=null,NV='day',NF=null,NB=null,NA=null,NM={q:'',f:'c'},NAMT=1;
 const nutOn=()=>!!(S.nut&&S.nut.on)&&S.mode!=='w';
 const wOn=()=>S.mode!=='n';
 const nBase=()=>({on:0,set:0,diet:'omni',gf:0,df:0,chol:0,alg:[],bw:S.bw||'',bwu:S.bwu||S.units,pr:'',plan:'seth',cal:{},lists:{},sq:{},bank:35,ws:0,recw:8,swig:{h:[]},custom:[]});
@@ -121,8 +121,8 @@ const isBeta=/\/beta\//.test(location.pathname);
 const qbSlots=()=>{const q=S.nut.qb;return[0,1].map(i=>q&&q[i]!==undefined?q[i]:(isBeta?null:['swig','strc'][i]))};
 const qbBtn=(id,i)=>!id?`<button class="btn" data-a="qbTap" data-i="${i}" data-lp="qbSet">+ Add favorite<small>hold to set</small></button>`:`<button class="btn" data-a="qbTap" data-i="${i}" data-lp="qbSet">+ ${id==='swig'?'Swig of 1% milk':esc(fBy(id).n)}<small>hold to change</small></button>`;
 function qbOpen(i){NF={q:'',g:'all',cx:false,fl:'',cl:'c',csq:1,pick:i};nfDraw()}
-function nfOpen(){NF={q:'',g:'all',cx:false,fl:'',cl:'c',csq:1};nfDraw()}
-function nfDraw(){$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><div class="row"><h2 class="sp" style="margin:0">${NF.pick!=null?'Pick a food for this button':'Add food'}</h2><button class="btn sm pri" data-a="closeM">${NF.pick!=null?'Cancel':'Done'}</button></div>${NF.pick!=null?`<div class="opt" style="margin-top:8px">${isBeta?'':'<button class="chip" data-a="qbPick" data-id="swig">Swig of 1% milk</button>'}<button class="chip" data-a="qbPick" data-id="">Empty this button</button></div>`:''}<input class="f" id="nfq" data-f="nfq" value="${esc(NF.q)}" placeholder="Search foods" autocomplete="off" style="margin-top:10px"><div class="chips">${[['all','All']].concat(NG).map(([v,l])=>`<button class="chip ${NF.g===v?'on':''}" data-a="nG" data-v="${v}">${l}</button>`).join('')}</div><div id="nfl"></div></div></div>`;nfList()}
+function nfOpen(){NAMT=1;NF={q:'',g:'all',cx:false,fl:'',cl:'c',csq:1};nfDraw()}
+function nfDraw(){$('#modal').innerHTML=`<div class="ov"><div class="sheet nutsh"><div class="row"><h2 class="sp" style="margin:0">${NF.pick!=null?'Pick a food for this button':'Add food'}</h2><button class="btn sm pri" data-a="closeM">${NF.pick!=null?'Cancel':'Done'}</button></div>${NF.pick!=null?`<div class="opt" style="margin-top:8px">${isBeta?'':'<button class="chip" data-a="qbPick" data-id="swig">Swig of 1% milk</button>'}<button class="chip" data-a="qbPick" data-id="">Empty this button</button></div>`:''}${NF.pick==null?`<div class="opt" style="margin-top:8px">${[[1,'Whole'],[.5,'Half']].map(([v,l])=>`<button class="chip ${NAMT===v?'on':''}" data-a="nAmt" data-v="${v}">${l}</button>`).join('')}</div>`:''}<input class="f" id="nfq" data-f="nfq" value="${esc(NF.q)}" placeholder="Search foods" autocomplete="off" style="margin-top:10px"><div class="chips">${[['all','All']].concat(NG).map(([v,l])=>`<button class="chip ${NF.g===v?'on':''}" data-a="nG" data-v="${v}">${l}</button>`).join('')}</div><div id="nfl"></div></div></div>`;nfList()}
 function nfItem(f,cnt){const N=S.nut,nt=noteOf(f),l=listOf(f);
  if(calOn())return `<button class="pl nfi" data-a="nAdd" data-id="${f.id}"><span class="sp"><span style="display:block;font-weight:500">${esc(f.n)}</span><span class="mute" style="font-size:13px">${esc(f.s)} · ${Math.round(kcalOf(f))} kcal${f.p?' · '+r1(f.p)+' g protein':''}</span></span><span class="nq">${cnt[f.id]?'×'+r1(cnt[f.id]):'+'}</span></button>`;
  return `<button class="pl nfi" data-a="nAdd" data-id="${f.id}">${ddot(f).replace('class="dd','style="margin-top:7px" class="dd')}<span class="sp"><span style="display:block;font-weight:500">${esc(f.n)} <span class="nbadge ${l==='c'?'hi':''}">${listTag(f)}</span></span><span class="mute" style="font-size:13px">${esc(f.s)}${f.p?' · '+r1(f.p)+' g protein':''}${N.chol&&f.sf?' · '+f.sf+' g sat fat':''}</span>${nt?`<span class="mute" style="display:block;font-size:12px;line-height:1.35">${nt}</span>`:''}</span><span class="nq">${cnt[f.id]?'×'+r1(cnt[f.id]):'+'}</span></button>`}
@@ -141,7 +141,8 @@ function naDraw(){const f=fBy(NA.id);$('#modal').innerHTML=`<div class="ov"><div
  <div style="display:grid;gap:10px"><button class="btn wide" style="min-height:60px;flex-direction:column;align-items:flex-start;padding:10px 16px" data-a="naFree"><span style="font-size:17px">Free</span><span class="mute" style="font-weight:400">Logged for protein, never limited</span></button>
  <div class="card" style="display:grid;gap:10px;margin:0"><div><b style="font-size:17px">Counted</b><span class="mute" style="display:block">Costs squares from your weekly bank</span></div><div class="row"><span class="sp">Squares per ${esc(f.s||'serving')}</span><button class="ib" data-a="naSq" data-d="-1" aria-label="Fewer">−</button><b style="min-width:44px;text-align:center">${NA.sq}</b><button class="ib" data-a="naSq" data-d="1" aria-label="More">+</button></div><button class="btn pri" data-a="naCount">Counted</button></div></div>
  <button class="btn wide" style="margin-top:12px" data-a="naCancel">Cancel</button></div></div>`}
-function nLogFood(fid,ret){const f=fBy(fid);if(calOn()){nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n);return}if(!listOf(f)){naOpen(fid,ret);return}nAdd(ND,fid,1);render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n+(listOf(f)==='c'?' · '+fmtSq(sqOf(f))+' '+US():''))}
+function nLogQ(fid){const f=fBy(fid);if(NAMT===1)return[1,null];return[NAMT,f.g==='out'?(wwOn()?{wp:Math.round(sqOf(f)*NAMT)}:{sq:half(sqOf(f)*NAMT)}):null]}
+function nLogFood(fid,ret){const f=fBy(fid),[q,x]=nLogQ(fid);if(calOn()){nAdd(ND,fid,q,x);NAMT=1;render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n);return}if(!listOf(f)){naOpen(fid,ret);return}nAdd(ND,fid,q,x);NAMT=1;render();if(ret==='nf'&&$('#nfl'))nfList();toast('Added '+f.n+(listOf(f)==='c'?' · '+fmtSq(sqOf(f))+' '+US():''))}
 
 /* protein shake amount (hold the shake button) */
 let SHK=30;
@@ -241,6 +242,7 @@ async function nutClick(a,b){
  if(a==='qbSet'){qbOpen(+b.dataset.i);return true}
  if(a==='qbTap'){const i=+b.dataset.i,id=qbSlots()[i];if(!id){qbOpen(i);return true}if(id==='swig'){if(!S.nut.swig)S.nut.swig={h:[]};logSwig();render();toast(`Swig logged · ${r1(swigSize()*8)} fl oz`);return true}nLogFood(id,'');return true}
  if(a==='nAdd'){nLogFood(b.dataset.id,'nf');return true}
+ if(a==='nAmt'){NAMT=+b.dataset.v;nfDraw();return true}
  if(a==='nQuick'){nLogFood(b.dataset.id,'');return true}
  if(trClick(a,b))return true;
  if(a==='nShakeSet'){shakeOpen(shakeG());return true}

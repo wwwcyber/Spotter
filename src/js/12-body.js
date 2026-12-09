@@ -35,7 +35,7 @@ function vBody(){bodyInit();
  ${addRow}
  ${tr?`<h2>Trends</h2><div class="card bgr">${tr}${(BMK||[]).length?`<p class="mute" style="margin:8px 0 0;font-size:12px"><span style="color:var(--acc)">✚ dashed line</span>: injury or surgery${(BMK||[]).some(m=>!m.date)?'. Markers without a date sit halfway between scans':''}. Hollow dots: scans inside a recovery window.</p>`:''}</div>`:''}
  ${bOK(L.ra)||bOK(L.rl)?`<h2>Left and right</h2><div class="card bgr">${bal('ra','la','Arms')}${bal('rl','ll','Legs')}<p class="mute" style="margin:8px 0 0">Lean mass by side on your latest scan. Watch whether the gap shrinks or grows between scans.</p></div>`:''}
- ${tr&&sc.some(x=>recOf(x,sc))?'<p class="mute" style="margin:-6px 0 12px;font-size:13px">Hollow, shaded points are recovery scans.</p>':''}${bTimeline(sc)}${bCalCard()}`+sec}
+ ${tr&&sc.some(x=>recOf(x,sc))?'<p class="mute" style="margin:-6px 0 12px;font-size:13px">Hollow, shaded points are recovery scans.</p>':''}${bTimeline(sc)}${isBeta?'':bCalCard()}`+sec}
 function bfOpen(s,note){BF={s:Object.assign({id:uid(),d:dk(Date.now()),u:S.units},s||{}),note:note||'',extra:[]};bfDraw()}
 function bfDraw(){const s=BF.s,u=s.u,old=SCANS.some(x=>x.id===s.id);$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>${old?'Edit scan':'New scan'}</h2>${BF.note?`<p class="mute" style="margin-top:-4px">${BF.note}</p>`:''}
  <div style="display:grid;gap:10px"><label class="row"><span class="sp">Scan date</span><input class="f" style="width:auto" type="date" id="bf_d" value="${esc(s.d)}"></label><div class="row"><span class="sp">Units</span>${['lb','kg'].map(x=>`<button class="chip ${u===x?'on':''}" data-a="bfUnit" data-v="${x}">${x}</button>`).join('')}</div>

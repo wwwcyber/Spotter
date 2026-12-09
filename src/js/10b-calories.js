@@ -25,7 +25,7 @@ function calSuggest(){const tr=wTrend();if(tr.length<8)return null;const z=tr[tr
  const days=[];for(let d=from;d<=z.d;d=dkAdd(d,1)){const L=(S.nlog||{})[d];if(L&&L.length)days.push(dTot(d).k)}if(days.length<14)return null;
  const avg=days.reduce((x,y)=>x+y,0)/days.length,perDay=(z.t-a.t)/((new Date(z.d)-new Date(a.d))/864e5),kcalPer=S.units==='kg'?7700:3500,tdee=avg-perDay*kcalPer,c=S.nut.cal||{},sug=Math.round((tdee+(c.goal??-250))/10)*10,t=calTarget();
  return t&&Math.abs(sug-t)>=100?{tdee:Math.round(tdee/10)*10,sug:Math.max(c.sex==='f'?1200:1500,sug)}:null}
-function calRow(e){const f=fBy(e.f),qa=e.qa,out=f.g==='out',k=qa?qa.k*e.q:out?(e.sq!=null?e.sq:sqOf(f))*100:kcalOf(f)*e.q,p=qa?(qa.p||0)*e.q:f.p*(out?1:e.q);
+function calRow(e){const f=fBy(e.f),qa=e.qa,out=f.g==='out',k=qa?qa.k*e.q:out?(e.sq!=null?e.sq:sqOf(f))*100:kcalOf(f)*e.q,p=qa?(qa.p||0)*e.q:f.p*(out?outFrac(e,f):e.q);
  return `<div class="nrow"><div class="sp"><div style="font-weight:500">${esc(qa?(qa.n||'Quick add'):f.n)}</div><div class="mute" style="font-size:13px">${qa?'':e.sw?`Swig · ${r1(e.q*8)} fl oz · `:out?'':`${r1(e.q)} × ${esc(f.s)} · `}${Math.round(k)} kcal${p?' · '+r1(p)+' g protein':''}</div></div><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="-1" aria-label="Less">−</button><button class="ib" data-a="nAdj" data-i="${e.i}" data-d="1" aria-label="More">+</button></div>`}
 function vKcal(){if(NV==='set')return vCalSet();if(NV==='wt')return vWeight();
  const today=dk(Date.now());if(!ND||ND>today)ND=today;const k=ND,T=dTot(k),tg=calTarget(),pt=pTgt(),E=nList(k),left=tg?tg-T.k:null,sug=k===today?calSuggest():null,tr=wTrend(),last=tr[tr.length-1],rate=wRate(tr);

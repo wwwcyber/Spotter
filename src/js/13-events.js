@@ -88,7 +88,7 @@ function onField(e){const t=e.target,f=t.dataset.f;if(!f)return;if(f==='obbw'){O
  else if(f==='mesoLen'){S.meso.len=+v;saveMeta();render()}}
 document.addEventListener('input',onField);
 let lpT=null,lpFired=false;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-lp]');if(!b)return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}const f=document.createElement('button');f.dataset.a=b.dataset.lp;f.dataset.i=b.dataset.i;f.style.display='none';document.body.appendChild(f);f.click();f.remove()},500)});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-lp]');if(!b)return;const ia=e.target.closest('[data-a]');if(ia&&ia!==b&&b.contains(ia))return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}const f=document.createElement('button');f.dataset.a=b.dataset.lp;f.dataset.i=b.dataset.i;f.style.display='none';document.body.appendChild(f);f.click();f.remove()},500)});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT)));
 document.addEventListener('click',e=>{if(lpFired&&e.target.closest('[data-lp]')){lpFired=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()});

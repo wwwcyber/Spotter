@@ -3,9 +3,9 @@
 ## What each channel contains
 
 ### alpha
-`alpha/` is built from the newest `src/`. It has everything below. On top of that, it has a per-tab palette picker in Settings, under Colors (alpha only, `isAlpha`). It replaced the fixed `alth` palette.
+`alpha/` is built from the newest `src/`. It has everything below. On top of that, it has a per-tab palette picker in Settings, under Colors. It replaced the fixed `alth` palette. Dev and beta have it too (see below).
 - Each of Workout, Progress, Body, Food, Extras (including Posture) and Week picks one of eight palettes. Choices are saved in `S.pal`, which is local and in cloud meta.
-- The palettes are in `PALS` in `11-modes.js`, and each one's CSS is in `src/shell.html` as `:root.pp.pv-<id>` (plus `.pf-<id> .nutsh` for food sheets shown over other tabs). To add a palette, add a `PALS` entry and its two CSS lines.
+- The palettes are in `PALS` in `11-modes.js`; `PCH` holds the dev and beta channel-default chip (empty value = no `pv-` class, so the channel's own CSS shows); non-copper palettes set `--mq:var(--pri)` so dev's lilac mannequin doesn't leak into them, and each one's CSS is in `src/shell.html` as `:root.pp.pv-<id>` (plus `.pf-<id> .nutsh` for food sheets shown over other tabs). To add a palette, add a `PALS` entry and its two CSS lines.
 
 | id | Name | Main | Accent | Default for |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 The ALPHA tag is blue.
 
 ### dev
-Last release: 33e9add. dev has the same features as alpha except the alpha palette code, which would have no visible effect in dev anyway.
+Last release: the palette-picker release (2026-12-10). dev has the same features as alpha. The palette picker's first chip on each tab is **Dusk Garden**, the channel default, and it stays selected until another palette is picked.
 - Features:
   - Week page with the top-bar pill (placed before the logo)
   - sleep tracking
@@ -45,7 +45,7 @@ Last release: 33e9add. dev has the same features as alpha except the alpha palet
 - The Claude artifact mirror is at version 1796882033-03c3.
 
 ### beta
-Last release: 26b4e6a. Same features as dev, without the dev-only ones and without the `--mq` mannequin variable (no visible difference).
+Last release: the palette-picker release (2026-12-10). Same features as dev, without the dev-only ones. The palette picker's first chip is **Emerald Coast**, the channel default.
 - Defaults to calorie tracking.
 - Palette: **Emerald Coast**, the default CSS:
 
@@ -84,7 +84,6 @@ All are shown in chat previews, not stored in the repo:
 ## Half-finished
 
 - Dev Progress and Body have no colors of their own yet; they use Workout's copper. Seth was choosing between options.
-- The palette picker is gated by `isAlpha`. Releasing alpha to dev or beta won't show it or change their look unless the gate is widened.
 - `vegCard` in `10c-insights.js` is dead code.
 - The header comment in `11b-hevy.js` says "dev only", but the feature is enabled everywhere (`HVOK=true`).
 
@@ -107,7 +106,6 @@ All are shown in chat previews, not stored in the repo:
 4. Match the dev Remaining-card bar colors to the Food palette.
 5. Build a way to promote one change without shipping all of alpha. Options are per-feature flags, or a patch script that applies one commit's built changes.
 6. Check light mode for the dev and alpha palettes.
-7. Decide whether the palette picker goes to dev and beta, and widen the `isAlpha` gate in `palApply` and `vPalettes` if so.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
 9. Capacitor build "Spotter App Dev", with Health Connect sleep import.
 10. Extras suggested earlier that Seth hasn't decided on:

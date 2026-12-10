@@ -73,7 +73,7 @@ Dev-only features (gated `!isBeta`):
 - **Spelling:** American English in every channel. It's required on beta and main.
 - **Palettes:** see the full list in `docs/status.md`.
   - main and beta: Emerald Coast, the default `:root` rules plus `.pos`, `.ext` and `.nut`.
-  - alpha: a per-tab picker in Settings (`PALS`, `palApply` and `vPalettes` in `11-modes.js`; CSS `:root.pp.pv-<id>`).
+  - alpha, dev and beta: a per-tab picker in Settings (`PALS`, `PCH`, `palApply` and `vPalettes` in `11-modes.js`; CSS `:root.pp.pv-<id>`). On alpha the defaults are `PAL0`; on dev and beta the default is the channel's own palette.
   - dev: Dusk Garden, the `devth` class.
   - Seth dislikes yellow and teal as accent colors. Each tab's big cards (`.panel`, `.npanel`, the timer ring `#gr`) need theme overrides too, not just the CSS variables.
 - **Theme classes on `<html>`:** `pos`, `ext`, `nut`, `bod` (Body tab) and `prg` (Progress, `V==='stats'`), toggled in `render()`.

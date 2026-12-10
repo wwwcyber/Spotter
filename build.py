@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Builds dev/index.html (my version) from src/shell.html and the ordered files in src/js/.
+"""Builds alpha/index.html (the working build) from src/shell.html and the ordered files in src/js/.
+The same file runs as alpha, dev or beta depending on the page path, so release.py just copies it.
 The JS files are joined inside one { } block, so they share one scope exactly as before.
-Run: python3 build.py   (checks syntax and duplicate top-level names, then writes dev/index.html)"""
+Run: python3 build.py   (checks syntax and duplicate top-level names, then writes alpha/index.html)"""
 import pathlib,re,subprocess,sys,collections
 root=pathlib.Path(__file__).parent
 js=sorted((root/'src/js').glob('*.js'))
@@ -15,5 +16,15 @@ out=shell.replace('<!--APP-->','<script>\n{\n'+code+'\n}\n</script>')
 tmp=root/'.check.js';tmp.write_text('{\n'+code+'\n}\n')
 r=subprocess.run(['node','--check',str(tmp)],capture_output=True,text=True);tmp.unlink()
 if r.returncode: sys.exit(r.stderr)
-(root/'dev/index.html').write_text(out)
-print(f'built dev/index.html: {len(out)//1024} KB from {len(js)} files')
+import json,shutil,time
+a=root/'alpha';a.mkdir(exist_ok=True)
+(a/'index.html').write_text(out)
+for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png']:
+    if not (a/f).exists():shutil.copy(root/'dev'/f,a/f)
+m=json.loads((root/'dev/manifest.webmanifest').read_text());m.update(name='Spotter Alpha',short_name='Spotter Alpha',id='./alpha/')
+(a/'manifest.webmanifest').write_text(json.dumps(m))
+sw=(root/'dev/sw.js').read_text()
+import re
+sw=re.sub(r"'spotter-dev[^']*'",f"'spotter-alpha-{int(time.time())}'",sw,count=1).replace("startsWith('spotter-dev')","startsWith('spotter-alpha')")
+assert 'spotter-alpha-' in sw;(a/'sw.js').write_text(sw)
+print(f'built alpha/index.html: {len(out)//1024} KB from {len(js)} files')

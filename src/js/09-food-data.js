@@ -4,7 +4,7 @@ const NG=[['out','Meals out'],['pro','Protein'],['veg','Vegetables'],['fruit','F
    flags: m meat/poultry, r red meat, x processed meat, f fish, s shellfish, e egg, d dairy, g gluten, n peanut, t tree nut, y soy, z sesame, H honey,
    F fried, k simple carb, a added sugar, w protein powder, v veg serving, u fruit serving, l leafy green, o omega-3, h starch, S plant sterols.
    Values are rounded USDA-style averages per serving. */
-const FD=[
+const FD0=[
 ['chk','Chicken breast','4 oz cooked','pro',35,185,1,0,'m'],['chkth','Chicken thigh, skinless','4 oz cooked','pro',28,210,2.7,0,'m'],['jbstrip','Just Bare chicken breast strip, lightly breaded','1 strip','pro',8.5,85,.5,0,'m'],['chkter','Teriyaki chicken, trimmed thigh (Panda Express Mandarin sauce marinade)','4 oz cooked','pro',28,240,2.7,0,'ma'],['turk','Turkey breast','4 oz cooked','pro',34,170,.5,0,'m'],['grturk','Ground turkey, 93% lean','4 oz cooked','pro',29,200,3,0,'m'],
 ['egg','Egg','1 large','pro',6,72,1.6,0,'e'],['eggw','Egg whites','1/2 cup (about 4)','pro',13,63,0,0,'e'],
 ['salmon','Salmon','4 oz cooked','pro',25,235,2.5,0,'fo'],['tuna','Tuna, canned in water','1 can (4 oz drained)','pro',25,120,.3,0,'f'],['sard','Sardines, canned','1 can (3.75 oz)','pro',23,190,1.5,0,'fo'],['mack','Mackerel','4 oz cooked','pro',27,290,3.5,0,'fo'],['trout','Trout','4 oz cooked','pro',27,190,1.4,0,'fo'],['wfish','White fish (cod, tilapia)','4 oz cooked','pro',26,120,.3,0,'f'],['shrimp','Shrimp','4 oz cooked','pro',27,120,.3,0,'s'],
@@ -39,4 +39,8 @@ const FD=[
 ['psyl','Psyllium husk','1 tbsp','oth',0,20,0,3.5,''],['sterol','Plant sterols (supplement or fortified food)','1 g sterols','oth',0,10,0,0,'S'],['algae','Algae oil omega-3','1 serving','oth',0,10,0,0,'o'],['fishoil','Fish oil','1 serving','oth',0,10,0,0,'fo'],
 ['smartb','Smart Balance spread','1 tbsp','fat',0,80,2.5,0,''],['odrz','Olive oil drizzle','1 tsp','fat',0,40,.6,0,''],['butpat','Butter, 1 pat','1 tsp','fat',0,35,2.4,0,'d'],
 ['outsh','Outshine fruit bar','1 bar','treat',0,70,0,.3,'ka'],['pickle','Dill pickles','1 spear','veg',0,5,0,.1,''],['ctom','Cherry tomatoes','1 cup (about 10)','veg',1.3,27,0,.4,'v'],['seaw','Olive oil seaweed snacks','1 pack (5 g)','treat',1,30,.3,0,''],
-].map(([id,n,s,g,p,k,sf,fs,fl,sq])=>({id,n,s,g,p,k,sf,fs,fl,sq}));
+];
+/* Dev-only foods and the dev wording of shared foods. In alpha and beta the dev-only entries are dropped and the shared entries go back to the wording below. */
+const FD_DEV_ONLY=new Set(['jbstrip','chkter','mypclear','canfr','canfw','ccsoup']);
+const FD_SHARED={strc:['strc','String cheese','1 stick','dairy',7,80,3,0,'d'],dfruit:['dfruit','Dried fruit','2 tbsp','fruit',.5,50,0,.3,'k'],tamale:['tamale','Tamale','1 tamale','grain',8,300,6,0,'h'],ramen:['ramen','Instant ramen (Maruchan or Top Ramen)','1 pack','grain',8,380,8,0,'hgy']};
+const FD=(isBeta?FD0.filter(r=>!FD_DEV_ONLY.has(r[0])).map(r=>FD_SHARED[r[0]]||r):FD0).map(([id,n,s,g,p,k,sf,fs,fl,sq])=>({id,n,s,g,p,k,sf,fs,fl,sq}));

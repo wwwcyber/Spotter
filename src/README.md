@@ -1,6 +1,6 @@
 # My version source
 
-`dev/index.html` is built from these files. Edit here, then run `python3 build.py` from the repo root.
+`alpha/index.html` is built from these files. Edit here, then run `python3 build.py` from the repo root.
 
 - `shell.html` — page markup and CSS; the script goes where `<!--APP-->` is.
 - `js/` — joined in filename order inside one `{ }` block, so they share one scope.
@@ -9,4 +9,12 @@
 `build.py` refuses to build if two files declare the same top-level name, or if the script has a syntax error.
 The main link (`index.html` at the repo root) is the version shared with friends and is not built from here.
 
-`beta/` is the shareable copy of my version (wwwcyber.github.io/Spotter/beta/). It only changes when `python3 release.py` is run after a build, so day-to-day work in `dev/` doesn't reach the people using it. It saves under its own storage key (`spotter.beta`), separate from `dev/` and the main link.
+**Three links, one file.** The built file reads its mode from the page path:
+
+- `alpha/` (wwwcyber.github.io/Spotter/alpha/) is where all work happens. `build.py` rewrites it every time. It runs the shared build (dev-only features off) and shows an ALPHA badge. Storage key `spotter.alpha`.
+- `dev/` is the personal build (everything on, DEV badge, key `spotter.dev`).
+- `beta/` is the shareable build (key `spotter.beta`).
+
+`python3 release.py dev|beta|both` copies the current alpha build to dev/ and/or beta/. They only change when it is run. "Add these changes to dev and beta" = `release.py both`. It is all-or-nothing: whatever is in alpha at that moment ships.
+
+**Dev-only features** are gated with `!isBeta` (`isBeta` is true on alpha and beta). Dev-only foods are listed in `FD_DEV_ONLY` in `09-food-data.js`, with the shared wording of renamed foods in `FD_SHARED`. Because they live in the same file, a release can't overwrite them. They can only be previewed in alpha by running the build under a /dev/ path (see tests) or after releasing to dev.

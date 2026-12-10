@@ -39,7 +39,7 @@ function defList(f){if(has(f,'x'))return'c';if(LEG.has(f.id))return['veg','vegan
 /* Seth's plan rule for foods not decided by the user or a default: at least 7.5 g protein per 100 calories and at most 3 g saturated fat per serving */
 const freeRule=f=>f.k>0&&f.p*100/f.k>=7.5&&(f.sf||0)<=3;
 const HIDE0=new Set(['okra','tempeh','eggp','bokc','sard','mack','trout','wfish','shrimp','ffish','fshrimp','lamb','saus','csaus','turk','grturk','whey','casein','eggpw','soypw','blendpw','peapw','ricepw','gcookie4']);
-const hidden=f=>{if(f.id==='vegany'&&wwOn())return true;const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&!/\/beta\//.test(location.pathname)&&HIDE0.has(f.id)};
+const hidden=f=>{if(f.id==='vegany'&&wwOn())return true;const h=(S.nut&&S.nut.hide)||{};return f.id in h?!!h[f.id]:(S.nut.plan||'seth')==='seth'&&!isBeta&&HIDE0.has(f.id)};
 const listOf=f=>wwOn()?(((S.nut.wl)||{})[f.id]||(wwZero(f)?'f':'c')):has(f,'x')?'c':((S.nut&&S.nut.lists)||{})[f.id]||defList(f);
 const sqOf=f=>wwOn()?wwBase(f):sethSq(f);
 const wwBase=f=>{const w=(S.nut.wp||{})[f.id];return w!=null?w:wwPts(f)};
@@ -142,7 +142,7 @@ function nbDraw(){const st=nbSteps(),s=st[NB.step],last=NB.step===st.length-1;le
 
 /* food picker */
 const OUTX=`<div class="card" style="margin:10px 0 4px;font-size:14px;line-height:1.5"><b>What the sizes look like</b><div style="margin-top:6px"><b>Light, 4–6 squares:</b> 2 slices of pepperoni pizza · Panda orange chicken with super greens · a Chick-fil-A chicken sandwich. Grilled nuggets with a side salad are lighter still, 1–2.</div><div style="margin-top:6px"><b>Standard, 8–10:</b> a Panda plate with chow mein or fried rice · Chick-fil-A sandwich and medium fries · a regular burrito with rice, beans and cheese.</div><div style="margin-top:6px"><b>Big, 11–20:</b> a California burrito · a monster or super burrito · carne asada fries · a whole medium pepperoni pizza.</div><div class="mute" style="margin-top:6px">Only grilled, unbreaded protein is free. Fried or breaded protein counts in full, with bread, rice, fries, cheese and sauce. Adjust the squares after logging.</div></div>`;
-const isBeta=/\/beta\//.test(location.pathname);{const t=document.getElementById('devtag');if(t)t.hidden=isBeta}
+{const t=document.getElementById('devtag');if(t){t.textContent=isAlpha?'ALPHA':'DEV';if(isAlpha)t.style.background='#6fa8ff';t.hidden=isBeta&&!isAlpha}}
 const qbSlots=()=>{const q=S.nut.qb;return[0,1].map(i=>q&&q[i]!==undefined?q[i]:(isBeta?null:['swig','strc'][i]))};
 const qbBtn=(id,i)=>!id?`<button class="btn" data-a="qbTap" data-i="${i}" data-lp="qbSet">+ Add favorite<small>hold to set</small></button>`:`<button class="btn" data-a="qbTap" data-i="${i}" data-lp="qbSet">+ ${id==='swig'?'Swig of 1% milk':esc(fBy(id).n)}<small>hold to change</small></button>`;
 function qbOpen(i){NF={q:'',g:'all',cx:false,fl:'',cl:'c',csq:1,pick:i};nfDraw()}

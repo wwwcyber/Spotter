@@ -1,5 +1,7 @@
 /* ---------- persistence ---------- */
-const LSK=/\/dev\//.test(location.pathname)?'spotter.dev':/\/beta\//.test(location.pathname)?'spotter.beta':'plates.v1';
+/* Mode comes from the page path, so one built file serves every link. dev = everything (personal build). alpha and beta = the shared build; isBeta is true for both and switches off the dev-only features. alpha is where new work is tried first. */
+const isAlpha=/\/alpha\//.test(location.pathname),isBeta=isAlpha||/\/beta\//.test(location.pathname);
+const LSK=isAlpha?'spotter.alpha':/\/dev\//.test(location.pathname)?'spotter.dev':isBeta?'spotter.beta':'plates.v1';
 let lt;function saveLocal(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}},300)}
 try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();

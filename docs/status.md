@@ -4,20 +4,21 @@
 
 ### alpha
 `alpha/` is built from the newest `src/`. It has everything below. On top of that, it has a per-tab palette picker in Settings, under Colors (alpha only, `isAlpha`). It replaced the fixed `alth` palette.
-- Each of Workout, Progress, Body, Food, Extras (including Posture) and Week picks one of seven palettes. Choices are saved in `S.pal`, which is local and in cloud meta.
+- Each of Workout, Progress, Body, Food, Extras (including Posture) and Week picks one of eight palettes. Choices are saved in `S.pal`, which is local and in cloud meta.
 - The palettes are in `PALS` in `11-modes.js`, and each one's CSS is in `src/shell.html` as `:root.pp.pv-<id>` (plus `.pf-<id> .nutsh` for food sheets shown over other tabs). To add a palette, add a `PALS` entry and its two CSS lines.
 
 | id | Name | Main | Accent | Default for |
 |---|---|---|---|---|
-| `olive` | Olive | crimson `#a8222b` on olive | olive `#8ea65a` | Workout, Body, Extras, Week |
-| `burg` | Burgundy | powder blue `#9cc8ec` on burgundy | dusty rose `#d07a8c` | Progress |
-| `copper` | Copper | copper `#f08a4b` | lilac `#c9a7ff` (also the done rows and the mannequin) | Food |
-| `emer` | Emerald | emerald `#5cc196` | coral `#f08a68` | — |
-| `lime` | Lime | lime `#b4e62a` on purple-black `#120e16` | warm beige `#d9c9b0` | — |
-| `trop` | Tropical Night | hot pink `#ff4d8d` on deep teal `#071412` | orange `#ff9f1c` (chips, Finish); pink-to-orange rest bar | — |
-| `dusk` | Desert Dusk | sage `#81b29a` on brown `#1a1210` | terracotta `#e07a5f` (done sets); terracotta-to-sand rest bar and timer ring | — |
+| `olive` | Garnet Grove | crimson `#a8222b` on olive | olive `#8ea65a` | Workout, Body, Extras, Week |
+| `burg` | Bordeaux Frost | powder blue `#9cc8ec` on burgundy | dusty rose `#d07a8c` | Progress |
+| `copper` | Copper Orchid | copper `#f08a4b` | lilac `#c9a7ff` (also the done rows and the mannequin) | Food |
+| `emer` | Coral Jade | emerald `#5cc196` | coral `#f08a68` | — |
+| `lime` | Absinthe Night | lime `#b4e62a` on purple-black `#120e16` | warm beige `#d9c9b0` | — |
+| `trop` | Flamingo Lagoon | hot pink `#ff4d8d` on deep teal `#071412` | orange `#ff9f1c` (chips, Finish); pink-to-orange rest bar | — |
+| `dusk` | Sage Mesa | sage `#81b29a` on brown `#1a1210` | terracotta `#e07a5f` (done sets); terracotta-to-sand rest bar and timer ring | — |
+| `rose` | Desert Rose (from an adenium photo) | cobalt `#5b74ff` on blue-black `#0f111b` | orange `#ff8a3d` (done-set checks); blue-violet-orange rest bar, orange-to-blue timer ring | — |
 
-The burgundy, emerald, lime, tropical and desert big cards (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
+The big cards of every palette except Garnet Grove and Copper Orchid (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 
 The ALPHA tag is blue.
 

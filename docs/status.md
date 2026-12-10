@@ -42,7 +42,7 @@ Last release: the palette-picker release (2026-12-10). dev has the same features
   | Food | Orchid `#d86bd8` | Tangerine |
 
   The DEV tag is lilac. The mannequin is lilac (`--mq`).
-- The Claude artifact mirror is at version 1796889107-be3d.
+- The Claude artifact mirror is at version 1796891153-9999.
 
 ### beta
 Last release: the palette-picker release (2026-12-10). Same features as dev, without the dev-only ones. The palette picker's first chip is **Emerald Coast**, the channel default.
@@ -78,7 +78,7 @@ All are shown in chat previews, not stored in the repo:
 - In alpha's Olive palette, the deep crimson is hard to read when used as text, such as the active sub-tab label and the selected chip.
 - In dev, the Remaining card's square-bank bars still use the old colors, coral and lavender, from the hard-coded bank colors in `10-nutrition.js`.
 - Inside the Claude artifact, the backup file's download fallback does nothing. The artifact needs the `downloads` capability. The Share sheet still works.
-- Alpha is dark-only: `:root{color-scheme:dark}` and one dark `theme-color`, so the system light setting is ignored. The light-dark() light values and the light-mode fixes remain in the CSS but are unused. Dev, beta and main still follow the system setting.
+- Alpha, dev and beta are dark-only: `:root{color-scheme:dark}` and one dark `theme-color`, so the system light setting is ignored. The light-dark() light values and the light-mode fixes remain in the CSS but are unused. Main is frozen and still follows the system setting.
 
 ## Half-finished
 

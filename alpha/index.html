@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1411" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1411">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Spotter"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Spotter</title>
@@ -16,7 +16,7 @@
    PICTURE: the live workout itself; set rows turn green as you check them.
    COLOR and TYPE: white/graphite ground, cobalt plate blue, safety orange for PRs; Barlow Condensed numerals + Inter.
    LAYOUT: one phone column up to 640px, fixed tab bar, rest timer docked above it. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0e1411);--card:light-dark(#fdfefc,#16201b);--ink:light-dark(#152019,#e7efe9);--mute:light-dark(#5a675f,#93a399);--line:light-dark(#dde4dd,#26332c);--pri:light-dark(#1d5c44,#5cc196);--on:light-dark(#fff,#0b120e);--acc:light-dark(#b4532f,#f08a68);--ok:light-dark(#b4532f,#e8795a);--okbg:light-dark(#f8e3da,#33201a);--field:light-dark(#eaefe9,#1d2923)}
+:root{color-scheme:dark;--bg:light-dark(#f3f5f1,#0e1411);--card:light-dark(#fdfefc,#16201b);--ink:light-dark(#152019,#e7efe9);--mute:light-dark(#5a675f,#93a399);--line:light-dark(#dde4dd,#26332c);--pri:light-dark(#1d5c44,#5cc196);--on:light-dark(#fff,#0b120e);--acc:light-dark(#b4532f,#f08a68);--ok:light-dark(#b4532f,#e8795a);--okbg:light-dark(#f8e3da,#33201a);--field:light-dark(#eaefe9,#1d2923)}
 :root.pos{--bg:light-dark(#f6f0ee,#150b12);--card:light-dark(#fffbf9,#21121c);--ink:light-dark(#26121f,#f3e9ee);--mute:light-dark(#6c5763,#a8909e);--line:light-dark(#e6d9d6,#36222e);--pri:light-dark(#4a1942,#a24a8e);--on:light-dark(#fff,#fff);--acc:light-dark(#a3582a,#d2834a);--ok:light-dark(#b0632f,#c9773f);--okbg:light-dark(#f4e1d2,#3a2216);--field:light-dark(#efe5e2,#2c1a26)}
 :root{--lt:light-dark(var(--pri),var(--card));--lb:light-dark(#fff,var(--pri));--lc:light-dark(#f08a68,#f08a68)}:root.pos{--lc:#d2834a}:root.ext{--bg:light-dark(#eef6f7,#0a1618);--card:light-dark(#fafeff,#112428);--ink:light-dark(#0f2326,#e6f3f5);--mute:light-dark(#54707a,#93aeb4);--line:light-dark(#d2e4e8,#1d3a40);--pri:light-dark(#0e6f7d,#25b5c4);--on:light-dark(#fff,#031316);--acc:light-dark(#0e6f7d,#6fd6e2);--ok:light-dark(#0e6f7d,#25b5c4);--okbg:light-dark(#d4eef1,#0f3036);--field:light-dark(#e2eff1,#172e33);--lc:#f08a68}
 .brand svg rect:first-child{stroke:var(--line);stroke-width:2}
@@ -50,7 +50,7 @@
 :root.devth:not(.ext) .panel{background:#220a1a;background-image:radial-gradient(120% 80% at 100% 0,#5c1642 0,transparent 60%),radial-gradient(80% 60% at 0 100%,#2e2238 0,transparent 70%)}:root.devth:not(.ext) .pctl .go{background:linear-gradient(90deg,#f0609f,#8a2560);color:#fff}:root.devth:not(.ext) .stairs div.cur{background:linear-gradient(180deg,#f0609f,#8a2560);color:#fff}:root.devth:not(.ext) .ptgt{color:#ffd0e3}:root.devth:not(.ext) #gr stop:first-child{stop-color:#d6dbe6}:root.devth:not(.ext) #gr stop:last-child{stop-color:#f0609f}
 :root.devth.ext .panel{background:#071a10;background-image:radial-gradient(120% 80% at 100% 0,#0f5a33 0,transparent 60%),radial-gradient(80% 60% at 0 100%,#4a1a32 0,transparent 70%)}:root.devth.ext .pctl .go{background:linear-gradient(90deg,#34c46e,#157a43);color:#fff}:root.devth.ext .stairs div.cur{background:linear-gradient(180deg,#34c46e,#157a43);color:#fff}:root.devth.ext .ptgt{color:#c8f2d8}:root.devth.ext #gr stop:first-child{stop-color:#ff7aa2}:root.devth.ext #gr stop:last-child{stop-color:#34c46e}
 :root.devth .npanel{background:#1c0a1f;background-image:radial-gradient(120% 80% at 100% 0,#5a1a5e 0,transparent 60%),radial-gradient(80% 60% at 0 100%,#3a2216 0,transparent 70%)}:root.devth .npanel .pnx,:root.devth .nring .c small{color:#f2cdf2}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.01em}

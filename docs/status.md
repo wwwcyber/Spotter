@@ -78,7 +78,7 @@ All are shown in chat previews, not stored in the repo:
 - In alpha's Olive palette, the deep crimson is hard to read when used as text, such as the active sub-tab label and the selected chip.
 - In dev, the Remaining card's square-bank bars still use the old colors, coral and lavender, from the hard-coded bank colors in `10-nutrition.js`.
 - Inside the Claude artifact, the backup file's download fallback does nothing. The artifact needs the `downloads` capability. The Share sheet still works.
-- Light mode (alpha only, so far): set-bar segments, mannequin outline and the pulsing glow were strengthened. The dark cards (`.panel`, `.npanel`) stay dark in light mode by design. [guess: not checked on a phone]
+- Alpha is dark-only: `:root{color-scheme:dark}` and one dark `theme-color`, so the system light setting is ignored. The light-dark() light values and the light-mode fixes remain in the CSS but are unused. Dev, beta and main still follow the system setting.
 
 ## Half-finished
 

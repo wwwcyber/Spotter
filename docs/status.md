@@ -4,7 +4,7 @@
 
 ### alpha
 `alpha/` is built from the newest `src/`. It has everything below. On top of that, it has a per-tab palette picker in Settings, under Colors (alpha only, `isAlpha`). It replaced the fixed `alth` palette.
-- Each of Workout, Progress, Body, Food, Extras (including Posture) and Week picks one of four palettes. Choices are saved in `S.pal`, which is local and in cloud meta.
+- Each of Workout, Progress, Body, Food, Extras (including Posture) and Week picks one of seven palettes. Choices are saved in `S.pal`, which is local and in cloud meta.
 - The palettes are in `PALS` in `11-modes.js`, and each one's CSS is in `src/shell.html` as `:root.pp.pv-<id>` (plus `.pf-<id> .nutsh` for food sheets shown over other tabs). To add a palette, add a `PALS` entry and its two CSS lines.
 
 | id | Name | Main | Accent | Default for |

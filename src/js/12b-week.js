@@ -97,16 +97,16 @@ function sleepCard(E,c){const today=dk(Date.now());if(!SE||SE>today)SE=today;con
  const days=E.keys.filter(k=>k<=today);
  return `<div class="card"><div class="row"><b class="sp">Sleep</b><span class="mute" style="font-size:13px">${SE===today?'Last night':'Night before '+DN7[E.keys.indexOf(SE)]+' '+(+SE.slice(8))}</span></div>
  <div class="chips" style="padding:8px 0 4px">${days.map(k=>{const has=slRecs()[k];return `<button class="chip ${k===SE?'on':''}" data-a="slDay" data-v="${k}">${DN7[E.keys.indexOf(k)]}${has?' ✓':''}</button>`}).join('')}</div>
- <div class="row"><span class="sp">Bedtime</span><input class="f" type="time" style="width:auto" data-f="slBed" value="${r.bed||''}"></div>
- <div class="row"><span class="sp">Sleep length (hours)</span><input class="f" type="number" inputmode="decimal" step="0.25" min="0" max="16" style="width:90px" data-f="slLen" value="${r.len??''}" placeholder="7.5"></div>
- ${r.bed||r.len?`<div class="row"><span class="mute sp" style="font-size:13px">${r.src==='imported'?'Imported':'Entered by hand'}</span><button class="btn sm" data-a="slClear">Clear</button></div>`:''}</div>`}
+ <div class="row slrow"><span class="sp">Bedtime</span><input class="f" type="time" style="width:130px" data-f="slBed" value="${r.bed||''}"></div>
+ <div class="row slrow"><span class="sp">Sleep length (hours)</span><input class="f" type="number" inputmode="decimal" step="0.25" min="0" max="16" style="width:90px" data-f="slLen" value="${r.len??''}" placeholder="7.5"></div>
+ ${r.bed||r.len?`<div class="row slrow"><span class="mute sp" style="font-size:13px">${r.src==='imported'?'Imported':'Entered by hand'}</span><button class="btn sm" data-a="slClear">Clear</button></div>`:''}</div>`}
 
 function wkSettings(c){const opt=(a,v,l)=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${l}</option>`;
  return `<h2>Week settings</h2><div class="card">
  ${wOn()?`<label class="row"><span class="sp">Workouts per week</span><select class="f" style="width:auto" data-f="freq">${[1,2,3,4,5,6,7].map(v=>opt(v,S.freq||3,v)).join('')}</select></label>`:''}
  <label class="row"><span class="sp">Track sleep</span><select class="f" style="width:auto" data-f="slOn">${opt(1,c.on?1:0,'On')}${opt(0,c.on?1:0,'Off')}</select></label>
  ${c.on?`<label class="row"><span class="sp">Sleep target</span><select class="f" style="width:auto" data-f="slT">${[6,6.5,7,7.5,8,8.5,9,9.5,10].map(v=>opt(v,c.sl,hm(v))).join('')}</select></label>
- <div class="row"><span class="sp">Bedtime window</span><input class="f" type="time" style="width:auto" data-f="slB0" value="${c.b0}"><span>–</span><input class="f" type="time" style="width:auto" data-f="slB1" value="${c.b1}"></div>`:''}
+ <div class="row slrow"><span class="sp">Bedtime window</span><input class="f" type="time" style="width:130px" data-f="slB0" value="${c.b0}"><span>–</span><input class="f" type="time" style="width:130px" data-f="slB1" value="${c.b1}"></div>`:''}
  <label class="row"><span class="sp">Days a week for daily goals</span><select class="f" style="width:auto" data-f="slDg">${[4,5,6,7].map(v=>opt(v,c.dg,v+' of 7')).join('')}</select></label>
  <p class="mute" style="margin:6px 0 0;font-size:13px">Daily goals are sleep length, bedtime and protein. Weeks run Sunday to Saturday and everything here resets on Sunday. "On pace" means where you'd be by now if the week's target were spread evenly across 7 days. A week keeps your streak going if no more than one meter ends it behind.</p></div>`}
 

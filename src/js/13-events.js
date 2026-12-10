@@ -12,6 +12,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(wkClick(a,b))return;if(hvClick(a,b))return;if(hvoClick(a,b))return;
  if(a==='ptab'){go(b.dataset.v);return}
  if(a==='modeSet'){modeSet(b.dataset.v);return}
+ if(a==='palSet'){palSet(b.dataset.t,b.dataset.v);return}
  if(a==='resetAll'){await resetAll();return}
  if(a==='nGoSet'){V='food';NV='set';render();window.scrollTo(0,0);return}
  if(coachClick(a,b))return;

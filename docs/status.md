@@ -3,13 +3,18 @@
 ## What each channel contains
 
 ### alpha
-`alpha/` is built from the newest `src/`. It has everything below. On top of that, it has the alpha-only palette (`alth` class, commits 503c8ca–09114e1):
+`alpha/` is built from the newest `src/`. It has everything below. On top of that, it has a per-tab palette picker in Settings, under Colors (alpha only, `isAlpha`). It replaced the fixed `alth` palette.
+- Each of Workout, Progress, Body, Food, Extras (including Posture) and Week picks one of four palettes. Choices are saved in `S.pal`, which is local and in cloud meta.
+- The palettes are in `PALS` in `11-modes.js`, and each one's CSS is in `src/shell.html` as `:root.pp.pv-<id>` (plus `.pf-<id> .nutsh` for food sheets shown over other tabs). To add a palette, add a `PALS` entry and its two CSS lines.
 
-| Tabs | Palette |
-|---|---|
-| Workout, Body, Extras (including Posture) | Deep olive, with crimson `#a8222b` and oxblood `#4a1013`; olive accent |
-| Progress | Burgundy, with powder blue `#9cc8ec`; dusty-rose accent |
-| Food | Copper `#f08a4b`, with a lilac accent |
+| id | Name | Main | Accent | Default for |
+|---|---|---|---|---|
+| `olive` | Olive | crimson `#a8222b` on olive | olive `#8ea65a` | Workout, Body, Extras, Week |
+| `burg` | Burgundy | powder blue `#9cc8ec` on burgundy | dusty rose `#d07a8c` | Progress |
+| `copper` | Copper | copper `#f08a4b` | lilac `#c9a7ff` (also the done rows and the mannequin) | Food |
+| `emer` | Emerald | emerald `#5cc196` | coral `#f08a68` | — |
+
+The burgundy and emerald big cards (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 
 The ALPHA tag is blue.
 
@@ -67,7 +72,7 @@ All are shown in chat previews, not stored in the repo:
 ## Known bugs
 
 - At about a 390 px screen width, the Week pill covers the end of long titles. This was seen on "Workout" in alpha, and likely affects every channel [guess].
-- In alpha, the deep crimson is hard to read when used as text, such as the active sub-tab label and the selected chip.
+- In alpha's Olive palette, the deep crimson is hard to read when used as text, such as the active sub-tab label and the selected chip.
 - In dev, the Remaining card's square-bank bars still use the old colors, coral and lavender, from the hard-coded bank colors in `10-nutrition.js`.
 - Inside the Claude artifact, the backup file's download fallback does nothing. The artifact needs the `downloads` capability. The Share sheet still works.
 - The dev and alpha palettes are untested in light mode.
@@ -75,7 +80,7 @@ All are shown in chat previews, not stored in the repo:
 ## Half-finished
 
 - Dev Progress and Body have no colors of their own yet; they use Workout's copper. Seth was choosing between options.
-- The alpha palette is gated by `isAlpha`. Releasing alpha to beta won't change beta's look unless the gate is widened to include beta.
+- The palette picker is gated by `isAlpha`. Releasing alpha to dev or beta won't show it or change their look unless the gate is widened.
 - `vegCard` in `10c-insights.js` is dead code.
 - The header comment in `11b-hevy.js` says "dev only", but the feature is enabled everywhere (`HVOK=true`).
 
@@ -98,7 +103,7 @@ All are shown in chat previews, not stored in the repo:
 4. Match the dev Remaining-card bar colors to the Food palette.
 5. Build a way to promote one change without shipping all of alpha. Options are per-feature flags, or a patch script that applies one commit's built changes.
 6. Check light mode for the dev and alpha palettes.
-7. Decide whether the alpha palette goes to beta, and widen the `alth` gate if so.
+7. Decide whether the palette picker goes to dev and beta, and widen the `isAlpha` gate in `palApply` and `vPalettes` if so.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
 9. Capacitor build "Spotter App Dev", with Health Connect sleep import.
 10. Extras suggested earlier that Seth hasn't decided on:

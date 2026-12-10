@@ -14,10 +14,18 @@ function vSettings(){return `<div class="card" style="display:grid;gap:12px"><di
  <div class="row">${col?'':'<button class="btn sm" data-a="bkSave">Save backup file</button>'}<label class="btn sm" style="cursor:pointer">Restore from file<input type="file" accept=".json,application/json" id="bkFile" hidden></label></div>${col?'<p class="mute" style="margin:0">Everything here saves to your Claude account automatically. To keep a copy elsewhere, use Copy as text.</p>':`<p class="mute" style="margin:0">${S.lastBackup?'Last backup: '+new Date(S.lastBackup).toLocaleDateString():'No backup saved yet'}</p>`}
  ${HVOK&&wOn()?'<div class="row"><button class="btn sm" data-a="hvOpen">Import from Hevy (CSV)</button><button class="btn sm" data-a="hvoOpen">Export for Hevy</button></div>':''}
  <div class="row"><button class="btn sm" data-a="export">Copy as text</button><button class="btn sm" data-a="import">Paste backup</button></div><div id="io"></div></div>
- <h2>Reset</h2><div class="card"><p class="mute" style="margin:0 0 10px">Deletes all workouts, routines, food logs, posture and extras history, and settings${col?', here and in your Claude account':''}, then starts setup again.${col?'':' Save a backup first if you might want any of it back.'}</p><button class="btn wide danger" data-a="resetAll">Reset Spotter</button></div>`}
+ ${vPalettes()}<h2>Reset</h2><div class="card"><p class="mute" style="margin:0 0 10px">Deletes all workouts, routines, food logs, posture and extras history, and settings${col?', here and in your Claude account':''}, then starts setup again.${col?'':' Save a backup first if you might want any of it back.'}</p><button class="btn wide danger" data-a="resetAll">Reset Spotter</button></div>`}
 async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted and this can\'t be undone.','Reset everything',true))return;
  try{if(col){const sn=await col.get();await Promise.all(sn.docs.map(d=>col.doc(d.id).delete().catch(()=>{})))}}catch(e){}
  try{localStorage.removeItem(LSK)}catch(e){}
  S={units:'lb',rest:90,custom:[],routines:[],workouts:[],active:null,mv:12,nu:1,pos:{sess:[],level:0,holds:[],checks:[]}};
  OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='posture';render();toast('Spotter reset');maybeOnboard()}
-
+const PALS=[['olive','Olive','#a8222b','#8ea65a'],['burg','Burgundy','#9cc8ec','#d07a8c'],['copper','Copper','#f08a4b','#c9a7ff'],['emer','Emerald','#5cc196','#f08a68']];
+const PAL0={w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'};
+const PTABS=[['w','Workout'],['p','Progress'],['b','Body'],['f','Food'],['x','Extras'],['k','Week']];
+function palOf(t){const v=(S.pal||{})[t];return PALS.some(p=>p[0]===v)?v:PAL0[t]}
+function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'?'k':'w'}
+function palApply(){const h=document.documentElement;h.classList.toggle('pp',isAlpha);const cur=isAlpha?palOf(palTab()):'',fd=isAlpha?palOf('f'):'';PALS.forEach(([k])=>{h.classList.toggle('pv-'+k,k===cur);h.classList.toggle('pf-'+k,k===fd)})}
+function vPalettes(){if(!isAlpha)return '';const tabs=PTABS.filter(([t])=>t==='f'?nutTab():'wpb'.includes(t)?wOn():true);
+ return `<h2>Colors</h2><div class="card">${tabs.map(([t,l])=>`<div class="palrow"><span>${l}</span><div class="opt">${PALS.map(([k,n,a,b])=>`<button class="chip palc ${palOf(t)===k?'on':''}" data-a="palSet" data-t="${t}" data-v="${k}" aria-label="${l}: ${n}"><i style="background:${a}"></i><i style="background:${b}"></i>${n}</button>`).join('')}</div></div>`).join('')}</div>`}
+function palSet(t,v){S.pal=Object.assign({},S.pal||{},{[t]:v});saveMeta();render()}

@@ -8,7 +8,7 @@ if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();
 const Q={};
 function put(k,data){saveLocal();if(!col)return;const e=Q[k]||(Q[k]={busy:false,has:false,d:null});e.d=data;e.has=true;if(!e.busy)flush(k)}
 async function flush(k){const e=Q[k];e.busy=true;while(e.has){const d=e.d;e.has=false;try{d===null?await col.doc(k).delete():await col.doc(k).set(d)}catch(err){syncMsg=err&&err.code==='quota_exceeded'?'Cloud storage is full; saving on this device only':'Last cloud save failed; kept on this device'}}e.busy=false}
-const saveMeta=()=>put('meta',{units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,mv:S.mv,meso:S.meso,dismissed:S.dismissed||{},freq:S.freq||3,h9cloud:S.h9cloud||0,ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',hvmap:S.hvmap||{}});
+const saveMeta=()=>put('meta',{units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,mv:S.mv,meso:S.meso,dismissed:S.dismissed||{},freq:S.freq||3,h9cloud:S.h9cloud||0,ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',hvmap:S.hvmap||{},pal:S.pal||{}});
 const savePos=()=>put('posture',{p:S.pos});
 let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put('active',S.active?{w:S.active}:null),700)};
 (async()=>{try{
@@ -17,7 +17,7 @@ let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put(
  const to=setTimeout(()=>{syncMsg='Cloud sync not reachable yet; saving on this device';if(V==='stats')render()},10000);
  const snap=await c.get();clearTimeout(to);col=c;
  const got={};snap.docs.forEach(d=>{if(d.exists)got[d.id]=JSON.parse(JSON.stringify(d.data()))});
- if(got.meta){S.units=got.meta.units||'lb';S.rest=got.meta.rest??90;S.custom=got.meta.custom||[];S.routines=got.meta.routines||[];S.mv=got.meta.mv||0;if(got.meta.meso)S.meso=got.meta.meso;S.dismissed=got.meta.dismissed||S.dismissed||{};S.freq=got.meta.freq||S.freq||3;S.h9cloud=got.meta.h9cloud||0;S.ob=got.meta.ob||1;S.nu=got.meta.nu||0;if(got.meta.mode)S.mode=got.meta.mode;if(got.meta.bw){S.bw=got.meta.bw;S.bwu=got.meta.bwu}S.hvmap=got.meta.hvmap||S.hvmap||{};const mg=migrate();if(mg||!got.meta.meso)saveMeta()}else saveMeta();
+ if(got.meta){S.units=got.meta.units||'lb';S.rest=got.meta.rest??90;S.custom=got.meta.custom||[];S.routines=got.meta.routines||[];S.mv=got.meta.mv||0;if(got.meta.meso)S.meso=got.meta.meso;S.dismissed=got.meta.dismissed||S.dismissed||{};S.freq=got.meta.freq||S.freq||3;S.h9cloud=got.meta.h9cloud||0;S.ob=got.meta.ob||1;S.nu=got.meta.nu||0;if(got.meta.mode)S.mode=got.meta.mode;if(got.meta.pal)S.pal=got.meta.pal;if(got.meta.bw){S.bw=got.meta.bw;S.bwu=got.meta.bwu}S.hvmap=got.meta.hvmap||S.hvmap||{};const mg=migrate();if(mg||!got.meta.meso)saveMeta()}else saveMeta();
  if(got.body&&got.body.b){S.body=got.body.b;SCANS=null;BKEY=null}else if(S.body&&(S.body.enc||(S.body.scans||[]).length))put('body',{b:S.body});
  if(got.posture&&got.posture.p)S.pos=got.posture.p;else if(S.pos.sess.length||S.pos.checks.length||S.pos.holds.length||S.pos.level)savePos();
  if(got.nut&&got.nut.n)S.nut=got.nut.n;else if(S.nut)saveNut();

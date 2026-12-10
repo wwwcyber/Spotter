@@ -26,7 +26,7 @@ It ships as a single-file web app on GitHub Pages (`wwwcyber/Spotter`, branch `m
 - `src/js/07-slots.js`: weekly sets against landmarks (`weekLoad`, `weekStatus`) and exercise swaps.
 - `src/js/08-render-setup.js`: `render()` router, theme class toggles, finishing a workout, backup and restore, first-run setup.
 - `src/js/09-food-data.js`: food table `FD0`, `FD_DEV_ONLY`, `FD_SHARED`, `FD`.
-- `src/js/10-nutrition.js`: Food tab, Free/Counted lists (`defList`, `listOf`), `SQ0` square costs, square bank, sat-fat card, quick buttons, Add food sheet. Also holds the theme toggles for `devth` and `alth`.
+- `src/js/10-nutrition.js`: Food tab, Free/Counted lists (`defList`, `listOf`), `SQ0` square costs, square bank, sat-fat card, quick buttons, Add food sheet. Also holds the `devth` theme toggle.
 - `src/js/10b-calories.js`: calorie mode, weigh-ins, nutrition settings, plan picker.
 - `src/js/10c-insights.js`: Trends screen and vegetable groups (`VGRP`). `vegCard` is unused.
 - `src/js/10d-ww.js`: WW-style points, including the DEXA option.
@@ -73,7 +73,7 @@ Dev-only features (gated `!isBeta`):
 - **Spelling:** American English in every channel. It's required on beta and main.
 - **Palettes:** see the full list in `docs/status.md`.
   - main and beta: Emerald Coast, the default `:root` rules plus `.pos`, `.ext` and `.nut`.
-  - alpha: the `alth` class, applied only on alpha.
+  - alpha: a per-tab picker in Settings (`PALS`, `palApply` and `vPalettes` in `11-modes.js`; CSS `:root.pp.pv-<id>`).
   - dev: Dusk Garden, the `devth` class.
   - Seth dislikes yellow and teal as accent colors. Each tab's big cards (`.panel`, `.npanel`, the timer ring `#gr`) need theme overrides too, not just the CSS variables.
 - **Theme classes on `<html>`:** `pos`, `ext`, `nut`, `bod` (Body tab) and `prg` (Progress, `V==='stats'`), toggled in `render()`.

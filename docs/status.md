@@ -16,7 +16,7 @@
 | `lime` | Absinthe Night | lime `#b4e62a` on purple-black `#120e16` | warm beige `#d9c9b0` | — |
 | `trop` | Mango Abyss | hot pink `#ff4d8d` on deep teal `#071412` | orange `#ff9f1c` (chips, Finish); pink-to-orange rest bar | — |
 | `dusk` | Desert Sage | sage `#81b29a` on brown `#1a1210` | terracotta `#e07a5f` (done sets); terracotta-to-sand rest bar and timer ring | — |
-| `rose` | Santa Fe (from an adenium photo) | cobalt `#5b74ff` on blue-black `#0f111b` | orange `#ff8a3d` (done-set checks, and the Progress-tab mannequin only); blue-violet-orange rest bar, orange-to-blue timer ring | — |
+| `rose` | Santa Fe (from an adenium photo) | cobalt `#5b74ff` on blue-black `#0f111b` | orange `#ff8a3d` (done-set checks, and all mannequins); blue-violet-orange rest bar, orange-to-blue timer ring | — |
 
 The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 

@@ -20,7 +20,7 @@ async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted an
  try{localStorage.removeItem(LSK)}catch(e){}
  S={units:'lb',rest:90,custom:[],routines:[],workouts:[],active:null,mv:12,nu:1,pos:{sess:[],level:0,holds:[],checks:[]}};
  OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='posture';render();toast('Spotter reset');maybeOnboard()}
-const PALS=[['olive','Olive','#a8222b','#8ea65a'],['burg','Burgundy','#9cc8ec','#d07a8c'],['copper','Copper','#f08a4b','#c9a7ff'],['emer','Emerald','#5cc196','#f08a68']];
+const PALS=[['olive','Olive','#a8222b','#8ea65a'],['burg','Burgundy','#9cc8ec','#d07a8c'],['copper','Copper','#f08a4b','#c9a7ff'],['emer','Emerald','#5cc196','#f08a68'],['lime','Lime','#b4e62a','#d9c9b0'],['trop','Tropical Night','#ff4d8d','#ff9f1c'],['dusk','Desert Dusk','#81b29a','#e07a5f']];
 const PAL0={w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'};
 const PTABS=[['w','Workout'],['p','Progress'],['b','Body'],['f','Food'],['x','Extras'],['k','Week']];
 function palOf(t){const v=(S.pal||{})[t];return PALS.some(p=>p[0]===v)?v:PAL0[t]}

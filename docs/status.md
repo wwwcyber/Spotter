@@ -13,8 +13,11 @@
 | `burg` | Burgundy | powder blue `#9cc8ec` on burgundy | dusty rose `#d07a8c` | Progress |
 | `copper` | Copper | copper `#f08a4b` | lilac `#c9a7ff` (also the done rows and the mannequin) | Food |
 | `emer` | Emerald | emerald `#5cc196` | coral `#f08a68` | — |
+| `lime` | Lime | lime `#b4e62a` on purple-black `#120e16` | warm beige `#d9c9b0` | — |
+| `trop` | Tropical Night | hot pink `#ff4d8d` on deep teal `#071412` | orange `#ff9f1c` (chips, Finish); pink-to-orange rest bar | — |
+| `dusk` | Desert Dusk | sage `#81b29a` on brown `#1a1210` | terracotta `#e07a5f` (done sets); terracotta-to-sand rest bar and timer ring | — |
 
-The burgundy and emerald big cards (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
+The burgundy, emerald, lime, tropical and desert big cards (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 
 The ALPHA tag is blue.
 

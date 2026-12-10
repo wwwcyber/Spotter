@@ -11,14 +11,14 @@
 |---|---|---|---|---|
 | `olive` | Garnet Grove | crimson `#a8222b` on olive | olive `#8ea65a` | Workout, Body, Extras, Week |
 | `burg` | Bordeaux Frost | powder blue `#9cc8ec` on burgundy | dusty rose `#d07a8c` | Progress |
-| `copper` | Copper Orchid | copper `#f08a4b` | lilac `#c9a7ff` (also the done rows and the mannequin) | Food |
+| `copper` | Dark Amber | copper `#f08a4b` | lilac `#c9a7ff` (also the done rows and the mannequin) | Food |
 | `emer` | Coral Jade | emerald `#5cc196` | coral `#f08a68` | — |
 | `lime` | Absinthe Night | lime `#b4e62a` on purple-black `#120e16` | warm beige `#d9c9b0` | — |
-| `trop` | Flamingo Lagoon | hot pink `#ff4d8d` on deep teal `#071412` | orange `#ff9f1c` (chips, Finish); pink-to-orange rest bar | — |
-| `dusk` | Sage Mesa | sage `#81b29a` on brown `#1a1210` | terracotta `#e07a5f` (done sets); terracotta-to-sand rest bar and timer ring | — |
-| `rose` | Desert Rose (from an adenium photo) | cobalt `#5b74ff` on blue-black `#0f111b` | orange `#ff8a3d` (done-set checks); blue-violet-orange rest bar, orange-to-blue timer ring | — |
+| `trop` | Mango Abyss | hot pink `#ff4d8d` on deep teal `#071412` | orange `#ff9f1c` (chips, Finish); pink-to-orange rest bar | — |
+| `dusk` | Desert Sage | sage `#81b29a` on brown `#1a1210` | terracotta `#e07a5f` (done sets); terracotta-to-sand rest bar and timer ring | — |
+| `rose` | Santa Fe (from an adenium photo) | cobalt `#5b74ff` on blue-black `#0f111b` | orange `#ff8a3d` (done-set checks); blue-violet-orange rest bar, orange-to-blue timer ring | — |
 
-The big cards of every palette except Garnet Grove and Copper Orchid (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
+The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 
 The ALPHA tag is blue.
 

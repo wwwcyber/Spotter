@@ -1,11 +1,11 @@
 /* ---------- render ---------- */
 const pNav=()=>`<div class="chips">${[['stats','Progress'],['history','History'],['exercises','Exercises']].map(([v,l])=>`<button class="chip ${V===v?'on':''}" data-a="ptab" data-v="${v}">${l}</button>`).join('')}</div>`;
-const TITLES={body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
+const TITLES={week:'Week',body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
 function render(){if(PRDIRTY&&ready){PRDIRTY=false;prSync()}if(isBeta&&S.nut&&(S.nut.plan||'seth')==='seth'){S.nut.plan='cal';if(ready)saveNut()}if(!isBeta&&S.nut&&!S.nut.fr2&&ready){['apple','banana','orange','blueb','strawb','raspb','grape','pear','peach','kiwi','mango','pine','melon','cherry','grapef','clem','blackb','lemon','lime','plum','cant','pinec','dfruit','ojuice','ajuice','cjuice','gjuice'].forEach(i=>{if(S.nut.lists)delete S.nut.lists[i];if(S.nut.sq)delete S.nut.sq[i]});S.nut.fr2=1;saveNut()}const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
- m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBody():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
+ m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBody():V==='week'?vWeek():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
  document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');$('#nutTab').hidden=!nutTab();$('#tabs').classList.toggle('t7',[...document.querySelectorAll('.tab')].filter(t=>!t.hidden).length>6);$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',history:'stats',exercises:'stats',wk:'stats',ex:sub2==='workout'?'workout':'stats'}[V]||V;
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));try{wkBadge()}catch(err){}
  const f=$('#fig');if(f){ro.observe(f);drawChart()}}
 function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v==='ex')sub2=from||null;render();window.scrollTo(0,0)}
 
@@ -23,7 +23,7 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
 
 /* ---------- backup ---------- */
 const BKV=3;
-const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{}});
+const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
 let BKJ=null;
 async function saveBackup(){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
  let f=null;try{f=new File([t],name,{type:'application/json'})}catch(e){}
@@ -37,7 +37,7 @@ function restoreFrom(text){let j;try{j=JSON.parse(text);if(!j||!Array.isArray(j.
 async function bkReplace(){const j=BKJ;BKJ=null;if(!j)return;if(!await ask('Replace everything on this device with the backup? This cannot be undone.','Replace',true))return;
  for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;PRDIRTY=true;
  if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}
- S.hvmap=j.hvmap||{};
+ S.hvmap=j.hvmap||{};if(j.sleep){S.sleep=j.sleep;saveSleep()}
  if(j.nut){S.nut=j.nut;saveNut()}if(j.wlog){S.wlog=j.wlog;put('wlog',{w:S.wlog})}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();closeM();toast('Backup restored');render()}
 async function bkMerge(){PRDIRTY=true;const j=BKJ;BKJ=null;if(!j)return;const r={w:0,x:0,sc:0,mk:0,fd:0,nl:0,skip:[]},uni=(a,b,k)=>{const h=new Set((a||[]).map(k)),o=(a||[]).slice();(b||[]).forEach(x=>{if(!h.has(k(x))){h.add(k(x));o.push(x)}});return o};
@@ -53,6 +53,7 @@ async function bkMerge(){PRDIRTY=true;const j=BKJ;BKJ=null;if(!j)return;const r=
   else if(cb.enc||jb.enc)r.skip.push('scans (a passcode-locked copy cannot be merged; unlock and use Replace, or merge them by hand)');
   else{bodyInit();const sc0=SCANS.length,mk0=BMK.length;SCANS.splice(0,SCANS.length,...uni(SCANS,jb.scans,x=>x.d));BMK.splice(0,BMK.length,...uni(BMK,jb.marks,x=>x.id));r.sc=SCANS.length-sc0;r.mk=BMK.length-mk0;if(r.sc||r.mk){bCal();await saveBody()}}}
  if(j.nut){const N=S.nut||(S.nut={});for(const k of Object.keys(j.nut)){const v=j.nut[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&['lists','sq','hide'].includes(k)){const o=N[k]||(N[k]={});for(const q in v)if(!(q in o)){o[q]=v[q];if(k==='lists')r.fd++}}else if(!(k in N))N[k]=v}saveNut()}
+ if(j.sleep&&j.sleep.recs){const s=slEnsure();let c=0;for(const d in j.sleep.recs)if(!(d in s.recs)){s.recs[d]=j.sleep.recs[d];c++}if(j.sleep.cfg)for(const q in j.sleep.cfg)if(!(q in s.cfg))s.cfg[q]=j.sleep.cfg[q];if(c)saveSleep()}
  if(j.nlog){S.nlog=S.nlog||{};const mo=new Set();for(const d in j.nlog)if(!(d in S.nlog)){S.nlog[d]=j.nlog[d];mo.add(d.slice(0,7));r.nl++}mo.forEach(m=>saveNL(m+'-01'))}
  if(j.wlog){S.wlog=Object.assign({},j.wlog,S.wlog||{});put('wlog',{w:S.wlog})}
  S.hvmap=Object.assign({},j.hvmap||{},S.hvmap||{});

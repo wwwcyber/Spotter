@@ -29,6 +29,7 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
  const base=tpl.length||1;
  let d=0,why='';const pain=fb.pain==='mod'||fb.pain==='bad';
  const tooHard=fb.rir!=null&&inMeso&&rirNum(fb.rir)<rirFor(L.w.mw||1,len)-1;
+ const slp=sleepFlag(),slr=slp?slRecs()[dk(Date.now())]:null;
  if(!deload&&wk>1&&inMeso){
   if(pain){d=-1;why='joint pain last time'}
   else if(sore==='still'){d=-1;why='still sore'}
@@ -36,6 +37,7 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
   else if(sore==='ontime')why='recovered just in time';
   else if(tooHard)why='last session ran harder than planned';
   else if(fb.pump==='great')why='great pump last time';}
+ if(slp&&!deload){const up=d>0;if(up)d=0;if(slp===2)d=-1;why=`short sleep last night (${hm(slr.len)}), so no increases today`+(why&&!up?'; '+why:'')}
  const nS=base;
  const lw=L?L.it.sets.filter(work):[];
  const rirA=fb.rir!=null&&!fb.skip?rirNum(fb.rir):(inMeso?rirFor(L.w.mw||1,len):3);
@@ -48,7 +50,9 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
    else{let wt=W*(1+(R+rirA)/30)/(1+(R+rirT)/30)*(pain?0.9:1);wt=Math.min(W*1.1,Math.max(W*0.85,wt));let w2=rnd(wt),r=R;
     if(w2===W&&!pain&&rirA>=rirT)r=R+Math.max(1,rirA-rirT);
     if(w2>W&&rirA<=rirT)w2=W,r=R+1;
-    s.cw=String(w2);s.cr=String(r)}}
+    if(slp){w2=Math.min(w2,W);r=Math.min(r,R)}
+    s.cw=String(w2);s.cr=String(r)}
+   if(slp&&!deload&&n(s.cr)>R)s.cr=String(R)}
   out.push(s)}
  it.sets=warm.concat(out);
  const sug=deload?'half':d>0?'+1':d<0?'-1':'';

@@ -9,7 +9,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(posClick(a,b))return;
  if(await nutClick(a,b))return;
  if(await bodyClick(a,b))return;
- if(hvClick(a,b))return;if(hvoClick(a,b))return;
+ if(wkClick(a,b))return;if(hvClick(a,b))return;if(hvoClick(a,b))return;
  if(a==='ptab'){go(b.dataset.v);return}
  if(a==='modeSet'){modeSet(b.dataset.v);return}
  if(a==='resetAll'){await resetAll();return}
@@ -69,7 +69,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='bkMerge'){await bkMerge();return}
  if(a==='bkReplace'){await bkReplace();return}
 });
-function onField(e){const t=e.target,f=t.dataset.f;if(!f)return;if(f==='obbw'){OB.bw=t.value;return}if(nutField(f,t))return;const v=t.value,i=+t.dataset.i,j=+t.dataset.j,A=S.active;
+function onField(e){const t=e.target,f=t.dataset.f;if(!f)return;if(f==='obbw'){OB.bw=t.value;return}if(wkField(f,t))return;if(nutField(f,t))return;const v=t.value,i=+t.dataset.i,j=+t.dataset.j,A=S.active;
  if(f==='wname'){A.name=v;saveActive()}
  else if(f==='w'||f==='r'){A.items[i].sets[j][f]=v;saveActive()}
  else if(f==='note'){A.items[i].note=v;saveActive()}

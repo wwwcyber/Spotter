@@ -42,7 +42,7 @@ Last release: the palette-picker release (2026-12-10). dev has the same features
   | Food | Orchid `#d86bd8` | Tangerine |
 
   The DEV tag is lilac. The mannequin is lilac (`--mq`).
-- The Claude artifact mirror is at version 1796882033-03c3.
+- The Claude artifact mirror is at version 1796889107-be3d.
 
 ### beta
 Last release: the palette-picker release (2026-12-10). Same features as dev, without the dev-only ones. The palette picker's first chip is **Emerald Coast**, the channel default.

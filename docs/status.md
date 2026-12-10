@@ -75,11 +75,10 @@ All are shown in chat previews, not stored in the repo:
 
 ## Known bugs
 
-- At about a 390 px screen width, the Week pill covers the end of long titles. This was seen on "Workout" in alpha, and likely affects every channel [guess].
 - In alpha's Olive palette, the deep crimson is hard to read when used as text, such as the active sub-tab label and the selected chip.
 - In dev, the Remaining card's square-bank bars still use the old colors, coral and lavender, from the hard-coded bank colors in `10-nutrition.js`.
 - Inside the Claude artifact, the backup file's download fallback does nothing. The artifact needs the `downloads` capability. The Share sheet still works.
-- The dev and alpha palettes are untested in light mode.
+- Light mode (alpha only, so far): set-bar segments, mannequin outline and the pulsing glow were strengthened. The dark cards (`.panel`, `.npanel`) stay dark in light mode by design. [guess: not checked on a phone]
 
 ## Half-finished
 
@@ -100,12 +99,10 @@ All are shown in chat previews, not stored in the repo:
    - `10e-satfat.js`: the `sf*` functions.
 
    Don't split until Seth asks.
-1. Fix the Week pill overlapping titles on narrow screens (`src/shell.html` `.wkb` and `.top`).
 2. Use a brighter red for text on the alpha olive tabs, keeping the deep crimson for fills.
 3. Pick dev colors for Progress and Body. Candidates: violet, ocean, garnet, jade, tanzanite, ruby.
 4. Match the dev Remaining-card bar colors to the Food palette.
 5. Build a way to promote one change without shipping all of alpha. Options are per-feature flags, or a patch script that applies one commit's built changes.
-6. Check light mode for the dev and alpha palettes.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
 9. Capacitor build "Spotter App Dev", with Health Connect sleep import.
 10. Extras suggested earlier that Seth hasn't decided on:

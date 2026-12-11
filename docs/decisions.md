@@ -76,6 +76,8 @@ These are decided. Don't reopen them unless Seth asks. Each line gives the decis
 - **Rewards are a perfect-week badge, a streak (at most one meter behind), and last week shown as faint ghost marks.** These gamify the week.
 - **Sleep is its own daily record, keyed by the wake-up morning.** It's entered on the Week page and has no tab. A source field (`manual`/`imported`) is ready for Health Connect.
 - **The coach eases off after poor sleep.** It blocks increases after under 6 hours, or 1.5 hours under target, and also drops a set after under 5 hours. Deload weeks are exempt. Recovery matters.
+- **Failure sets (2026-12-11, Seth's request).** A set marked F keeps F in later sessions of that routine (carried from the last session, unless changed back). F sets always go to failure: no RIR target, no deload halving, same weight plus one rep. A rating after an F last set never moves weights or set counts.
+- **Rating gap of 3 (2026-12-11, Seth's choice).** The coach cuts weight (or reps, for reps-only lifts) only when last session's rated reps in reserve is 3 or more below today's target, since RIR guesses near 2 to 3 reps out are off by about a rep. A smaller gap keeps last time's numbers.
 
 ## Look
 

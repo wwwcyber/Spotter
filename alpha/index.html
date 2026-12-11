@@ -397,7 +397,7 @@ const closeM=()=>{$('#modal').innerHTML=''};
 /* ---------- workout view ---------- */
 function newSet(tw='',tr='',t='n'){return{w:'',r:'',tw,tr,t,done:false}}
 function startFrom(name,items,ubf){S.active={id:uid(),name,start:Date.now(),items,ubf:!!ubf};saveActive();V='workout';render();window.scrollTo(0,0)}
-function startRoutine(r){startFrom(r.name,r.items.map(i=>({ex:i.ex,base:i.ex,alts:(i.alts||[]).length?[i.ex].concat(i.alts):[],rest:i.rest??S.rest,note:'',sets:norm(JSON.parse(JSON.stringify(i))).sets.map(s=>newSet(s.w||'',s.r||'',s.t||'n'))})),r.ubf);coachStart(r.name)}
+function startRoutine(r){startFrom(r.name,r.items.map(i=>({ex:i.ex,base:i.ex,alts:(i.alts||[]).length?[i.ex].concat(i.alts):[],rest:i.rest??S.rest,note:'',sets:norm(JSON.parse(JSON.stringify(i))).sets.map(s=>newSet(s.w||'',s.r||'',s.t||'n'))})).map(it=>(carryF(it),it)),r.ubf);coachStart(r.name)}
 function ph(it,j,f){const c=it.sets[j];if(f==='w'&&c.cw!=null&&c.cw!=='')return c.cw;if(f==='r'&&c.cr!=null&&c.cr!=='')return c.cr;const p=(lastMap()[it.ex]||[])[j];const s=it.sets[j],u=it.sets[j-1];if(f==='w')return(p&&p.w)||s.tw||(u&&(u.w||u.tw))||'';return s.tr||(p&&p.r)||(u&&(u.r||u.tr))||''}
 function lastRoutineTxt(){
  const w=S.workouts.reduce((a,x)=>(!a||x.start>a.start)?x:a,null);if(!w)return'';
@@ -695,12 +695,16 @@ function setMode(it,mode){const A=S.active,ex=exBy(it.ex);if(ex.k!=='w'||it.mode
   if(A&&A.mid&&S.meso.on){plan(tmp,A.mw,(A.sore||{})[ex.m]);const tw=tmp.sets.filter(s=>s.t!=='w');let k=0;it.sets.forEach(s=>{if(s.t==='w')return;const t=tw[k++];if(!s.done&&t){s.cw=t.cw;s.cr=t.cr;s.t=t.t}});it.coach=tmp.coach}
   else undone.forEach(s=>{delete s.cw;delete s.cr})}
  saveActive()}
+function carryF(it){if(exBy(it.ex).k==='t')return;const L=lastOf(it.ex,1);if(!L)return;const lw=L.it.sets.filter(work);if(!lw.some(s=>s.t==='f'))return;
+ const all=lw.every(s=>s.t==='f');let k=0;it.sets.forEach(s=>{if(s.t==='w')return;const l=lw[k++];if(s.t==='n'&&(all||(l&&l.t==='f')))s.t='f'})}
+const GAP=3;
 function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
- const len=S.meso.len,deload=wk>=len,rirT=rirFor(wk,len),L=lastOf(it.ex,1),inMeso=L&&L.w.mid===S.meso.id,fb=(L&&L.it.fb)||{};
- const warm=it.sets.filter(s=>s.t==='w'),tpl=it.sets.filter(s=>s.t!=='w');
+ const warm=it.sets.filter(s=>s.t==='w'),tpl=it.sets.filter(s=>s.t!=='w'),allF=tpl.length>0&&tpl.every(s=>s.t==='f');
+ const len=S.meso.len,deload=wk>=len,rirT=allF?0:rirFor(wk,len),L=lastOf(it.ex,1),inMeso=L&&L.w.mid===S.meso.id,fb=(L&&L.it.fb)||{};
+ const lw=L?L.it.sets.filter(work):[],lastF=lw.length>0&&lw[lw.length-1].t==='f';
  const base=tpl.length||1;
  let d=0,why='';const pain=fb.pain==='mod'||fb.pain==='bad';
- const tooHard=fb.rir!=null&&inMeso&&rirNum(fb.rir)<rirFor(L.w.mw||1,len)-1;
+ const tooHard=fb.rir!=null&&!fb.skip&&!lastF&&inMeso&&rirNum(fb.rir)<rirFor(L.w.mw||1,len)-1;
  const slp=sleepFlag(),slr=slp?slRecs()[dk(Date.now())]:null;
  if(!deload&&wk>1&&inMeso){
   if(pain){d=-1;why='joint pain last time'}
@@ -711,15 +715,14 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
   else if(fb.pump==='great')why='great pump last time';}
  if(slp&&!deload){const up=d>0;if(up)d=0;if(slp===2)d=-1;why=`short sleep last night (${hm(slr.len)}), so no increases today`+(why&&!up?'; '+why:'')}
  const nS=base;
- const lw=L?L.it.sets.filter(work):[];
- const rirA=fb.rir!=null&&!fb.skip?rirNum(fb.rir):(inMeso?rirFor(L.w.mw||1,len):3);
+ const rirA=fb.rir!=null&&!fb.skip&&!lastF?rirNum(fb.rir):(inMeso?rirFor(L.w.mw||1,len):3),gap=rirT-rirA,aE=gap>0&&gap<GAP?rirT:rirA;
  const out=[];
  for(let k=0;k<nS;k++){const t=tpl[k]||tpl[tpl.length-1]||{t:'n',tw:'',tr:''},ls=lw[k]||lw[lw.length-1],s=newSet(t.tw||'',t.tr||'',t.t==='w'?'n':t.t);
   if(ls&&n(ls.r)>0){const R=n(ls.r),W=n(ls.w);
-   if(deload){s.cw=ls.w;s.cr=String(Math.max(1,Math.ceil(R/2)))}
-   else if(s.t==='f'){s.cw=ls.w;s.cr=String(R+1);if(pain&&W){s.cw=String(rnd(W*0.9));s.cr=String(R)}}
-   else if(ex.k==='r'||!W){const r=R+(pain?-1:rirA>=rirT?Math.max(1,rirA-rirT):rirA-rirT);s.cw=ls.w||'';s.cr=String(Math.max(1,r))}
-   else{let wt=W*(1+(R+rirA)/30)/(1+(R+rirT)/30)*(pain?0.9:1);wt=Math.min(W*1.1,Math.max(W*0.85,wt));let w2=rnd(wt),r=R;
+   if(s.t==='f'){s.cw=ls.w;s.cr=String(R+1);if(pain&&W){s.cw=String(rnd(W*0.9));s.cr=String(R)}}
+   else if(deload){s.cw=ls.w;s.cr=String(Math.max(1,Math.ceil(R/2)))}
+   else if(ex.k==='r'||!W){const r=R+(pain?-1:aE>=rirT?(rirA>=rirT?Math.max(1,rirA-rirT):0):aE-rirT);s.cw=ls.w||'';s.cr=String(Math.max(1,r))}
+   else{let wt=W*(1+(R+aE)/30)/(1+(R+rirT)/30)*(pain?0.9:1);wt=Math.min(W*1.1,Math.max(W*0.85,wt));let w2=rnd(wt),r=R;
     if(w2===W&&!pain&&rirA>=rirT)r=R+Math.max(1,rirA-rirT);
     if(w2>W&&rirA<=rirT)w2=W,r=R+1;
     if(slp){w2=Math.min(w2,W);r=Math.min(r,R)}
@@ -728,7 +731,7 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
   out.push(s)}
  it.sets=warm.concat(out);
  const sug=deload?'half':d>0?'+1':d<0?'-1':'';
- it.coach={wk,rirT,deload,sug,why:deload?'Deload week: half the reps, same weight. Suggests half the sets.':!L?'New lift: pick a weight that leaves '+rirT+' reps in the tank':d>0?'Suggests +1 set today: '+why:d<0?'Suggests −1 set today: '+why:(why?why+'. ':'')+'Sets as in your routine.'}}
+ it.coach={wk,rirT,deload,sug,why:deload?(allF?'Deload week: these sets stay to failure. Suggests half the sets.':'Deload week: half the reps, same weight. Suggests half the sets.'):!L?(allF?'New lift: pick a weight you can take to failure':'New lift: pick a weight that leaves '+rirT+' reps in the tank'):d>0?'Suggests +1 set today: '+why:d<0?'Suggests −1 set today: '+why:(why?why+'. ':'')+(allF?'Every set to failure. ':'')+'Sets as in your routine.'}}
 let SO=null,FB=null;
 function coachStart(name){if(!S.meso.on)return;let wk=mesoWeek(name);
  if(wk>S.meso.len){S.meso={on:true,len:S.meso.len,id:uid(),start:Date.now()};saveMeta();wk=1;toast('Mesocycle done. New one started.')}

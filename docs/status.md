@@ -38,6 +38,8 @@ The ALPHA tag is blue.
 ### dev
 Last release: the Week page redesign, hours/minutes sleep entry and the active-workout header (Finish button) fix, 2026-12-11, shipped alone with `release.py both --change efe63e8 e8fedc2`. The native-app code (c2be600, 4ddfcfe) went to dev alone afterwards, the same day, with `release.py dev --change`; it does nothing on the web link. Garnet Grove text red and the bank bars (d0efe7e) are not in dev or beta, and the native-app code is not in beta. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 
+**Coach: F sets and rating gap (2026-12-11, alpha only):** F carries to the next session and always targets failure; the coach drops weight only on a rated gap of 3 or more (see decisions). Not in dev or beta yet.
+
 **Settings button icon (2026-12-11):** a three-line menu icon replaced the sun-like gear in the top bar (`src/shell.html`, f4e38ee). It is in alpha and beta (`release.py beta --change f4e38ee`), not dev.
 - Features:
   - Week page with the top-bar pill (placed before the logo)

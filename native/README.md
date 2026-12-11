@@ -4,7 +4,7 @@ Capacitor wraps the built web page in an Android app. One project makes one app 
 
 | Flavor | App name | Package | Web build packaged |
 |---|---|---|---|
-| alpha | Spotter App Alpha | `io.github.wwwcyber.spotter.alpha` | `alpha/index.html` (for trying alpha work in the app) |
+| alpha | Spotter App Alpha | `io.github.wwwcyber.spotter.alpha` | `alpha/index.html` (not built in CI since 2026-12-11) |
 | dev | Spotter App Dev | `io.github.wwwcyber.spotter.dev` | `dev/index.html` (the one Seth installs) |
 
 The two can sit on the phone side by side. Each has its own storage, separate from the web links, so data moves in with Settings → backup file → restore (merge or replace).

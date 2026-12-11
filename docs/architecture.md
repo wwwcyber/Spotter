@@ -104,11 +104,12 @@ Fields of `S`, from the defaults in `00-data.js`, the code, and the backup's con
 - `wkStreak` and `wkPerfects` count good weeks. `wkBadge` updates the top-bar pill `#wkb`.
 - `sleepFlag()` gives 1 after under 6 hours of sleep, or 1.5 hours under target, and 2 after under 5 hours. `plan()` in `05-coach.js` reads it: level 1 blocks increases, and level 2 also removes a set. Deload weeks are exempt.
 
-## Native Android app (alpha, started 2026-12-11)
+## Native Android app (started 2026-12-11)
 
 - Capacitor (a wrapper that packages a web app as a native Android app), in `native/`. Details in `native/README.md`.
-- Gradle flavors make "Spotter App Alpha" (built now, from `alpha/`) and "Spotter App Dev" (set up, not built). They install side by side.
+- Gradle flavors make "Spotter App Dev" (from `dev/`, the one Seth installs; Seth chose dev as the base) and "Spotter App Alpha" (from `alpha/`). They install side by side.
 - The page reads its channel from `window.SPOTTER_CH`, which `native/prep.py` writes; `isNative` (`01-core.js`) is true only inside the app.
 - Its storage is separate from the web version, so backup and restore (merge or replace) is the way to move data in. Backup files go out through the Android share sheet (`natSaveBackup`, `12c-health.js`).
 - Sleep comes from Health Connect (Android's health data store, which Fitbit can feed) in `12c-health.js`: read-only sleep access; one record per wake-up morning, the longest session ending that day; `len` = asleep time (awake stages left out), `bed` = session start; `src:'imported'`. Nights entered by hand are never overwritten. `S.sleep.hcl` holds the time of the last import.
-- CI (`.github/workflows/android-alpha.yml`) builds the APK on each push that changes `alpha/index.html` or `native/`.
+- CI (`.github/workflows/android.yml`) builds both APKs on each push that changes `dev/index.html`, `alpha/index.html` or `native/`. Signing: the repo secret `SPOTTER_DEBUG_KEYSTORE` if set, otherwise a key kept in the Actions cache.
+- A green APP tag (`#nattag`) beside the channel tag marks the app.

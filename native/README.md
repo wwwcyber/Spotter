@@ -4,13 +4,14 @@ Capacitor wraps the built web page in an Android app. One project makes one app 
 
 | Flavor | App name | Package | Web build packaged |
 |---|---|---|---|
-| alpha | Spotter App Alpha | `io.github.wwwcyber.spotter.alpha` | `alpha/index.html` |
-| dev | Spotter App Dev | `io.github.wwwcyber.spotter.dev` | `dev/index.html` (not built yet) |
+| alpha | Spotter App Alpha | `io.github.wwwcyber.spotter.alpha` | `alpha/index.html` (for trying alpha work in the app) |
+| dev | Spotter App Dev | `io.github.wwwcyber.spotter.dev` | `dev/index.html` (the one Seth installs) |
 
 The two can sit on the phone side by side. Each has its own storage, separate from the web links, so data moves in with Settings → backup file → restore (merge or replace).
 
 ## What the app adds over the web page
 
+- A green APP tag beside the channel tag in the top bar marks the app (`#nattag`).
 - `window.SPOTTER_CH` tells the page its channel (the path is just `/` inside the app). `01-core.js` reads it; `isNative` is true in the app.
 - Sleep from Health Connect (`src/js/12c-health.js`, plugin `@capgo/capacitor-health`): a Health Connect card under "Log sleep" on the Week page. Only sleep read access is requested; the manifest removes every other health permission the plugin declares. Imported nights are `src:'imported'`; nights entered by hand are never overwritten. It imports on start and whenever the app comes back to the front (at most every 20 minutes).
 - Backup files go through `@capacitor/filesystem` and `@capacitor/share` (the Android share sheet), since the WebView has no download or Web Share.
@@ -19,7 +20,9 @@ The two can sit on the phone side by side. Each has its own storage, separate fr
 
 ## Building
 
-CI does it: `.github/workflows/android-alpha.yml` runs on every push to `main` that changes `alpha/index.html` or `native/`, and on demand (Actions → "Android app (alpha)" → Run workflow). The APK is under Artifacts on the run's page.
+CI does it: `.github/workflows/android.yml` builds both apps on every push to `main` that changes `dev/index.html`, `alpha/index.html` or `native/`, and on demand (Actions → "Android app" → Run workflow). The APKs are under Artifacts on the run's page: `spotter-app-dev-N` and `spotter-app-alpha-N`. The version code is minutes since 1970, so each build installs over the one before.
+
+A change to the app shows up in Spotter App Dev only once it is in `dev/index.html` (release it to dev as usual, after Seth's yes).
 
 By hand (needs Node 22+, JDK 21 and the Android SDK):
 

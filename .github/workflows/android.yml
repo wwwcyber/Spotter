@@ -1,18 +1,21 @@
-# Builds the native Android app "Spotter App Alpha" from the alpha web build and keeps the APK as a
-# download on the run's page (Actions → this workflow → newest run → Artifacts). See native/README.md.
-name: Android app (alpha)
+# Builds the native Android apps and keeps the APKs as downloads on the run's page
+# (Actions → "Android app" → newest run → Artifacts). See native/README.md.
+#   spotter-app-dev-N    "Spotter App Dev", from the dev web build: the one Seth installs
+#   spotter-app-alpha-N  "Spotter App Alpha", from the alpha web build: for trying alpha work in the app
+# Both are built in one job, one after the other, so they share one signing key.
+name: Android app
 
 on:
   push:
     branches: [main]
-    paths: ['alpha/index.html', 'native/**', '.github/workflows/android-alpha.yml']
+    paths: ['dev/index.html', 'alpha/index.html', 'native/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-alpha
+  group: android
   cancel-in-progress: true
 
 jobs:
@@ -36,8 +39,6 @@ jobs:
       - name: Install Capacitor
         working-directory: native
         run: npm ci
-      - name: Copy the alpha web build into the app
-        run: python3 native/prep.py alpha && cd native && npx cap sync android
       # Android only installs an update over the old app when both are signed with the same key.
       # If the repository secret SPOTTER_DEBUG_KEYSTORE (a base64 debug keystore) is set, every build uses it.
       # Otherwise the key Gradle makes on the first run is kept in the Actions cache and reused; GitHub drops
@@ -53,9 +54,19 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: spotter-debug-keystore-v1
-      - name: Build the APK
-        working-directory: native/android
-        run: ./gradlew --no-daemon assembleAlphaDebug -PversionCode=${{ github.run_number }}
+      - name: Build Spotter App Dev
+        run: |
+          python3 native/prep.py dev && (cd native && npx cap sync android)
+          cd native/android && ./gradlew --no-daemon assembleDevDebug -PversionCode=$(( $(date +%s) / 60 ))
+      - name: Build Spotter App Alpha
+        run: |
+          python3 native/prep.py alpha && (cd native && npx cap sync android)
+          cd native/android && ./gradlew --no-daemon assembleAlphaDebug -PversionCode=$(( $(date +%s) / 60 ))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spotter-app-dev-${{ github.run_number }}
+          path: native/android/app/build/outputs/apk/dev/debug/*.apk
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: spotter-app-alpha-${{ github.run_number }}

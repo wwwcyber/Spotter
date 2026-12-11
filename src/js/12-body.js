@@ -11,7 +11,7 @@ async function saveBody(){if(!SCANS)return;SCANS.sort((a,b)=>a.d<b.d?-1:1);
  else S.body={scans:SCANS,marks:BMK,cal:BCAL};put('body',{b:S.body})}
 const bU=s=>s.u||'lb',b1=x=>x===''||x==null||isNaN(x)?'–':String(Math.abs(x)<10?Math.round(x*100)/100:Math.round(x*10)/10),bOK=x=>x!==''&&x!=null&&!isNaN(x);
 const bDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
-function bDelta(a,b,k,goodDown){if(!b||!bOK(a[k])||!bOK(b[k]))return'';const d=a[k]-b[k];if(Math.abs(d)<.05)return'<span class="mute">±0</span>';const good=goodDown?d<0:d>0;return `<span style="color:${goodDown==null?'var(--mute)':good?'var(--pri)':'var(--acc)'}">${d>0?'+':'−'}${b1(Math.abs(d))}</span>`}
+function bDelta(a,b,k,goodDown){if(!b||!bOK(a[k])||!bOK(b[k]))return'';const d=a[k]-b[k];if(Math.abs(d)<.05)return'<span class="mute">±0</span>';const good=goodDown?d<0:d>0;return `<span style="color:${goodDown==null?'var(--mute)':good?'var(--prt,var(--pri))':'var(--acc)'}">${d>0?'+':'−'}${b1(Math.abs(d))}</span>`}
 function bMkPos(v,sc){const T=d=>Date.parse(d),n=v.length;return(BMK||[]).map(m=>{let fi;
  if(m.date){if(m.date<v[0].d)fi=-.35;else if(m.date>=v[n-1].d)fi=n-1+.35;else{let i=0;while(v[i+1].d<=m.date)i++;fi=i+(T(m.date)-T(v[i].d))/Math.max(1,T(v[i+1].d)-T(v[i].d))}}
  else{const g=gapOf(m,sc);fi=g<=0?-.35:g>=sc.length?n-1+.35:v.filter(s=>s.d<=sc[g-1].d).length-.5}

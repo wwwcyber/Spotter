@@ -83,8 +83,7 @@ All are shown in chat previews, not stored in the repo:
 
 ## Known bugs
 
-- In alpha's Olive palette, the deep crimson is hard to read when used as text, such as the active sub-tab label and the selected chip.
-- In dev, the Remaining card's square-bank bars still use the old colors, coral and lavender, from the hard-coded bank colors in `10-nutrition.js`.
+- In dev, the Remaining card's square-bank bars still use the old colors, coral and lavender, hard-coded in `src/shell.html` (`.bkc i.f/.o`, `.bkc i b.f/.o`, `.wwt b.f/.o`). Fixed in alpha (2026-12-11); the dev fix is prepared and waits for Seth's yes.
 - Inside the Claude artifact, the backup file's download fallback does nothing. The artifact needs the `downloads` capability. The Share sheet still works.
 - Alpha, dev and beta are dark-only: `:root{color-scheme:dark}` and one dark `theme-color`, so the system light setting is ignored. The light-dark() light values and the light-mode fixes remain in the CSS but are unused. Main is frozen and still follows the system setting.
 
@@ -107,9 +106,9 @@ All are shown in chat previews, not stored in the repo:
    - `10e-satfat.js`: the `sf*` functions.
 
    Don't split until Seth asks.
-2. Use a brighter red for text on the alpha olive tabs, keeping the deep crimson for fills.
+2. Done in alpha 2026-12-11: Garnet Grove sets `--prt` (`#ef6b70`, text-only red); text rules use `var(--prt,var(--pri))`, fills keep `--pri` `#a8222b`. `.nutsh` resets `--prt` so a food sheet over an olive tab doesn't inherit it.
 3. Pick dev colors for Progress and Body. Candidates: violet, ocean, garnet, jade, tanzanite, ruby.
-4. Match the dev Remaining-card bar colors to the Food palette.
+4. Remaining-card bank bars now use the tab palette (used = `--pri`, over = `--acc`) in alpha. Dev: same three CSS lines only, pending Seth's yes.
 5. Build a way to promote one change without shipping all of alpha. Options are per-feature flags, or a patch script that applies one commit's built changes.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
 9. Capacitor build "Spotter App Dev", with Health Connect sleep import.

@@ -22,6 +22,8 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 
 The ALPHA tag is blue.
 
+**Per-channel icon colors (2026-12-11, alpha only):** alpha's home-screen icons, favicon and the Spotter App Alpha launcher icon and splash are blue (`#24539e`), drawn by `icons.py`. Planned for dev: copper tile (`#8a3f17`) with a lilac chevron, also for Spotter App Dev (add `native/android/app/src/dev/res` like the alpha one). Beta keeps the original green and needs nothing. The in-app top-bar logo still follows the tab palette.
+
 **Week page redesign and hours/minutes sleep entry (2026-12-11; in dev and beta since the same day, efe63e8 and e8fedc2):**
 - Header card: score, dates, one colored segment per meter (green ahead, accent on pace, gray behind), then the streak and perfect-week chips. No longer sticky.
 - Every meter sits on one shared Sunday–Saturday grid with the day letters once at the top. Each cell shows that day's value (sleep length, bedtime, protein grams, fruit and veg servings, sat fat grams, squares). Filled = goal met, plain = logged but missed, outline = nothing logged, dashed = still to come, ring = today. A small dot = last week hit that day (replaces the SVG ghost marks). Fruit and veg, sat fat and the square bank also get a thin bar with a pace tick. Each meter shows "last week" under its value.

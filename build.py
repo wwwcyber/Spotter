@@ -30,8 +30,7 @@ if __name__=='__main__':
     if err: sys.exit(err)
     a=root/'alpha';a.mkdir(exist_ok=True)
     (a/'index.html').write_text(out)
-    for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png']:
-        if not (a/f).exists():shutil.copy(root/'dev'/f,a/f)
+    import icons;icons.make('alpha')  # alpha's own blue icons (icons.py)
     m=json.loads((root/'dev/manifest.webmanifest').read_text());m.update(name='Spotter Alpha',short_name='Spotter Alpha',id='./alpha/')
     (a/'manifest.webmanifest').write_text(json.dumps(m))
     sw=(root/'dev/sw.js').read_text()

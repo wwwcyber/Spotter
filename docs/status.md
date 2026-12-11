@@ -22,7 +22,7 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 
 The ALPHA tag is blue.
 
-**Week page redesign and hours/minutes sleep entry (2026-12-11, alpha only, not in dev or beta yet):**
+**Week page redesign and hours/minutes sleep entry (2026-12-11; in dev and beta since the same day, efe63e8 and e8fedc2):**
 - Header card: score, dates, one colored segment per meter (green ahead, accent on pace, gray behind), then the streak and perfect-week chips. No longer sticky.
 - Every meter sits on one shared Sunday–Saturday grid with the day letters once at the top. Each cell shows that day's value (sleep length, bedtime, protein grams, fruit and veg servings, sat fat grams, squares). Filled = goal met, plain = logged but missed, outline = nothing logged, dashed = still to come, ring = today. A small dot = last week hit that day (replaces the SVG ghost marks). Fruit and veg, sat fat and the square bank also get a thin bar with a pace tick. Each meter shows "last week" under its value.
 - The perfect-week badge and bonus marks use the tab's accent instead of hard-coded yellow.
@@ -33,7 +33,7 @@ The ALPHA tag is blue.
 **Native Android app "Spotter App Alpha" (2026-12-11, alpha only):** Capacitor wrapper in `native/`, built by GitHub Actions as a debug APK. Adds Health Connect sleep import on the Week page and share-sheet backups. The web build only gained `isNative` checks, so the web links behave as before. Not yet tried on a phone.
 
 ### dev
-Last release: the palette-picker release (2026-12-10). dev has the same features as alpha. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
+Last release: the Week page redesign, hours/minutes sleep entry and the active-workout header (Finish button) fix, 2026-12-11, shipped alone with `release.py both --change efe63e8 e8fedc2`. Later alpha work (Garnet Grove text red and bank bars, the Android app) is not in dev or beta. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 - Features:
   - Week page with the top-bar pill (placed before the logo)
   - sleep tracking
@@ -55,7 +55,7 @@ Last release: the palette-picker release (2026-12-10). dev has the same features
 - The Claude artifact mirror is at version 1796891153-9999.
 
 ### beta
-Last release: the palette-picker release (2026-12-10). Same features as dev, without the dev-only ones. The palette picker's first chip is **Emerald Coast**, the channel default.
+Last release: the same Week page release as dev (2026-12-11). Same features as dev, without the dev-only ones; beta also doesn't have the dev-only Dark Amber default change (ac33840). The palette picker's first chip is **Emerald Coast**, the channel default.
 - Defaults to calorie tracking.
 - Palette: **Emerald Coast**, the default CSS:
 

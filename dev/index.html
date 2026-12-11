@@ -169,13 +169,22 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 <style>
 .nfsh{min-height:92vh}
 .wkb{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px system-ui,sans-serif;margin-left:auto}.wkb[hidden]{display:none}@media(max-width:430px){.top .wm{display:none}}.wkb.on{border-color:var(--acc);color:var(--acc)}
-.slrow{margin-top:10px}.slrow input.f{min-height:44px;height:44px;box-sizing:border-box}
-.wksv{display:block;width:100%;height:auto;overflow:visible}.wkrow{padding:4px 0}.wkhr{border:0;border-top:1px solid var(--line);margin:12px 0}
-.wkf{fill:var(--acc)}.wkbn{fill:#ffd166}.wke{fill:var(--line)}.wkm{fill:var(--mute);opacity:.55}.wkmo{fill:none;stroke:var(--mute);stroke-width:2}.wkg{fill:var(--mute);opacity:.13}.wkhole{fill:var(--card)}
-.wkln{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;opacity:.55}.wkpace{stroke:var(--ink);stroke-width:2}.wklb{font:600 9px system-ui,sans-serif;fill:var(--mute)}.wkwin{fill:var(--acc);opacity:.16}
-.wkd{font:600 10px system-ui,sans-serif;fill:var(--mute)}.wkt{fill:var(--ink)}
 .wkst{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}.wk-a{background:#2f9e6a;color:#fff}.wk-o{background:var(--acc);color:#111}.wk-b{border:1px solid var(--line);color:var(--mute)}
-.wkhead{display:block!important}.wkbig{font:700 34px "Barlow Condensed",sans-serif;color:var(--ink)}.wkrw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkchip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--mute)}.wkbadge{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:#ffd166;color:#111}
+.wkh{padding:16px}.wkht{display:flex;align-items:baseline;gap:8px}.wkbig{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--ink)}.wkdt{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.wkseg{display:flex;gap:4px;margin:12px 0 0}.wkseg i{flex:1;height:6px;border-radius:3px;background:var(--line)}.wkseg i.wk-a{background:#2f9e6a}.wkseg i.wk-o{background:var(--acc)}
+.wkrw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.wkchip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--mute)}.wkbadge{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--acc);color:#111}
+.wkdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wkdl{text-align:center;font:600 11px system-ui,sans-serif;color:var(--mute);letter-spacing:.04em}.wkdl.t{color:var(--ink)}
+.wkm{padding:12px 0;border-top:1px solid var(--line)}.wkmh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.wkmh b{font-size:15px}.wkv{margin-left:auto;flex:1;min-width:0;font-size:13px;color:var(--mute);text-align:right}
+.wkc{position:relative;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 12px system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;background:var(--field);color:var(--ink)}
+.wkc.h{background:var(--acc);color:#111}.wkc.n{background:none;border:1px solid var(--line);color:var(--mute)}.wkc.u{background:none;border:1px dashed var(--line);color:transparent}.wkc.t{box-shadow:inset 0 0 0 2px var(--ink)}.wkc.h.t{box-shadow:inset 0 0 0 2px var(--bg)}
+.wkc .g{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:currentColor;opacity:.45}.wkc.u .g{background:var(--mute)}
+.wkbar{position:relative;height:8px;border-radius:4px;background:var(--line);margin-top:8px}.wkbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}.wkbar i.over{background:var(--mute)}.wkbar s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.wknote{margin:10px 0 0;font-size:12px;color:var(--mute)}
+.slday{padding:10px 0 2px}.slgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.slgrid label,.slgrid .sll{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.slgrid input.f{min-height:44px;height:44px;box-sizing:border-box}.slhm{display:flex;align-items:center;gap:6px}.slhm input.f{width:100%;min-width:0;text-align:center;padding:8px 4px}.slhm span{color:var(--mute);font-size:14px}.slhm input::-webkit-inner-spin-button,.slhm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.slhm input{-moz-appearance:textfield;appearance:textfield}
+.slft{display:flex;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}.slft button{margin-left:auto}
+.wkset summary{list-style:none;display:flex;align-items:center;cursor:pointer;font-weight:600}.wkset summary::-webkit-details-marker{display:none}.wkset summary:after{content:"▾";margin-left:auto;color:var(--mute);transition:transform .15s}.wkset[open] summary:after{transform:rotate(180deg)}.wkset[open] summary{margin-bottom:6px}
+.wkset .slrow{margin-top:10px}.wkset .slrow input.f{min-height:44px;height:44px;box-sizing:border-box}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(26,10,20,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:18px 18px 0 0;padding:16px;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .sheet h2{margin-top:0}
@@ -1906,7 +1915,7 @@ function slEnsure(){if(!S.sleep)S.sleep={recs:{},cfg:{}};if(!S.sleep.recs)S.slee
 /* bedtime as minutes after noon, so 22:00 → 600 and 01:00 → 780 */
 const bedM=s=>{if(!s)return null;const[h,m]=s.split(':').map(Number);if(isNaN(h))return null;let t=h*60+(m||0);if(t<720)t+=1440;return t-720};
 const bedHit=(s,c)=>{const t=bedM(s),a=bedM(c.b0),b=bedM(c.b1);return t!=null&&t>=a&&t<=b};
-const hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H}h ${M}m`:`${H}h`};
+const hm=h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return M?`${H}h ${M}m`:`${H}h`};
 const t12=s=>{if(!s)return'';const[h,m]=s.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')}${h<12?'am':'pm'}`};
 /* the coach's read: 0 fine, 1 short, 2 very short */
 function sleepFlag(){const c=slCfg();if(!c.on)return 0;const r=slRecs()[dk(Date.now())];if(!r||!(r.len>0))return 0;return r.len<5?2:(r.len<6||r.len<=c.sl-1.5)?1:0}
@@ -1935,7 +1944,7 @@ function wkEval(sun,final){const c=slCfg(),keys=wKeys(sun),today=dk(Date.now()),
   if(tg){const hit=T.map(t=>t.p>=tg[0]),v=hit.filter(Boolean).length;M.push({id:'pr',hit,v,st:stUp(v,c.dg*el(hit[idx])/7)})}
   const fv=T.map(t=>t.v+t.u),tot=fv.reduce((a,b)=>a+b,0),W=FVD*7;M.push({id:'fv',per:fv,v:tot,W,st:stUp(Math.floor(tot),W*el(fv[idx]>=FVD)/7)});
   if(S.nut.chol){const lim=sfTgt()*sfPct()/100/9*7,used=T.reduce((a,t)=>a+t.sf,0),e=final?7:idx+1;M.push({id:'sf',v:used,lim,st:stDn(used,lim*e/7)})}
-  if(!calOn()){const bs=bankState(final?keys[6]:today),e=final?7:bs.idx+1,used=bs.sp.reduce((a,b)=>a+b,0);M.push({id:'bk',v:used,B:bs.B,st:stDn(used,bs.B*e/7)})}}
+  if(!calOn()){const bs=bankState(final?keys[6]:today),e=final?7:bs.idx+1,used=bs.sp.reduce((a,b)=>a+b,0);M.push({id:'bk',v:used,B:bs.B,sp:bs.sp,st:stDn(used,bs.B*e/7)})}}
  const on=M.filter(m=>m.st!=='b').length;
  const any=keys.some(k=>(nl[k]||[]).length||R[k])||S.workouts.some(w=>keys.includes(dk(w.start)));
  return{keys,idx,M,on,Y:M.length,any}}
@@ -1948,70 +1957,59 @@ function wkPerfects(){const sun=sunOf(dk(Date.now()));let n=0,s=dkAdd(sun,-7);fo
 /* the little top-bar score */
 function wkBadge(){const b=$('#wkb');if(!b)return;const E=wkEval(sunOf(dk(Date.now())),false);b.hidden=!E.Y;b.querySelector('b').textContent=`${E.on}/${E.Y}`;b.classList.toggle('on',V==='week')}
 
-/* ---------- drawing ---------- */
-const STL={a:['Ahead','var(--ok, #3d9e6a)'],o:['On pace','var(--acc)'],b:['Behind','var(--mute)']};
+/* ---------- drawing ----------
+   One card per section. Every meter shares the same Sunday–Saturday row of cells, so the days line up down the page.
+   Cell states: h = goal met, m = logged but missed, n = past day with nothing logged, u = still to come. t = today.
+   A small dot in a cell means last week met the goal on that day. */
+const STL={a:['Ahead'],o:['On pace'],b:['Behind']};
 const pill=st=>`<span class="wkst wk-${st}">${STL[st][0]}</span>`;
-const dayRow=(idx)=>DN7.map((d,i)=>`<text x="${20+i*40}" y="__Y__" text-anchor="middle" class="wkd${i===idx?' wkt':''}">${d}</text>`).join('');
-const svg=(h,body,idx)=>`<svg viewBox="0 0 280 ${h+16}" class="wksv" preserveAspectRatio="xMidYMid meet">${body}${dayRow(idx).replace(/__Y__/g,h+13)}</svg>`;
-function rowWo(m,g,idx){const N=m.N,gv=g?g.v:0,r=Math.min(14,Math.floor(120/N));let s='';
- for(let i=0;i<Math.max(N,m.v);i++){const x=r+2+i*(2*r+8),y=r+4,f=i<m.v,gh=!f&&i<gv;s+=`<circle cx="${x}" cy="${y}" r="${r}" class="${f?(i>=N?'wkbn':'wkf'):gh?'wkg':'wke'}"/><circle cx="${x}" cy="${y}" r="${r*.28}" class="wkhole"/>`}
- return `<svg viewBox="0 0 280 ${2*r+8}" class="wksv">${s}</svg>`}
-function rowSl(m,g,idx,c){const H=60,mx=11,y=h=>H-Math.min(h,mx)/mx*H;let s='';
- m.len.forEach((l,i)=>{const x=20+i*40,gl=g&&g.len[i];if(gl)s+=`<rect x="${x-13}" y="${y(gl)}" width="26" height="${H-y(gl)}" rx="3" class="wkg"/>`;if(l!=null)s+=`<rect x="${x-9}" y="${y(l)}" width="18" height="${H-y(l)}" rx="3" class="${m.hit[i]?'wkf':'wkm'}"/>`});
- s+=`<line x1="0" x2="280" y1="${y(c.sl)}" y2="${y(c.sl)}" class="wkln"/><text x="278" y="${y(c.sl)-3}" text-anchor="end" class="wklb">${hm(c.sl)}</text>`;
- return svg(H,s,idx)}
-function rowBt(m,g,idx,c){const H=60,lo=bedM('20:00'),hi=bedM('03:00'),y=t=>Math.max(2,Math.min(H-2,(t-lo)/(hi-lo)*H)),a=bedM(c.b0),b=bedM(c.b1);
- let s=`<rect x="0" y="${y(a)}" width="280" height="${Math.max(3,y(b)-y(a))}" class="wkwin"/><text x="278" y="${y(a)-3}" text-anchor="end" class="wklb">${t12(c.b0)}–${t12(c.b1)}</text>`;
- m.bed.forEach((t,i)=>{const x=20+i*40,gt=g&&g.bed[i];if(gt)s+=`<circle cx="${x}" cy="${y(bedM(gt))}" r="6" class="wkg"/>`;if(t)s+=`<circle cx="${x}" cy="${y(bedM(t))}" r="5" class="${m.hit[i]?'wkf':'wkmo'}"/>`});
- return svg(H,s,idx)}
-function rowPr(m,g,idx){let s='';m.hit.forEach((h,i)=>{const x=20+i*40;if(!h&&g&&g.hit[i])s+=`<circle cx="${x}" cy="10" r="8" class="wkg"/>`;s+=`<circle cx="${x}" cy="10" r="6" class="${h?'wkf':'wke'}"/>`});return svg(20,s,idx)}
-function rowFv(m,g){const W=m.W,v=Math.floor(m.v),gv=g?Math.floor(g.v):0,per=28,sz=8,gap=2,n=Math.max(W,v);let s='';
- for(let i=0;i<n;i++){const x=(i%per)*(sz+gap),y=Math.floor(i/per)*(sz+gap);s+=`<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="1.5" class="${i<v?(i>=W?'wkbn':'wkf'):i<gv?'wkg':'wke'}"/>`}
- const rows=Math.ceil(n/per),ly=Math.ceil(W/per)*(sz+gap)-gap/2;
- s+=`<line x1="0" x2="${per*(sz+gap)-gap}" y1="${ly}" y2="${ly}" class="wkln"/>`;
- return `<svg viewBox="0 0 280 ${rows*(sz+gap)+2}" class="wksv">${s}</svg>`}
-function rowBudget(used,full,e,ghostUsed,unit){const left=Math.max(0,full-used),w=full?left/full*280:0,mk=280*(1-e/7);let s=`<rect x="0" y="4" width="280" height="14" rx="7" class="wke"/>`;
- if(ghostUsed!=null&&full)s+=`<rect x="0" y="4" width="${Math.max(0,full-ghostUsed)/full*280}" height="14" rx="7" class="wkg"/>`;
- s+=`<rect x="0" y="4" width="${w}" height="14" rx="7" class="${used>full?'wkm':'wkf'}"/><line x1="${mk}" x2="${mk}" y1="0" y2="22" class="wkpace"/>`;
- return `<svg viewBox="0 0 280 24" class="wksv">${s}</svg>`}
+const hmS=h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return M?`${H}h${String(M).padStart(2,'0')}`:`${H}h`};
+const t12s=s=>{if(!s)return'';const[h,m]=s.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')}`};
+/* cells: one entry per day {st,txt,g} */
+const cells=(E,list)=>`<div class="wkdays">${list.map((c,i)=>`<div class="wkc ${i>E.idx&&E.idx>=0?'u':c.st}${i===E.idx?' t':''}">${i>E.idx&&E.idx>=0?'':c.txt}${c.g?'<span class="g"></span>':''}</div>`).join('')}</div>`;
+const bar=(used,full,e)=>{const w=full?Math.min(1,used/full)*100:0,mk=e/7*100;return `<div class="wkbar"><i class="${used>full?'over':''}" style="width:${w}%"></i><s style="left:${mk}%"></s></div>`};
 
 const LBL={wo:'Workouts',sl:'Sleep length',bt:'Bedtime',pr:'Protein',fv:'Fruits & vegetables',sf:'Saturated fat',bk:'Square bank'};
-function meterHtml(m,g,E,c){let viz='',val='';const idx=E.idx,e=Math.max(1,idx+1);
- if(m.id==='wo'){viz=rowWo(m,g,idx);val=`${m.v} of ${m.N}`}
- else if(m.id==='sl'){viz=rowSl(m,g,idx,c);val=`${m.v} of ${c.dg} nights ≥ ${hm(c.sl)}`}
- else if(m.id==='bt'){viz=rowBt(m,g,idx,c);val=`${m.v} of ${c.dg} nights in the window`}
- else if(m.id==='pr'){viz=rowPr(m,g,idx);val=`${m.v} of ${c.dg} days at target`}
- else if(m.id==='fv'){viz=rowFv(m,g);val=`${r1(m.v)} of ${m.W} servings`+(m.v>m.W?` · ${r1(m.v-m.W)} bonus`:'')}
- else if(m.id==='sf'){viz=rowBudget(m.v,m.lim,e,g&&g.v,'g');val=`${r1(Math.max(0,m.lim-m.v))} g of ${Math.round(m.lim)} g left`}
- else if(m.id==='bk'){viz=rowBudget(m.v,m.B,e,g&&g.v);val=`${fmtSq(Math.max(0,m.B-m.v))} of ${fmtSq(m.B)} ${UN()} left`}
+function meterHtml(m,g,E,c){const idx=E.idx,e=Math.max(1,idx+1),R=slRecs(),T=E.T;let body='',val='',was='';
+ if(g&&!E.G)g=null;const gh=i=>!!(g&&g.hit&&g.hit[i]);
+ if(m.id==='wo'){val=`${m.v} of ${m.N}`;body=cells(E,m.per.map((n,i)=>({st:n?'h':'n',txt:n>1?'×'+n:n?'✓':'',g:g&&g.per[i]>0})));if(g)was=`${g.v}`}
+ else if(m.id==='sl'){val=`${m.v} of ${c.dg} nights ≥ ${hm(c.sl)}`;body=cells(E,m.len.map((l,i)=>({st:l==null?'n':m.hit[i]?'h':'m',txt:l==null?'–':hmS(l),g:gh(i)})));if(g)was=`${g.v}`}
+ else if(m.id==='bt'){val=`${m.v} of ${c.dg} nights, ${t12(c.b0)}–${t12(c.b1)}`;body=cells(E,m.bed.map((b,i)=>({st:!b?'n':m.hit[i]?'h':'m',txt:b?t12s(b):'–',g:gh(i)})));if(g)was=`${g.v}`}
+ else if(m.id==='pr'){val=`${m.v} of ${c.dg} days ≥ ${pTgt()[0]} g`;body=cells(E,T.map((t,i)=>({st:!t.n?'n':m.hit[i]?'h':'m',txt:t.n?Math.round(t.p)+'g':'–',g:gh(i)})));if(g)was=`${g.v}`}
+ else if(m.id==='fv'){val=`${r1(m.v)} of ${m.W} servings`+(m.v>m.W?` · ${r1(m.v-m.W)} bonus`:'');body=cells(E,m.per.map((v,i)=>({st:!T[i].n?'n':v>=FVD?'h':'m',txt:T[i].n?r1(v):'–',g:g&&g.per[i]>=FVD})))+bar(m.v,m.W,e);if(g)was=`${r1(g.v)}`}
+ else if(m.id==='sf'){const d=m.lim/7;val=`${r1(Math.max(0,m.lim-m.v))} g of ${Math.round(m.lim)} g left`;body=cells(E,T.map((t,i)=>({st:!t.n?'n':t.sf<=d?'h':'m',txt:t.n?r1(t.sf)+'g':'–'})))+bar(m.v,m.lim,e);if(g)was=`${r1(g.v)} g`}
+ else if(m.id==='bk'){const d=m.B/7;val=`${fmtSq(Math.max(0,m.B-m.v))} of ${fmtSq(m.B)} ${UN()} left`;body=cells(E,m.sp.map((x,i)=>({st:!T[i].n?'n':x<=d?'h':'m',txt:T[i].n?fmtSq(x):'–'})))+bar(m.v,m.B,e);if(g)was=fmtSq(g.v)}
  const lb=m.id==='bk'&&wwOn()?'Points bank':LBL[m.id];
- return `<div class="wkrow"><div class="row" style="gap:8px"><b class="sp">${lb}</b>${pill(m.st)}</div><div class="mute" style="font-size:13px;margin:2px 0 6px">${val}</div>${viz}</div>`}
+ return `<div class="wkm"><div class="wkmh"><b>${lb}</b>${pill(m.st)}<span class="wkv">${val}${was?`<br>last week ${was}`:''}</span></div>${body}</div>`}
 
 let SE=null; /* which morning's sleep is being edited */
-function sleepCard(E,c){const today=dk(Date.now());if(!SE||SE>today)SE=today;const r=slRecs()[SE]||{};
- const days=E.keys.filter(k=>k<=today);
- return `<div class="card"><div class="row"><b class="sp">Sleep</b><span class="mute" style="font-size:13px">${SE===today?'Last night':'Night before '+DN7[E.keys.indexOf(SE)]+' '+(+SE.slice(8))}</span></div>
- <div class="chips" style="padding:8px 0 4px">${days.map(k=>{const has=slRecs()[k];return `<button class="chip ${k===SE?'on':''}" data-a="slDay" data-v="${k}">${DN7[E.keys.indexOf(k)]}${has?' ✓':''}</button>`}).join('')}</div>
- <div class="row slrow"><span class="sp">Bedtime</span><input class="f" type="time" style="width:130px" data-f="slBed" value="${r.bed||''}"></div>
- <div class="row slrow"><span class="sp">Sleep length (hours)</span><input class="f" type="number" inputmode="decimal" step="0.25" min="0" max="16" style="width:90px" data-f="slLen" value="${r.len??''}" placeholder="7.5"></div>
- ${r.bed||r.len?`<div class="row slrow"><span class="mute sp" style="font-size:13px">${r.src==='imported'?'Imported':'Entered by hand'}</span><button class="btn sm" data-a="slClear">Clear</button></div>`:''}</div>`}
+function sleepCard(E,c){const today=dk(Date.now());if(!SE||SE>today||SE<E.keys[0])SE=today;const r=slRecs()[SE]||{};
+ const days=E.keys.filter(k=>k<=today),H=r.len>0?Math.floor(r.len+1/120):'',M=r.len>0?Math.round((r.len-H)*60):'';
+ return `<div class="card"><div class="row"><b class="sp">Log sleep</b><span class="mute" style="font-size:13px">${SE===today?'Last night':'Night before '+DN7[E.keys.indexOf(SE)]+' '+(+SE.slice(8))}</span></div>
+ <div class="chips slday">${days.map(k=>{const has=slRecs()[k];return `<button class="chip ${k===SE?'on':''}" data-a="slDay" data-v="${k}">${DN7[E.keys.indexOf(k)]}${has?' ✓':''}</button>`}).join('')}</div>
+ <div class="slgrid"><div><label for="slBed">Bedtime</label><input class="f" id="slBed" type="time" data-f="slBed" value="${r.bed||''}"></div>
+ <div><span class="sll">Slept</span><div class="slhm"><input class="f" type="number" inputmode="numeric" min="0" max="16" step="1" data-f="slLenH" value="${H}" placeholder="7" aria-label="Hours slept"><span>h</span><input class="f" type="number" inputmode="numeric" min="0" max="59" step="5" data-f="slLenM" value="${M}" placeholder="30" aria-label="Minutes slept"><span>m</span></div></div></div>
+ ${r.bed||r.len?`<div class="slft"><span>${r.src==='imported'?'Imported':'Entered by hand'}</span><button class="btn sm" data-a="slClear">Clear</button></div>`:''}</div>`}
 
+let WKSO=false; /* week settings open */
 function wkSettings(c){const opt=(a,v,l)=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${l}</option>`;
- return `<h2>Week settings</h2><div class="card">
+ return `<details class="card wkset" data-wkset ${WKSO?'open':''}><summary>Week settings</summary>
  ${wOn()?`<label class="row"><span class="sp">Workouts per week</span><select class="f" style="width:auto" data-f="freq">${[1,2,3,4,5,6,7].map(v=>opt(v,S.freq||3,v)).join('')}</select></label>`:''}
  <label class="row"><span class="sp">Track sleep</span><select class="f" style="width:auto" data-f="slOn">${opt(1,c.on?1:0,'On')}${opt(0,c.on?1:0,'Off')}</select></label>
  ${c.on?`<label class="row"><span class="sp">Sleep target</span><select class="f" style="width:auto" data-f="slT">${[6,6.5,7,7.5,8,8.5,9,9.5,10].map(v=>opt(v,c.sl,hm(v))).join('')}</select></label>
- <div class="row slrow"><span class="sp">Bedtime window</span><input class="f" type="time" style="width:130px" data-f="slB0" value="${c.b0}"><span>–</span><input class="f" type="time" style="width:130px" data-f="slB1" value="${c.b1}"></div>`:''}
+ <div class="row slrow"><span class="sp">Bedtime window</span><input class="f" type="time" style="width:120px" data-f="slB0" value="${c.b0}"><span>–</span><input class="f" type="time" style="width:120px" data-f="slB1" value="${c.b1}"></div>`:''}
  <label class="row"><span class="sp">Days a week for daily goals</span><select class="f" style="width:auto" data-f="slDg">${[4,5,6,7].map(v=>opt(v,c.dg,v+' of 7')).join('')}</select></label>
- <p class="mute" style="margin:6px 0 0;font-size:13px">Daily goals are sleep length, bedtime and protein. Weeks run Sunday to Saturday and everything here resets on Sunday. "On pace" means where you'd be by now if the week's target were spread evenly across 7 days. A week keeps your streak going if no more than one meter ends it behind.</p></div>`}
+ <p class="mute" style="margin:6px 0 0;font-size:13px">Daily goals are sleep length, bedtime and protein. Weeks run Sunday to Saturday and everything here resets on Sunday. "On pace" means where you'd be by now if the week's target were spread evenly across 7 days. A week keeps your streak going if no more than one meter ends it behind.</p></details>`}
 
 function vWeek(){const c=slCfg(),today=dk(Date.now()),sun=sunOf(today),E=wkEval(sun,false),G=wkEval(dkAdd(sun,-7),true),gm={};G.M.forEach(m=>gm[m.id]=m);
+ E.T=E.keys.map(k=>dTot(k));E.G=G.any;
  const streak=wkStreak(),perf=wkPerfects(),all=E.Y&&E.on===E.Y,fin=E.idx===6;
- const head=`<div class="card wkhead"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b class="wkbig">${E.on}/${E.Y}</b><span class="mute">on pace</span><span class="mute" style="margin-left:auto;font-size:13px">${bDateS(sun)} – ${bDateS(dkAdd(sun,6))}</span></div>
- <div class="wkrw">${all?`<span class="wkbadge">★ Perfect week${fin?'':' so far'}</span>`:''}<span class="wkchip">${streak} week${streak===1?'':'s'} in a row</span>${perf?`<span class="wkchip">${perf} perfect week${perf===1?'':'s'}</span>`:''}${G.any?`<span class="wkchip">Last week ${G.on}/${G.Y}</span>`:''}</div>
- ${G.any?'<p class="mute" style="margin:8px 0 0;font-size:12px">Faded marks are last week.</p>':''}</div>`;
+ const head=`<div class="card wkh"><div class="wkht"><b class="wkbig">${E.on}/${E.Y}</b><span class="mute">on pace</span><span class="wkdt">${bDateS(sun)} – ${bDateS(dkAdd(sun,6))}</span></div>
+ ${E.Y?`<div class="wkseg">${E.M.map(m=>`<i class="wk-${m.st}" title="${LBL[m.id]}"></i>`).join('')}</div>`:''}
+ <div class="wkrw">${all?`<span class="wkbadge">★ Perfect week${fin?'':' so far'}</span>`:''}<span class="wkchip">${streak} week${streak===1?'':'s'} in a row</span>${perf?`<span class="wkchip">${perf} perfect week${perf===1?'':'s'}</span>`:''}${G.any?`<span class="wkchip">Last week ${G.on}/${G.Y}</span>`:''}</div></div>`;
  if(!E.Y)return head+`<div class="card"><p class="mute" style="margin:0">Turn on workouts, nutrition or sleep to see meters here.</p></div>`+wkSettings(c);
- return head+(c.on?sleepCard(E,c):'')+`<div class="card">${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('<hr class="wkhr">')}</div>`+wkSettings(c)}
+ const dl=`<div class="wkdays">${DN7.map((d,i)=>`<div class="wkdl${i===E.idx?' t':''}">${d}</div>`).join('')}</div>`;
+ return head+(c.on?sleepCard(E,c):'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
 const bDateS=k=>new Date(k+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 /* ---------- events ---------- */
@@ -2020,15 +2018,22 @@ function wkClick(a,b){
  if(a==='slClear'){const s=slEnsure();delete s.recs[SE];saveSleep();render();toast('Cleared');return true}
  return false}
 function wkField(f,t){if(!f.startsWith('sl'))return false;const s=slEnsure(),v=t.value;
- if(f==='slBed'||f==='slLen'){const k=SE||dk(Date.now()),r=Object.assign({},s.recs[k]||{});if(f==='slBed')r.bed=v||undefined;else{const x=parseFloat(v);r.len=x>0&&x<=16?x:undefined}
+ if(f==='slBed'||f==='slLenH'||f==='slLenM'){const k=SE||dk(Date.now()),r=Object.assign({},s.recs[k]||{});if(f==='slBed')r.bed=v||undefined;else{
+   /* hours and minutes are two boxes, saved as one decimal-hours number (len) so older records read the same */
+   const box=t.closest('.slhm'),hv=box.querySelector('[data-f=slLenH]').value,mv=box.querySelector('[data-f=slLenM]').value,h=parseInt(hv,10),m=parseInt(mv,10);
+   const x=(h>0?Math.min(h,16):0)+(m>0?Math.min(m,59)/60:0);r.len=hv===''&&mv===''?undefined:x>0&&x<=16?Math.round(x*1e4)/1e4:undefined}
   if(!r.bed&&!r.len)delete s.recs[k];else{r.src='manual';r.at=Date.now();s.recs[k]=r}saveSleep();return true}
  if(f==='slOn'){s.cfg.on=+v;saveSleep();render();return true}
  if(f==='slT'){s.cfg.sl=+v;saveSleep();render();return true}
  if(f==='slB0'||f==='slB1'){if(v){s.cfg[f==='slB0'?'b0':'b1']=v;saveSleep()}return true}
  if(f==='slDg'){s.cfg.dg=+v;saveSleep();render();return true}
  return false}
-/* redraw the meters once a sleep field is finished, not on every keystroke */
-document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(V==='week'&&f&&['slBed','slLen','slB0','slB1'].includes(f))render()});
+/* redraw the meters once a sleep field is finished, not on every keystroke.
+   The entry boxes redraw when focus leaves all three of them, so moving from hours to minutes keeps the keyboard up. */
+const SLF=['slBed','slLenH','slLenM'];
+document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(V==='week'&&f&&['slB0','slB1'].includes(f))render()});
+document.addEventListener('focusout',e=>{const f=e.target.dataset&&e.target.dataset.f;if(V!=='week'||!SLF.includes(f))return;const n=e.relatedTarget,nf=n&&n.dataset&&n.dataset.f;if(SLF.includes(nf))return;setTimeout(()=>{if(V==='week'&&!SLF.includes(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f))render()},0)});
+document.addEventListener('toggle',e=>{if(e.target.dataset&&'wkset' in e.target.dataset)WKSO=e.target.open},true);
 document.addEventListener('click',e=>{const ov=e.target;if(!ov.classList||!ov.classList.contains('ov')||ov.classList.contains('setup'))return;
  const no=ov.querySelector('[data-a=askNo]');if(no){no.click();return}
  const typed=[...ov.querySelectorAll('input,textarea')].some(x=>x.id!=='nfq'&&x.type!=='file'&&x.value&&x.value!==x.defaultValue);if(typed)return;

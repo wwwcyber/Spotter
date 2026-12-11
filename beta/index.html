@@ -1503,7 +1503,7 @@ async function calClick(a,b){
  if(a==='qaOpen'){qaOpen();return true}
  if(a==='qaSave'){const k=n($('#qaK').value);if(!k){toast('Enter calories');return true}nAdd(ND,'qa',1,{qa:{n:$('#qaN').value.trim(),k,p:n($('#qaP').value)},sq:0});closeM();render();return true}
  return false}
-function calField(f,t){const c=S.nut.cal||(S.nut.cal={});
+function calField(f,t){if(!f.startsWith('cal')||!S.nut)return false;const c=S.nut.cal||(S.nut.cal={});
  if(f==='calage'){c.age=t.value;calRefresh();return true}
  if(f==='calcm'){c.ht=t.value;c.htu='cm';calRefresh();return true}
  if(f==='calft'||f==='calin'){const ft=n($('[data-f=calft]').value),i=n($('[data-f=calin]').value);c.ht=ft*12+i||'';c.htu='in';calRefresh();return true}

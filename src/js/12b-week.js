@@ -81,7 +81,7 @@ function meterHtml(m,g,E,c){const idx=E.idx,e=Math.max(1,idx+1),R=slRecs(),T=E.T
 let SE=null; /* which morning's sleep is being edited */
 function sleepCard(E,c){const today=dk(Date.now());if(!SE||SE>today||SE<E.keys[0])SE=today;const r=slRecs()[SE]||{};
  const days=E.keys.filter(k=>k<=today),H=r.len>0?Math.floor(r.len+1/120):'',M=r.len>0?Math.round((r.len-H)*60):'';
- return `<div class="card"><div class="row"><b class="sp">Log sleep</b><span class="mute" style="font-size:13px">${SE===today?'Last night':'Night before '+DN7[E.keys.indexOf(SE)]+' '+(+SE.slice(8))}</span></div>
+ return `<div class="card"><div class="row"><b class="sp">Log sleep</b><span class="mute" style="font-size:13px">${SE===today?'Last night':'Night before '+new Date(SE+'T12:00').toLocaleDateString(undefined,{weekday:'short'})+' '+(+SE.slice(8))}</span></div>
  <div class="chips slday">${days.map(k=>{const has=slRecs()[k];return `<button class="chip ${k===SE?'on':''}" data-a="slDay" data-v="${k}">${DN7[E.keys.indexOf(k)]}${has?' ✓':''}</button>`}).join('')}</div>
  <div class="slgrid"><div><label for="slBed">Bedtime</label><input class="f" id="slBed" type="time" data-f="slBed" value="${r.bed||''}"></div>
  <div><span class="sll">Slept</span><div class="slhm"><input class="f" type="number" inputmode="numeric" min="0" max="16" step="1" data-f="slLenH" value="${H}" placeholder="7" aria-label="Hours slept"><span>h</span><input class="f" type="number" inputmode="numeric" min="0" max="59" step="5" data-f="slLenM" value="${M}" placeholder="30" aria-label="Minutes slept"><span>m</span></div></div></div>
@@ -100,7 +100,7 @@ function wkSettings(c){const opt=(a,v,l)=>`<option value="${a}" ${String(a)===St
 function vWeek(){const c=slCfg(),today=dk(Date.now()),sun=sunOf(today),E=wkEval(sun,false),G=wkEval(dkAdd(sun,-7),true),gm={};G.M.forEach(m=>gm[m.id]=m);
  E.T=E.keys.map(k=>dTot(k));E.G=G.any;
  const streak=wkStreak(),perf=wkPerfects(),all=E.Y&&E.on===E.Y,fin=E.idx===6;
- const head=`<div class="card wkh"><div class="wkht"><b class="wkbig">${E.on}/${E.Y}</b><span class="mute">on pace</span><span class="wkdt">${bDateS(sun)} – ${bDateS(dkAdd(sun,6))}</span></div>
+ const head=`<div class="card wkh"><div class="wkht"><b class="wkbig">${E.on}/${E.Y}</b><span class="mute">on pace${E.Y&&E.on<E.Y?`, ${E.Y-E.on} behind`:''}</span><span class="wkdt">${bDateS(sun)} – ${bDateS(dkAdd(sun,6))}</span></div>
  ${E.Y?`<div class="wkseg">${E.M.map(m=>`<i class="wk-${m.st}" title="${LBL[m.id]}"></i>`).join('')}</div>`:''}
  <div class="wkrw">${all?`<span class="wkbadge">★ Perfect week${fin?'':' so far'}</span>`:''}<span class="wkchip">${streak} week${streak===1?'':'s'} in a row</span>${perf?`<span class="wkchip">${perf} perfect week${perf===1?'':'s'}</span>`:''}${G.any?`<span class="wkchip">Last week ${G.on}/${G.Y}</span>`:''}</div></div>`;
  if(!E.Y)return head+`<div class="card"><p class="mute" style="margin:0">Turn on workouts, nutrition or sleep to see meters here.</p></div>`+wkSettings(c);

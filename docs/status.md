@@ -28,6 +28,7 @@ The ALPHA tag is blue.
 - The perfect-week badge and bonus marks use the tab's accent instead of hard-coded yellow.
 - Week settings are folded into a collapsible card; it stays open across redraws (`WKSO`).
 - Sleep entry: bedtime and "Slept" side by side; Slept is two boxes, hours and minutes (`slLenH`, `slLenM`), still saved as one decimal `len`, so old records read the same. The page redraws only when focus leaves all three sleep boxes.
+- Header reads "on pace, N behind" when any meter is behind, so it agrees with the rows. The sleep label reads "Night before Thu 10". The "h" after the hours box has room before the minutes box (alpha only, 2026-12-11).
 - Fixed: `hm()` could show "7h 60m". The Week header class was renamed `wkh`; the old `.wkhead{display:block!important}` was also forcing the active-workout header (same class) out of its flex layout.
 
 **Native Android app (2026-12-11):** Capacitor wrapper in `native/`, built by GitHub Actions as debug APKs: "Spotter App Dev" (from dev) and "Spotter App Alpha". Adds Health Connect sleep import on the Week page, share-sheet backups and a green APP tag. The web builds only gained `isNative` checks, so the web links behave as before. Not yet tried on a phone.

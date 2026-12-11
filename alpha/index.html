@@ -1669,8 +1669,9 @@ const PCH=isAlpha?null:!isBeta?['Dusk Garden',{w:['#f08a4b','#c9a7ff'],p:['#f08a
 function palOf(t){const v=(S.pal||{})[t];return PALS.some(p=>p[0]===v)?v:PCH?'':PAL0[t]}
 function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'?'k':'w'}
 function palApply(){const h=document.documentElement;h.classList.add('pp');const cur=palOf(palTab()),fd=palOf('f');PALS.forEach(([k])=>{h.classList.toggle('pv-'+k,k===cur);h.classList.toggle('pf-'+k,k===fd)})}
-function vPalettes(){const tabs=PTABS.filter(([t])=>t==='f'?nutTab():'wpb'.includes(t)?wOn():true);const ch=t=>PCH?`<button class="chip palc ${palOf(t)===''?'on':''}" data-a="palSet" data-t="${t}" data-v=""><i style="background:${PCH[1][t][0]}"></i><i style="background:${PCH[1][t][1]}"></i>${PCH[0]}</button>`:'';
- return `<h2>Colors</h2><div class="card">${tabs.map(([t,l])=>`<div class="palrow"><span>${l}</span><div class="opt">${ch(t)}${PALS.map(([k,n,a,b])=>`<button class="chip palc ${palOf(t)===k?'on':''}" data-a="palSet" data-t="${t}" data-v="${k}" aria-label="${l}: ${n}"><i style="background:${a}"></i><i style="background:${b}"></i>${n}</button>`).join('')}</div></div>`).join('')}</div>`}
+function palDup(t,k){const c=PCH&&PCH[1][t],p=PALS.find(x=>x[0]===k);return !!(c&&p&&c[0]===p[2]&&c[1]===p[3])}
+function vPalettes(){const tabs=PTABS.filter(([t])=>t==='f'?nutTab():'wpb'.includes(t)?wOn():true);const ch=t=>PCH?`<button class="chip palc ${palOf(t)===''||palDup(t,palOf(t))?'on':''}" data-a="palSet" data-t="${t}" data-v=""><i style="background:${PCH[1][t][0]}"></i><i style="background:${PCH[1][t][1]}"></i>${PCH[0]}</button>`:'';
+ return `<h2>Colors</h2><div class="card">${tabs.map(([t,l])=>`<div class="palrow"><span>${l}</span><div class="opt">${ch(t)}${PALS.filter(([k])=>!palDup(t,k)).map(([k,n,a,b])=>`<button class="chip palc ${palOf(t)===k?'on':''}" data-a="palSet" data-t="${t}" data-v="${k}" aria-label="${l}: ${n}"><i style="background:${a}"></i><i style="background:${b}"></i>${n}</button>`).join('')}</div></div>`).join('')}</div>`}
 function palSet(t,v){S.pal=Object.assign({},S.pal||{},{[t]:v});saveMeta();render()}
 /* ---------- Hevy import (dev only): Hevy's "Export Workouts" CSV → Spotter history ---------- */
 const HVOK=true;

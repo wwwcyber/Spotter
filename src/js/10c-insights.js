@@ -1,9 +1,9 @@
 /* ---------- vegetables and trends (Seth's plan) ---------- */
 /* Vegetable subgroups follow the Dietary Guidelines for Americans 2020–2025 (DGA). Weekly amounts are its 2,000-calorie pattern, in cups. */
-const VGRP=[['dg','Dark green',1.5,['spin','kale','greens','bokc','broc']],['ro','Red and orange',5.5,['carr','pepp','tom','ctom','sweetp','cjuice','tjuice']],['bp','Beans, peas, lentils',1.5,['lent','bbean','kbean','chick','edam','lupini','rchick','refried','hummus']],['st','Starchy',5,['potato','corn','peas']],['ot','Other',4,['brus','caul','cabb','cuke','zuc','gbean','asp','mush','onion','okra','eggp','pickle']]];
+const VGRP=[['dg','Dark green',1.5,['spin','kale','greens','bokc','broc']],['ro','Red and orange',5.5,['carr','pepp','tom','ctom','sweetp','cjuice','tjuice']],['bp','Beans, peas, lentils',1.5,['lent','bbean','kbean','chick','edam','lupini','rchick','refried','hummus']],['st','Starchy',5,['potato','corn','peas']],['ot','Other',4,['brus','caul','cabb','cuke','zuc','gbean','asp','mush','onion','okra','eggp','pickle','bpickle']]];
 const vgOf=id=>{for(const g of VGRP)if(g[3].includes(id))return g[0];return''};
 const WGR=['oats','oatsgf','brice','quin','barley','wwbread','wwpasta','ctort','popc'];
-const isPlant=f=>f.id!=='vegany'&&f.g!=='out'&&!/^cf-/.test(f.id)&&(f.g==='veg'||f.g==='fruit'||!!vgOf(f.id)||WGR.includes(f.id)||(f.g==='fat'&&has(f,'t'))||['pumps','chia','flax','avo','peanut','tofu','tempeh'].includes(f.id))&&f.id!=='pickle';
+const isPlant=f=>f.id!=='vegany'&&f.g!=='out'&&!/^cf-/.test(f.id)&&(f.g==='veg'||f.g==='fruit'||!!vgOf(f.id)||WGR.includes(f.id)||(f.g==='fat'&&has(f,'t'))||['pumps','chia','flax','avo','peanut','tofu','tempeh'].includes(f.id))&&f.id!=='pickle'&&f.id!=='bpickle';
 const lnm=f=>esc(f.n.replace(/\s*\([^)]*\)/g,'').toLowerCase());
 const eQ=e=>fBy(e.f).g==='out'?1:e.q;
 function nDays(n){const t=dk(Date.now());return Array.from({length:n},(_,i)=>dkAdd(t,i-n+1))}

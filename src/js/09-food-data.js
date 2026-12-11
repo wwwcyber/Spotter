@@ -38,9 +38,9 @@ const FD0=[
 ['o_cal','California burrito','1 burrito','out',45,1300,18,0,'mgdF',13],['o_mon','Monster or super burrito','1 burrito','out',60,1750,24,0,'mgd',17.5],['o_caf','Carne asada fries plate','1 plate','out',50,1750,25,0,'mdF',17.5],['o_pzw','Whole medium pepperoni pizza','8 slices','out',90,1800,34,0,'gdmrx',18],
 ['psyl','Psyllium husk','1 tbsp','oth',0,20,0,3.5,''],['sterol','Plant sterols (supplement or fortified food)','1 g sterols','oth',0,10,0,0,'S'],['algae','Algae oil omega-3','1 serving','oth',0,10,0,0,'o'],['fishoil','Fish oil','1 serving','oth',0,10,0,0,'fo'],
 ['smartb','Smart Balance spread','1 tbsp','fat',0,80,2.5,0,''],['odrz','Olive oil drizzle','1 tsp','fat',0,40,.6,0,''],['butpat','Butter, 1 pat','1 tsp','fat',0,35,2.4,0,'d'],
-['outsh','Outshine fruit bar','1 bar','treat',0,70,0,.3,'ka'],['pickle','Dill pickles','1 spear','veg',0,5,0,.1,''],['ctom','Cherry tomatoes','1 cup (about 10)','veg',1.3,27,0,.4,'v'],['seaw','Olive oil seaweed snacks','1 pack (5 g)','treat',1,30,.3,0,''],
+['outsh','Outshine fruit bar','1 bar','treat',0,70,0,.3,'ka'],['pickle','Dill pickles','1 spear','veg',0,5,0,.1,''],['bpickle','Baby whole dill pickles','1 pickle (28 g)','veg',.1,3,0,.1,''],['ctom','Cherry tomatoes','1 cup (about 10)','veg',1.3,27,0,.4,'v'],['seaw','Olive oil seaweed snacks','1 pack (5 g)','treat',1,30,.3,0,''],
 ];
 /* Dev-only foods and the dev wording of shared foods. In alpha and beta the dev-only entries are dropped and the shared entries go back to the wording below. */
-const FD_DEV_ONLY=new Set(['jbstrip','chkter','mypclear','canfr','canfw','ccsoup']);
+const FD_DEV_ONLY=new Set(['jbstrip','chkter','mypclear','canfr','canfw','ccsoup','bpickle']);
 const FD_SHARED={strc:['strc','String cheese','1 stick','dairy',7,80,3,0,'d'],dfruit:['dfruit','Dried fruit','2 tbsp','fruit',.5,50,0,.3,'k'],tamale:['tamale','Tamale','1 tamale','grain',8,300,6,0,'h'],ramen:['ramen','Instant ramen (Maruchan or Top Ramen)','1 pack','grain',8,380,8,0,'hgy']};
 const FD=(isBeta?FD0.filter(r=>!FD_DEV_ONLY.has(r[0])).map(r=>FD_SHARED[r[0]]||r):FD0).map(([id,n,s,g,p,k,sf,fs,fl,sq])=>({id,n,s,g,p,k,sf,fs,fl,sq}));

@@ -33,7 +33,7 @@ The ALPHA tag is blue.
 **Native Android app (2026-12-11):** Capacitor wrapper in `native/`, built by GitHub Actions as debug APKs: "Spotter App Dev" (from dev) and "Spotter App Alpha". Adds Health Connect sleep import on the Week page, share-sheet backups and a green APP tag. The web builds only gained `isNative` checks, so the web links behave as before. Not yet tried on a phone.
 
 ### dev
-Last release: the Week page redesign, hours/minutes sleep entry and the active-workout header (Finish button) fix, 2026-12-11, shipped alone with `release.py both --change efe63e8 e8fedc2`. Later alpha work (Garnet Grove text red and bank bars, the Android app) is not in dev or beta. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
+Last release: the Week page redesign, hours/minutes sleep entry and the active-workout header (Finish button) fix, 2026-12-11, shipped alone with `release.py both --change efe63e8 e8fedc2`. The native-app code (c2be600, 4ddfcfe) went to dev alone afterwards, the same day, with `release.py dev --change`; it does nothing on the web link. Garnet Grove text red and the bank bars (d0efe7e) are not in dev or beta, and the native-app code is not in beta. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 - Features:
   - Week page with the top-bar pill (placed before the logo)
   - sleep tracking

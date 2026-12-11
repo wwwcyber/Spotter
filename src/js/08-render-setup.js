@@ -26,6 +26,7 @@ const BKV=3;
 const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
 let BKJ=null;
 async function saveBackup(){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ if(isNative){if(await natSaveBackup(t,name)){S.lastBackup=Date.now();saveLocal();toast('Backup saved')}return}
  let f=null;try{f=new File([t],name,{type:'application/json'})}catch(e){}
  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Spotter backup'});S.lastBackup=Date.now();saveLocal();toast('Backup saved');return}}catch(err){if(err&&err.name==='AbortError')return}
  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.lastBackup=Date.now();saveLocal();toast('Backup downloaded')}
@@ -95,5 +96,5 @@ function obDraw(){const o=OB,ch=(k,v,l)=>`<button class="chip ${String(o[k])===S
  if(o.step===5){const R=obPlan(o);body=`<h2>Your routines</h2><p class="mute">${obNote(o)} Starting weights are conservative guesses for about 10 reps with a few left in the tank. Machines vary, so change any weight that feels off. After your first workout the coach works from what you actually lifted.</p>${R.map(r=>`<div class="card"><b>${esc(r.name)}</b>${r.items.map(i=>`<div class="mute" style="font-size:14px;margin-top:4px">${esc(exBy(i.ex).name)} · ${exBy(i.ex).k==='t'?'10 min':i.sets.length+' × '+i.sets[0].r+(i.sets[0].w?' @ '+i.sets[0].w+' '+o.units:'')}</div>`).join('')}</div>`).join('')}`}
  $('#modal').innerHTML=`<div class="ov setup"><div class="sheet">${body}<div class="row" style="margin-top:16px">${o.step?'<button class="btn sp" data-a="obBack">Back</button>':'<button class="btn sp" data-a="obSkip">Skip setup</button>'}${last?'<button class="btn pri sp" data-a="obDone">Create routines</button>':'<button class="btn pri sp" data-a="obNext">Next</button>'}</div></div></div>`}
 function obApply(){const o=OB;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units;if(S.nut&&!n(S.nut.bw)){S.nut.bw=o.bw;S.nut.bwu=o.units;saveNut()}}S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
+if(!isNative&&'serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 

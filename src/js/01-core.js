@@ -1,7 +1,10 @@
 /* ---------- persistence ---------- */
 /* Mode comes from the page path, so one built file serves every link. dev = everything (personal build). alpha and beta = the shared build; isBeta is true for both and switches off the dev-only features. alpha is where new work is tried first. */
-const isAlpha=/\/alpha\//.test(location.pathname),isBeta=isAlpha||/\/beta\//.test(location.pathname);
-const LSK=isAlpha?'spotter.alpha':/\/dev\//.test(location.pathname)?'spotter.dev':isBeta?'spotter.beta':'plates.v1';
+/* The native Android app (Capacitor, native/) serves the page from its own address, so it names its channel in window.SPOTTER_CH instead (native/prep.py writes it). */
+const NCAP=window.Capacitor,isNative=!!(NCAP&&NCAP.isNativePlatform&&NCAP.isNativePlatform()),NCH=isNative&&['alpha','dev','beta'].includes(window.SPOTTER_CH)?window.SPOTTER_CH:'';
+const CHP=NCH?'/'+NCH+'/':location.pathname;
+const isAlpha=/\/alpha\//.test(CHP),isBeta=isAlpha||/\/beta\//.test(CHP);
+const LSK=isAlpha?'spotter.alpha':/\/dev\//.test(CHP)?'spotter.dev':isBeta?'spotter.beta':'plates.v1';
 let lt;function saveLocal(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}},300)}
 try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();

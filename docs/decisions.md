@@ -11,7 +11,7 @@ These are decided. Don't reopen them unless Seth asks. Each line gives the decis
 - **Dev-only items are hidden by path (`!isBeta`, `FD_DEV_ONLY`), not swapped in at release.** A release can't then overwrite or leak them.
 - **"Add X to dev" moves only X.** Seth called all-or-nothing releases a bad setup after unrelated alpha work reached dev.
 - **Backup and restore offers both merge and replace.** It moves data between channels and into the future native app, which has separate storage.
-- **A Capacitor native build, "Spotter App Dev", is planned (not started).** It's meant to pull sleep from Health Connect.
+- **A Capacitor native app, built in alpha first ("Spotter App Alpha"); "Spotter App Dev" comes later.** It pulls sleep from Health Connect.
 
 ## App structure
 

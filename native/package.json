@@ -1,0 +1,17 @@
+{
+  "name": "spotter-native",
+  "private": true,
+  "description": "Capacitor (native Android) wrapper for Spotter. See native/README.md.",
+  "scripts": {
+    "prep": "python3 prep.py",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.8",
+    "@capacitor/cli": "8.3.8",
+    "@capacitor/core": "8.3.8",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@capgo/capacitor-health": "8.14.1"
+  }
+}

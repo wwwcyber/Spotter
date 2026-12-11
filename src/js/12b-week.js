@@ -105,7 +105,7 @@ function vWeek(){const c=slCfg(),today=dk(Date.now()),sun=sunOf(today),E=wkEval(
  <div class="wkrw">${all?`<span class="wkbadge">★ Perfect week${fin?'':' so far'}</span>`:''}<span class="wkchip">${streak} week${streak===1?'':'s'} in a row</span>${perf?`<span class="wkchip">${perf} perfect week${perf===1?'':'s'}</span>`:''}${G.any?`<span class="wkchip">Last week ${G.on}/${G.Y}</span>`:''}</div></div>`;
  if(!E.Y)return head+`<div class="card"><p class="mute" style="margin:0">Turn on workouts, nutrition or sleep to see meters here.</p></div>`+wkSettings(c);
  const dl=`<div class="wkdays">${DN7.map((d,i)=>`<div class="wkdl${i===E.idx?' t':''}">${d}</div>`).join('')}</div>`;
- return head+(c.on?sleepCard(E,c):'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
+ return head+(c.on?sleepCard(E,c)+hcCard():'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
 const bDateS=k=>new Date(k+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 /* ---------- events ---------- */

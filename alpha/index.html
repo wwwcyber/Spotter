@@ -355,8 +355,11 @@ const sorted=()=>S.workouts.slice().sort((a,b)=>b.end-a.end);
 function lastMap(){const m={};for(const w of sorted())for(const it of w.items)if(!m[it.ex])m[it.ex]=it.sets;return m}
 /* ---------- persistence ---------- */
 /* Mode comes from the page path, so one built file serves every link. dev = everything (personal build). alpha and beta = the shared build; isBeta is true for both and switches off the dev-only features. alpha is where new work is tried first. */
-const isAlpha=/\/alpha\//.test(location.pathname),isBeta=isAlpha||/\/beta\//.test(location.pathname);
-const LSK=isAlpha?'spotter.alpha':/\/dev\//.test(location.pathname)?'spotter.dev':isBeta?'spotter.beta':'plates.v1';
+/* The native Android app (Capacitor, native/) serves the page from its own address, so it names its channel in window.SPOTTER_CH instead (native/prep.py writes it). */
+const NCAP=window.Capacitor,isNative=!!(NCAP&&NCAP.isNativePlatform&&NCAP.isNativePlatform()),NCH=isNative&&['alpha','dev','beta'].includes(window.SPOTTER_CH)?window.SPOTTER_CH:'';
+const CHP=NCH?'/'+NCH+'/':location.pathname;
+const isAlpha=/\/alpha\//.test(CHP),isBeta=isAlpha||/\/beta\//.test(CHP);
+const LSK=isAlpha?'spotter.alpha':/\/dev\//.test(CHP)?'spotter.dev':isBeta?'spotter.beta':'plates.v1';
 let lt;function saveLocal(){clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}},300)}
 try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();
@@ -1025,6 +1028,7 @@ const BKV=3;
 const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
 let BKJ=null;
 async function saveBackup(){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ if(isNative){if(await natSaveBackup(t,name)){S.lastBackup=Date.now();saveLocal();toast('Backup saved')}return}
  let f=null;try{f=new File([t],name,{type:'application/json'})}catch(e){}
  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Spotter backup'});S.lastBackup=Date.now();saveLocal();toast('Backup saved');return}}catch(err){if(err&&err.name==='AbortError')return}
  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);S.lastBackup=Date.now();saveLocal();toast('Backup downloaded')}
@@ -1094,7 +1098,7 @@ function obDraw(){const o=OB,ch=(k,v,l)=>`<button class="chip ${String(o[k])===S
  if(o.step===5){const R=obPlan(o);body=`<h2>Your routines</h2><p class="mute">${obNote(o)} Starting weights are conservative guesses for about 10 reps with a few left in the tank. Machines vary, so change any weight that feels off. After your first workout the coach works from what you actually lifted.</p>${R.map(r=>`<div class="card"><b>${esc(r.name)}</b>${r.items.map(i=>`<div class="mute" style="font-size:14px;margin-top:4px">${esc(exBy(i.ex).name)} · ${exBy(i.ex).k==='t'?'10 min':i.sets.length+' × '+i.sets[0].r+(i.sets[0].w?' @ '+i.sets[0].w+' '+o.units:'')}</div>`).join('')}</div>`).join('')}`}
  $('#modal').innerHTML=`<div class="ov setup"><div class="sheet">${body}<div class="row" style="margin-top:16px">${o.step?'<button class="btn sp" data-a="obBack">Back</button>':'<button class="btn sp" data-a="obSkip">Skip setup</button>'}${last?'<button class="btn pri sp" data-a="obDone">Create routines</button>':'<button class="btn pri sp" data-a="obNext">Next</button>'}</div></div></div>`}
 function obApply(){const o=OB;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units;if(S.nut&&!n(S.nut.bw)){S.nut.bw=o.bw;S.nut.bwu=o.units;saveNut()}}S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
+if(!isNative&&'serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 /* ---------- nutrition ---------- */
 const NG=[['out','Meals out'],['pro','Protein'],['veg','Vegetables'],['fruit','Fruit'],['dairy','Dairy & alternatives'],['grain','Grains & starches'],['fat','Fats, nuts & seeds'],['treat','Treats & snacks'],['drink','Drinks'],['oth','Other']];
 /* id, name, serving, group, protein g, kcal, sat fat g, soluble fiber g, flags.
@@ -2009,7 +2013,7 @@ function vWeek(){const c=slCfg(),today=dk(Date.now()),sun=sunOf(today),E=wkEval(
  <div class="wkrw">${all?`<span class="wkbadge">★ Perfect week${fin?'':' so far'}</span>`:''}<span class="wkchip">${streak} week${streak===1?'':'s'} in a row</span>${perf?`<span class="wkchip">${perf} perfect week${perf===1?'':'s'}</span>`:''}${G.any?`<span class="wkchip">Last week ${G.on}/${G.Y}</span>`:''}</div></div>`;
  if(!E.Y)return head+`<div class="card"><p class="mute" style="margin:0">Turn on workouts, nutrition or sleep to see meters here.</p></div>`+wkSettings(c);
  const dl=`<div class="wkdays">${DN7.map((d,i)=>`<div class="wkdl${i===E.idx?' t':''}">${d}</div>`).join('')}</div>`;
- return head+(c.on?sleepCard(E,c):'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
+ return head+(c.on?sleepCard(E,c)+hcCard():'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
 const bDateS=k=>new Date(k+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 /* ---------- events ---------- */
@@ -2034,6 +2038,64 @@ const SLF=['slBed','slLenH','slLenM'];
 document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(V==='week'&&f&&['slB0','slB1'].includes(f))render()});
 document.addEventListener('focusout',e=>{const f=e.target.dataset&&e.target.dataset.f;if(V!=='week'||!SLF.includes(f))return;const n=e.relatedTarget,nf=n&&n.dataset&&n.dataset.f;if(SLF.includes(nf))return;setTimeout(()=>{if(V==='week'&&!SLF.includes(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f))render()},0)});
 document.addEventListener('toggle',e=>{if(e.target.dataset&&'wkset' in e.target.dataset)WKSO=e.target.open},true);
+/* ---------- Health Connect sleep (native Android app only) ----------
+   Reads sleep sessions that Health Connect holds (Fitbit and other apps write them there) through the
+   @capgo/capacitor-health plugin, and turns each into a sleep record: keyed by the morning you woke,
+   bed = when the session started, len = hours asleep (awake stages left out), src:'imported'.
+   Nights entered by hand are never overwritten. S.sleep.hcl = when the last import ran.
+   On the web build none of this shows: hcCard() returns '' and nothing runs. */
+const hcP=()=>isNative&&NCAP.Plugins?NCAP.Plugins.Health:null;
+let HCS=null,HCBUSY=false; /* HCS: {ok: Health Connect usable, why, granted} */
+const hcHM=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+/* one record per wake-up morning: the longest session ending that day (naps lose to the night's sleep) */
+function hcNights(samples){const out={};
+ for(const x of samples||[]){const st=new Date(x.startDate),en=new Date(x.endDate);if(isNaN(st)||isNaN(en)||en<=st)continue;
+  const asleep=Array.isArray(x.stages)&&x.stages.length?x.stages.filter(g=>g.stage!=='awake'&&g.stage!=='inBed').reduce((a,g)=>a+(+g.durationMinutes||0),0):(en-st)/6e4;
+  if(!(asleep>=30)||asleep>960)continue;const k=dk(en),o=out[k];if(!o||asleep>o.min)out[k]={min:asleep,bed:hcHM(st),id:x.platformId||''}}
+ return out}
+async function hcStatus(){const P=hcP();if(!P)return null;
+ try{const a=await P.isAvailable();HCS={ok:!!a.available,why:a.reason||''};
+  if(HCS.ok){const s=await P.checkAuthorization({read:['sleep']});HCS.granted=(s.readAuthorized||[]).includes('sleep')}}
+ catch(e){HCS={ok:false,why:String((e&&e.message)||e)}}
+ return HCS}
+/* auto: quiet catch-up from a little before the last import; otherwise the last `days` days */
+async function hcSync(auto,days){const P=hcP();if(!P||HCBUSY||!(HCS&&HCS.ok&&HCS.granted))return 0;HCBUSY=true;
+ const s=slEnsure(),now=Date.now(),from=auto&&s.hcl?Math.max(s.hcl-3*864e5,now-30*864e5):now-(days||30)*864e5;let n=0;
+ try{const r=await P.readSamples({dataType:'sleep',startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),limit:1000,ascending:true});
+  const N=hcNights(r&&r.samples);
+  for(const k in N){const o=s.recs[k];if(o&&o.src!=='imported'&&(o.bed||o.len))continue;
+   const len=Math.round(N[k].min/60*1e4)/1e4;if(o&&o.src==='imported'&&o.bed===N[k].bed&&o.len===len)continue;
+   s.recs[k]={bed:N[k].bed,len,src:'imported',at:now};n++}
+  s.hcl=now;saveSleep();if(!auto)toast(n?`Imported ${n} night${n===1?'':'s'} of sleep`:'No new sleep in Health Connect');
+  if(n&&V==='week')render()}
+ catch(e){if(!auto)toast('Health Connect import failed: '+String((e&&e.message)||e).slice(0,80))}
+ HCBUSY=false;return n}
+function hcCard(){if(!hcP())return'';const s=S.sleep||{};const last=s.hcl?new Date(s.hcl).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
+ let line,btn;
+ if(!HCS)line='Checking…',btn='';
+ else if(!HCS.ok)line='Health Connect isn\'t available on this phone yet.',btn='<button class="btn sm" data-a="hcOpen">Open Health Connect</button>';
+ else if(!HCS.granted)line='Fill in your sleep automatically from Health Connect, where Fitbit and other sleep apps save it. Nights you entered by hand are kept.',btn='<button class="btn pri sm" data-a="hcAsk">Connect</button>';
+ else line=(last?'Last import '+last+'. ':'')+'New nights come in each time you open the app. Nights you entered by hand are kept.',btn=`<button class="btn sm" data-a="hcNow">Import now</button><button class="btn sm" data-a="hcOpen">Permissions</button>`;
+ return `<div class="card"><div class="row"><b class="sp">Health Connect</b>${btn}</div><p class="mute" style="margin:6px 0 0;font-size:13px">${line}</p></div>`}
+async function hcClick(a){if(!a.startsWith('hc'))return false;const P=hcP();if(!P)return true;
+ try{
+  if(a==='hcOpen'){await P.openHealthConnectSettings();return true}
+  if(a==='hcAsk'){const r=await P.requestAuthorization({read:['sleep'],requestHistoryAccess:true});HCS.granted=(r.readAuthorized||[]).includes('sleep');
+   if(HCS.granted)await hcSync(false,r.historyAccessAuthorized?90:30);else toast('Sleep access was not turned on');render();return true}
+  if(a==='hcNow'){toast('Importing…');await hcSync(false,30);render();return true}
+ }catch(e){toast('Health Connect: '+String((e&&e.message)||e).slice(0,80))}
+ return true}
+/* on start, and each time the app comes back to the front (at most every 20 minutes) */
+let HCLAST=0;
+async function hcTick(){if(!hcP()||Date.now()-HCLAST<12e5)return;HCLAST=Date.now();await hcStatus();await hcSync(true);if(V==='week')render()}
+if(hcP()){setTimeout(hcTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)hcTick()})}
+
+/* Backup in the native app: the WebView has no file download or Web Share, so write the file to the app's
+   cache with @capacitor/filesystem and hand it to the Android share sheet (Drive, Files, email…). */
+async function natSaveBackup(t,name){const P=NCAP.Plugins;
+ try{const w=await P.Filesystem.writeFile({path:name,data:t,directory:'CACHE',encoding:'utf8'});
+  await P.Share.share({title:'Spotter backup',files:[w.uri],dialogTitle:'Save Spotter backup'});return true}
+ catch(e){const m=String((e&&e.message)||e);if(!/cancel/i.test(m))toast('Backup failed: '+m.slice(0,80));return false}}
 document.addEventListener('click',e=>{const ov=e.target;if(!ov.classList||!ov.classList.contains('ov')||ov.classList.contains('setup'))return;
  const no=ov.querySelector('[data-a=askNo]');if(no){no.click();return}
  const typed=[...ov.querySelectorAll('input,textarea')].some(x=>x.id!=='nfq'&&x.type!=='file'&&x.value&&x.value!==x.defaultValue);if(typed)return;
@@ -2045,7 +2107,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(posClick(a,b))return;
  if(await nutClick(a,b))return;
  if(await bodyClick(a,b))return;
- if(wkClick(a,b))return;if(hvClick(a,b))return;if(hvoClick(a,b))return;
+ if(wkClick(a,b))return;if(await hcClick(a,b))return;if(hvClick(a,b))return;if(hvoClick(a,b))return;
  if(a==='ptab'){go(b.dataset.v);return}
  if(a==='modeSet'){modeSet(b.dataset.v);return}
  if(a==='palSet'){palSet(b.dataset.t,b.dataset.v);return}

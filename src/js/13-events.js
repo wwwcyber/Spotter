@@ -9,7 +9,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(posClick(a,b))return;
  if(await nutClick(a,b))return;
  if(await bodyClick(a,b))return;
- if(wkClick(a,b))return;if(hvClick(a,b))return;if(hvoClick(a,b))return;
+ if(wkClick(a,b))return;if(await hcClick(a,b))return;if(hvClick(a,b))return;if(hvoClick(a,b))return;
  if(a==='ptab'){go(b.dataset.v);return}
  if(a==='modeSet'){modeSet(b.dataset.v);return}
  if(a==='palSet'){palSet(b.dataset.t,b.dataset.v);return}

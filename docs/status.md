@@ -30,6 +30,8 @@ The ALPHA tag is blue.
 - Sleep entry: bedtime and "Slept" side by side; Slept is two boxes, hours and minutes (`slLenH`, `slLenM`), still saved as one decimal `len`, so old records read the same. The page redraws only when focus leaves all three sleep boxes.
 - Fixed: `hm()` could show "7h 60m". The Week header class was renamed `wkh`; the old `.wkhead{display:block!important}` was also forcing the active-workout header (same class) out of its flex layout.
 
+**Native Android app "Spotter App Alpha" (2026-12-11, alpha only):** Capacitor wrapper in `native/`, built by GitHub Actions as a debug APK. Adds Health Connect sleep import on the Week page and share-sheet backups. The web build only gained `isNative` checks, so the web links behave as before. Not yet tried on a phone.
+
 ### dev
 Last release: the palette-picker release (2026-12-10). dev has the same features as alpha. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 - Features:
@@ -109,7 +111,7 @@ All are shown in chat previews, not stored in the repo:
 3. Pick dev colors for Progress and Body. Candidates: violet, ocean, garnet, jade, tanzanite, ruby.
 4. Remaining-card bank bars now use the tab palette (used = `--pri`, over = `--acc`) in alpha. Dev: same three CSS lines only, pending Seth's yes.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
-9. Capacitor build "Spotter App Dev", with Health Connect sleep import.
+9. Native app: try "Spotter App Alpha" on the Pixel (Health Connect sleep, backup and restore, status and gesture bars). Then build "Spotter App Dev" (flavor ready; packages `dev/`).
 10. Extras suggested earlier that Seth hasn't decided on:
     - symptom check-in
     - meds and supplements checklist

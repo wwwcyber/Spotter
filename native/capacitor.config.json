@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.wwwcyber.spotter",
+  "appName": "Spotter App",
+  "webDir": "www",
+  "backgroundColor": "#0e1411",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

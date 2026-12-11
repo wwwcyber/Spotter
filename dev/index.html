@@ -1142,10 +1142,10 @@ const FD0=[
 ['o_cal','California burrito','1 burrito','out',45,1300,18,0,'mgdF',13],['o_mon','Monster or super burrito','1 burrito','out',60,1750,24,0,'mgd',17.5],['o_caf','Carne asada fries plate','1 plate','out',50,1750,25,0,'mdF',17.5],['o_pzw','Whole medium pepperoni pizza','8 slices','out',90,1800,34,0,'gdmrx',18],
 ['psyl','Psyllium husk','1 tbsp','oth',0,20,0,3.5,''],['sterol','Plant sterols (supplement or fortified food)','1 g sterols','oth',0,10,0,0,'S'],['algae','Algae oil omega-3','1 serving','oth',0,10,0,0,'o'],['fishoil','Fish oil','1 serving','oth',0,10,0,0,'fo'],
 ['smartb','Smart Balance spread','1 tbsp','fat',0,80,2.5,0,''],['odrz','Olive oil drizzle','1 tsp','fat',0,40,.6,0,''],['butpat','Butter, 1 pat','1 tsp','fat',0,35,2.4,0,'d'],
-['outsh','Outshine fruit bar','1 bar','treat',0,70,0,.3,'ka'],['pickle','Dill pickles','1 spear','veg',0,5,0,.1,''],['ctom','Cherry tomatoes','1 cup (about 10)','veg',1.3,27,0,.4,'v'],['seaw','Olive oil seaweed snacks','1 pack (5 g)','treat',1,30,.3,0,''],
+['outsh','Outshine fruit bar','1 bar','treat',0,70,0,.3,'ka'],['pickle','Dill pickles','1 spear','veg',0,5,0,.1,''],['bpickle','Baby whole dill pickles','1 pickle (28 g)','veg',.1,3,0,.1,''],['ctom','Cherry tomatoes','1 cup (about 10)','veg',1.3,27,0,.4,'v'],['seaw','Olive oil seaweed snacks','1 pack (5 g)','treat',1,30,.3,0,''],
 ];
 /* Dev-only foods and the dev wording of shared foods. In alpha and beta the dev-only entries are dropped and the shared entries go back to the wording below. */
-const FD_DEV_ONLY=new Set(['jbstrip','chkter','mypclear','canfr','canfw','ccsoup']);
+const FD_DEV_ONLY=new Set(['jbstrip','chkter','mypclear','canfr','canfw','ccsoup','bpickle']);
 const FD_SHARED={strc:['strc','String cheese','1 stick','dairy',7,80,3,0,'d'],dfruit:['dfruit','Dried fruit','2 tbsp','fruit',.5,50,0,.3,'k'],tamale:['tamale','Tamale','1 tamale','grain',8,300,6,0,'h'],ramen:['ramen','Instant ramen (Maruchan or Top Ramen)','1 pack','grain',8,380,8,0,'hgy']};
 const FD=(isBeta?FD0.filter(r=>!FD_DEV_ONLY.has(r[0])).map(r=>FD_SHARED[r[0]]||r):FD0).map(([id,n,s,g,p,k,sf,fs,fl,sq])=>({id,n,s,g,p,k,sf,fs,fl,sq}));
 const ALG=[['n','Peanut'],['t','Tree nut'],['s','Shellfish'],['f','Fish'],['e','Egg'],['y','Soy'],['z','Sesame']];
@@ -1520,10 +1520,10 @@ function calField(f,t){if(!f.startsWith('cal')||!S.nut)return false;const c=S.nu
  return false}
 /* ---------- vegetables and trends (Seth's plan) ---------- */
 /* Vegetable subgroups follow the Dietary Guidelines for Americans 2020–2025 (DGA). Weekly amounts are its 2,000-calorie pattern, in cups. */
-const VGRP=[['dg','Dark green',1.5,['spin','kale','greens','bokc','broc']],['ro','Red and orange',5.5,['carr','pepp','tom','ctom','sweetp','cjuice','tjuice']],['bp','Beans, peas, lentils',1.5,['lent','bbean','kbean','chick','edam','lupini','rchick','refried','hummus']],['st','Starchy',5,['potato','corn','peas']],['ot','Other',4,['brus','caul','cabb','cuke','zuc','gbean','asp','mush','onion','okra','eggp','pickle']]];
+const VGRP=[['dg','Dark green',1.5,['spin','kale','greens','bokc','broc']],['ro','Red and orange',5.5,['carr','pepp','tom','ctom','sweetp','cjuice','tjuice']],['bp','Beans, peas, lentils',1.5,['lent','bbean','kbean','chick','edam','lupini','rchick','refried','hummus']],['st','Starchy',5,['potato','corn','peas']],['ot','Other',4,['brus','caul','cabb','cuke','zuc','gbean','asp','mush','onion','okra','eggp','pickle','bpickle']]];
 const vgOf=id=>{for(const g of VGRP)if(g[3].includes(id))return g[0];return''};
 const WGR=['oats','oatsgf','brice','quin','barley','wwbread','wwpasta','ctort','popc'];
-const isPlant=f=>f.id!=='vegany'&&f.g!=='out'&&!/^cf-/.test(f.id)&&(f.g==='veg'||f.g==='fruit'||!!vgOf(f.id)||WGR.includes(f.id)||(f.g==='fat'&&has(f,'t'))||['pumps','chia','flax','avo','peanut','tofu','tempeh'].includes(f.id))&&f.id!=='pickle';
+const isPlant=f=>f.id!=='vegany'&&f.g!=='out'&&!/^cf-/.test(f.id)&&(f.g==='veg'||f.g==='fruit'||!!vgOf(f.id)||WGR.includes(f.id)||(f.g==='fat'&&has(f,'t'))||['pumps','chia','flax','avo','peanut','tofu','tempeh'].includes(f.id))&&f.id!=='pickle'&&f.id!=='bpickle';
 const lnm=f=>esc(f.n.replace(/\s*\([^)]*\)/g,'').toLowerCase());
 const eQ=e=>fBy(e.f).g==='out'?1:e.q;
 function nDays(n){const t=dk(Date.now());return Array.from({length:n},(_,i)=>dkAdd(t,i-n+1))}
@@ -1602,7 +1602,7 @@ const WWOK=true;
 const SUG={pumix:7,soda:39,ojuice:21,ajuice:24,cjuice:9,gjuice:36,sport:34,lattes:35,wine:1,candy:20,dchoc:5,mchoc:15,lindor:6,icecr:28,cake:35,pastry:15,muffin:30,donut:12,gbar:8,honey:17,cookie:9,gcookie:20,gcookie4:30,cereal:12,granola:12,fyog:20,pbar:5,outsh:15,dfruit:12,pinec:30,milk1:12,skim:12,milk2:12,milkw:12,kefir:12,gyog2:8,cott:8,oatm:7,soym:1,premier:1,oikos:1,myp:1,quesa:3,avotoast:2,gbread:2,pizza:4,shin:4,bagel:6,wbread:3,wwbread:4,crack:1,pretz:1,ketch:4,hummus:0,pb:3,granb:12,sweetp:6,corn:6,o_pz2:8,o_pxg:20,o_pxp:30,o_cfs:6,o_cff:7,o_bur:5,o_cal:6,o_mon:8,o_caf:6,o_pzw:30,out_l:10,out_s:20,out_b:35};
 const sugOf=f=>SUG[f.id]!=null?SUG[f.id]:has(f,'a')?Math.round((f.k||0)*.5/4):0;
 /* zero-point foods, modeled on WW's published list: fruit, non-starchy vegetables, corn and peas, eggs, skinless chicken and turkey breast, fish and shellfish, beans and lentils, tofu, tempeh, edamame, plain nonfat Greek yogurt */
-const WWZ=new Set(['chk','turk','egg','eggw','salmon','tuna','sard','mack','trout','wfish','shrimp','tofu','tempeh','edam','lent','bbean','kbean','chick','gyog','corn','peas','vegany','pickle','ctom']);
+const WWZ=new Set(['chk','turk','egg','eggw','salmon','tuna','sard','mack','trout','wfish','shrimp','tofu','tempeh','edam','lent','bbean','kbean','chick','gyog','corn','peas','vegany','pickle','bpickle','ctom']);
 const wwZero=f=>WWZ.has(f.id)||(f.g==='veg'&&has(f,'v'))||(f.g==='fruit'&&!['dfruit','pinec','canfr'].includes(f.id));
 const wwPts=f=>Math.max(0,Math.round((f.k||0)*.0305+(f.sf||0)*.275+sugOf(f)*.12-(f.p||0)*.098));
 const wwFromK=k=>Math.max(23,Math.round((k-700)*.0305));

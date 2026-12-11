@@ -23,7 +23,7 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 The ALPHA tag is blue.
 
 ### dev
-Last release: the palette-picker release (2026-12-10). dev has the same features as alpha. The palette picker's first chip on each tab is **Dusk Garden**, the channel default, and it stays selected until another palette is picked.
+Last release: the palette-picker release (2026-12-10). dev has the same features as alpha. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 - Features:
   - Week page with the top-bar pill (placed before the logo)
   - sleep tracking
@@ -32,7 +32,7 @@ Last release: the palette-picker release (2026-12-10). dev has the same features
   - tomato juice as a vegetable
   - Power Up Protein Mix
   - all dev-only features (see AGENTS.md)
-- Palette: **Dusk Garden** (`devth` class):
+- Palette: **Dark Amber** by default (formerly Dusk Garden, the `devth` class; the table below is the old per-tab Dusk Garden look, now only reachable by removing the picker default):
 
   | Tabs | Main color | Accent |
   |---|---|---|
@@ -88,7 +88,7 @@ All are shown in chat previews, not stored in the repo:
 
 ## Conflicts noted (the repo wins)
 
-- An older note says the dev palette is "ocean and tangerine". The repo has Dusk Garden.
+- An older note says the dev palette is "ocean and tangerine". Dev now defaults to Dark Amber; Dusk Garden was retired from the picker.
 - `src/README.md` describes `release.py` as the whole promotion flow. AGENTS.md now limits it: "add X" moves only X.
 
 ## Next tasks, in order

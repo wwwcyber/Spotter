@@ -21,9 +21,9 @@ async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted an
  S={units:'lb',rest:90,custom:[],routines:[],workouts:[],active:null,mv:12,nu:1,pos:{sess:[],level:0,holds:[],checks:[]}};
  OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='posture';render();toast('Spotter reset');maybeOnboard()}
 const PALS=[['olive','Garnet Grove','#a8222b','#8ea65a'],['burg','Bordeaux Frost','#9cc8ec','#d07a8c'],['copper','Dark Amber','#f08a4b','#c9a7ff'],['emer','Coral Jade','#5cc196','#f08a68'],['lime','Absinthe Night','#b4e62a','#d9c9b0'],['trop','Mango Abyss','#ff4d8d','#ff9f1c'],['dusk','Desert Sage','#81b29a','#e07a5f'],['rose','Santa Fe','#5b74ff','#ff8a3d']];
-const PAL0={w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'};
+const PAL0=isBeta?{w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'}:{w:'copper',p:'copper',b:'copper',f:'copper',x:'copper',k:'copper'};
 const PTABS=[['w','Workout'],['p','Progress'],['b','Body'],['f','Food'],['x','Extras'],['k','Week']];
-const PCH=isAlpha?null:!isBeta?['Dusk Garden',{w:['#f08a4b','#c9a7ff'],p:['#f08a4b','#c9a7ff'],b:['#f08a4b','#c9a7ff'],f:['#d86bd8','#ff8a4c'],x:['#34c46e','#ff7aa2'],k:['#f08a4b','#c9a7ff']}]:['Emerald Coast',{w:['#5cc196','#f08a68'],p:['#5cc196','#f08a68'],b:['#5cc196','#f08a68'],f:['#8b97ff','#f08a68'],x:['#25b5c4','#6fd6e2'],k:['#5cc196','#f08a68']}];
+const PCH=isBeta&&!isAlpha?['Emerald Coast',{w:['#5cc196','#f08a68'],p:['#5cc196','#f08a68'],b:['#5cc196','#f08a68'],f:['#8b97ff','#f08a68'],x:['#25b5c4','#6fd6e2'],k:['#5cc196','#f08a68']}]:null;
 function palOf(t){const v=(S.pal||{})[t];return PALS.some(p=>p[0]===v)?v:PCH?'':PAL0[t]}
 function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'?'k':'w'}
 function palApply(){const h=document.documentElement;h.classList.add('pp');const cur=palOf(palTab()),fd=palOf('f');PALS.forEach(([k])=>{h.classList.toggle('pv-'+k,k===cur);h.classList.toggle('pf-'+k,k===fd)})}

@@ -74,7 +74,7 @@ Dev-only features (gated `!isBeta`):
 - **Palettes:** see the full list in `docs/status.md`.
   - main and beta: Emerald Coast, the default `:root` rules plus `.pos`, `.ext` and `.nut`.
   - alpha, dev and beta: a per-tab picker in Settings (`PALS`, `PCH`, `palApply` and `vPalettes` in `11-modes.js`; CSS `:root.pp.pv-<id>`). On alpha the defaults are `PAL0`; on dev and beta the default is the channel's own palette.
-  - dev: Dusk Garden, the `devth` class.
+  - dev: Dark Amber is the default on every tab (the old Dusk Garden, `devth`, no longer has a chip).
   - Seth dislikes yellow and teal as accent colors. Each tab's big cards (`.panel`, `.npanel`, the timer ring `#gr`) need theme overrides too, not just the CSS variables.
 - **Theme classes on `<html>`:** `pos`, `ext`, `nut`, `bod` (Body tab) and `prg` (Progress, `V==='stats'`), toggled in `render()`.
 - **Food entries:** `[id,name,serving,group,protein,kcal,satfat,solfiber,flags]`. Ids are short and lowercase (`tjuice`, `pumix`). A square cost goes in `SQ0`, and sugar grams for WW style go in `SUG`.

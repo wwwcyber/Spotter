@@ -34,7 +34,7 @@ It ships as a single-file web app on GitHub Pages (`wwwcyber/Spotter`, branch `m
 - `src/js/11b-hevy.js` and `src/js/11c-hevyout.js`: Hevy CSV import and export.
 - `src/js/12-body.js`: Body tab: DEXA scans, PDF parsing, encryption, surgery marks, bank calibration.
 - `src/js/12b-week.js`: sleep records and the Week page (`vWeek`, `wkEval`, `wkBadge`, `sleepFlag`).
-- `src/js/12c-health.js`: native app only: Health Connect sleep import (`hcSync`, `hcCard`) and the share-sheet backup (`natSaveBackup`).
+- `src/js/12c-health.js`: native app only: Health Connect import of sleep, weight, steps and resting heart rate (`hcSync`, `hcCard`, `hcRows`) and the share-sheet backup (`natSaveBackup`).
 - `src/js/13-events.js`: click and field dispatch (`onField`), start-up.
 - `build.py`: joins `src/` into `alpha/index.html`. It refuses to build on duplicate top-level names or a syntax error. `release.py` imports its `assemble`, `top_names` and `syntax_error`.
 - `release.py`: ships chosen alpha commits into `dev/` and/or `beta/` with a three-way merge (`--change`), lists what alpha has that a channel lacks (`--pending`), or copies all of `alpha/` over them (no flag). It writes files only; it never commits or pushes.

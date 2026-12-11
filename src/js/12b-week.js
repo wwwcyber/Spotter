@@ -85,7 +85,7 @@ function sleepCard(E,c){const today=dk(Date.now());if(!SE||SE>today||SE<E.keys[0
  <div class="chips slday">${days.map(k=>{const has=slRecs()[k];return `<button class="chip ${k===SE?'on':''}" data-a="slDay" data-v="${k}">${DN7[E.keys.indexOf(k)]}${has?' ✓':''}</button>`}).join('')}</div>
  <div class="slgrid"><div><label for="slBed">Bedtime</label><input class="f" id="slBed" type="time" data-f="slBed" value="${r.bed||''}"></div>
  <div><span class="sll">Slept</span><div class="slhm"><input class="f" type="number" inputmode="numeric" min="0" max="16" step="1" data-f="slLenH" value="${H}" placeholder="7" aria-label="Hours slept"><span>h</span><input class="f" type="number" inputmode="numeric" min="0" max="59" step="5" data-f="slLenM" value="${M}" placeholder="30" aria-label="Minutes slept"><span>m</span></div></div></div>
- ${r.bed||r.len?`<div class="slft"><span>${r.src==='imported'?'Imported':'Entered by hand'}</span><button class="btn sm" data-a="slClear">Clear</button></div>`:''}</div>`}
+ ${r.bed||r.len?`<div class="slft"><span>${r.src==='imported'?'Imported'+(r.from&&typeof hcApp==='function'?' from '+esc(hcApp(r.from)):''):'Entered by hand'}</span><button class="btn sm" data-a="slClear">Clear</button></div>`:''}${hcNightNote(SE,r.bed||r.len?r:null)}</div>`}
 
 let WKSO=false; /* week settings open */
 function wkSettings(c){const opt=(a,v,l)=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${l}</option>`;
@@ -105,7 +105,7 @@ function vWeek(){const c=slCfg(),today=dk(Date.now()),sun=sunOf(today),E=wkEval(
  <div class="wkrw">${all?`<span class="wkbadge">★ Perfect week${fin?'':' so far'}</span>`:''}<span class="wkchip">${streak} week${streak===1?'':'s'} in a row</span>${perf?`<span class="wkchip">${perf} perfect week${perf===1?'':'s'}</span>`:''}${G.any?`<span class="wkchip">Last week ${G.on}/${G.Y}</span>`:''}</div></div>`;
  if(!E.Y)return head+`<div class="card"><p class="mute" style="margin:0">Turn on workouts, nutrition or sleep to see meters here.</p></div>`+wkSettings(c);
  const dl=`<div class="wkdays">${DN7.map((d,i)=>`<div class="wkdl${i===E.idx?' t':''}">${d}</div>`).join('')}</div>`;
- return head+(c.on?sleepCard(E,c)+hcCard():'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
+ return head+(c.on?sleepCard(E,c)+hcCard():'')+`<div class="card">${dl}${E.M.map(m=>meterHtml(m,gm[m.id],E,c)).join('')}${hcRows(E)}${G.any?'<p class="wknote">A dot in a day means last week hit the goal that day.</p>':''}</div>`+wkSettings(c)}
 const bDateS=k=>new Date(k+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 /* ---------- events ---------- */

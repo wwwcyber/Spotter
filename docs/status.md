@@ -96,7 +96,6 @@ All are shown in chat previews, not stored in the repo:
 ## Conflicts noted (the repo wins)
 
 - An older note says the dev palette is "ocean and tangerine". Dev now defaults to Dark Amber; Dusk Garden was retired from the picker.
-- `src/README.md` describes `release.py` as the whole promotion flow. AGENTS.md now limits it: "add X" moves only X.
 
 ## Next tasks, in order
 
@@ -109,7 +108,6 @@ All are shown in chat previews, not stored in the repo:
 2. Done in alpha 2026-12-11: Garnet Grove sets `--prt` (`#ef6b70`, text-only red); text rules use `var(--prt,var(--pri))`, fills keep `--pri` `#a8222b`. `.nutsh` resets `--prt` so a food sheet over an olive tab doesn't inherit it.
 3. Pick dev colors for Progress and Body. Candidates: violet, ocean, garnet, jade, tanzanite, ruby.
 4. Remaining-card bank bars now use the tab palette (used = `--pri`, over = `--acc`) in alpha. Dev: same three CSS lines only, pending Seth's yes.
-5. Build a way to promote one change without shipping all of alpha. Options are per-feature flags, or a patch script that applies one commit's built changes.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
 9. Capacitor build "Spotter App Dev", with Health Connect sleep import.
 10. Extras suggested earlier that Seth hasn't decided on:

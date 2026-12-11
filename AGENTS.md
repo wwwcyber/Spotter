@@ -1,6 +1,6 @@
 ---
 description: Working rules and map for the Spotter repo (workout, nutrition and body-scan web app). Read first in every session.
-status: active — last updated 2026-12-10
+status: active — last updated 2026-12-11
 ---
 
 # Spotter
@@ -35,8 +35,8 @@ It ships as a single-file web app on GitHub Pages (`wwwcyber/Spotter`, branch `m
 - `src/js/12-body.js`: Body tab: DEXA scans, PDF parsing, encryption, surgery marks, bank calibration.
 - `src/js/12b-week.js`: sleep records and the Week page (`vWeek`, `wkEval`, `wkBadge`, `sleepFlag`).
 - `src/js/13-events.js`: click and field dispatch (`onField`), start-up.
-- `build.py`: joins `src/` into `alpha/index.html`. It refuses to build on duplicate top-level names or a syntax error.
-- `release.py`: copies `alpha/` to `dev/` and/or `beta/`, then fixes their manifests and service-worker cache names.
+- `build.py`: joins `src/` into `alpha/index.html`. It refuses to build on duplicate top-level names or a syntax error. `release.py` imports its `assemble`, `top_names` and `syntax_error`.
+- `release.py`: ships chosen alpha commits into `dev/` and/or `beta/` with a three-way merge (`--change`), lists what alpha has that a channel lacks (`--pending`), or copies all of `alpha/` over them (no flag). It writes files only; it never commits or pushes.
 - `alpha/`, `dev/`, `beta/`: built outputs (`index.html`, `manifest.webmanifest`, `sw.js`, icon). They are committed.
 - `index.html`, `manifest.webmanifest`, `sw.js` and the icons at the root: the main link. It is frozen and isn't built from `src/`.
 - `README.md`: user-facing install note.
@@ -55,8 +55,9 @@ URLs are case-sensitive: always `Spotter` with a capital S.
 The channel comes from the page path, so one built file serves alpha, dev and beta. `isBeta` is true on both alpha and beta. Dev-only code is gated with `!isBeta`.
 
 Promotion rules:
-- **"Add X to dev"** (or to beta) moves only X. Never ship all of alpha unless asked. If alpha holds other unreleased work, apply X by hand to `dev/index.html` (or `beta/index.html`). Keep the same change in `src/`, so a later release doesn't revert it. Before releasing, list what else would come along.
-- **"Add these changes to dev and beta"**, or "update beta", may use `release.py`, but only when alpha holds nothing beyond the requested changes. Otherwise, say what else would ship first.
+- Ask Seth before writing to or pushing `dev/` or `beta/`, every time.
+- **"Add X to dev"** (or to beta) moves only X. Never ship all of alpha unless asked. Commit X in alpha first, then `python3 release.py dev --change <X's commits> --dry-run`, then the same without `--dry-run`. If it stops, it lists the alpha commits X builds on; tell Seth and let him choose whether those go too. Apply by hand only when the merge can't (it says so), and keep the same change in `src/`.
+- **"Add these changes to dev and beta"**, or "update beta": use `--change` with those commits as well. A whole-build release (no flag) overwrites dev's own differences, so use it only when Seth asks for all of alpha. Run `release.py <target> --pending` first to show what else would come along.
 - Dev is also mirrored to a Claude artifact. See Commands.
 
 Dev-only features (gated `!isBeta`):
@@ -85,7 +86,12 @@ Dev-only features (gated `!isBeta`):
 ## Commands
 
 - Build alpha: `python3 build.py`. This writes `alpha/index.html`, the manifest and `sw.js` with a new cache name.
-- Release: `python3 release.py dev|beta|both`. This copies all of alpha; see the promotion rules first.
+- Release one change: `python3 release.py dev|beta|both --change <commit> [<commit>…|A..B] [--dry-run]`.
+  - Each commit's `src/` edit is rebuilt like `build.py` builds and merged into the target's `index.html` (`git merge-file`), so the target's own lines survive. Commits go oldest first; a range takes its commits that touched `src/`. The target's `sw.js` gets a new cache name.
+  - It stops, writing nothing to any target, when the change edits lines the target doesn't have, uses a top-level name the target lacks, or would leave a duplicate name or syntax error. It prints the alpha commits it needs (by `git blame`), or says the target has its own edits there. A commit the target already has is reported as `have` and skipped.
+  - It checks text and syntax, not behavior. Still load the target page after a release (see Local test).
+- What's pending: `python3 release.py dev|beta --pending` lists, by commit, alpha lines the target lacks, and counts lines only the target has.
+- Whole-build release: `python3 release.py dev|beta|both` copies all of alpha; `--dry-run` with no other flag prints the pending list instead. See the promotion rules first.
 - Deploy: `git push origin main`. GitHub Pages serves the result within a few minutes. The remote has moved to `github.com/wwwcyber/Spotter.git`.
 - Local test:
   - Serve with `python3 -m http.server 8765` from a temp folder holding `alpha/`, `dev/` and `beta/` copies.

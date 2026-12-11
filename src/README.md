@@ -15,6 +15,6 @@ The main link (`index.html` at the repo root) is the version shared with friends
 - `dev/` is the personal build (everything on, DEV badge, key `spotter.dev`).
 - `beta/` is the shareable build (key `spotter.beta`).
 
-`python3 release.py dev|beta|both` copies the current alpha build to dev/ and/or beta/. They only change when it is run. "Add these changes to dev and beta" = `release.py both`. It is all-or-nothing: whatever is in alpha at that moment ships.
+dev/ and beta/ only change when `release.py` is run. `python3 release.py dev --change <commit>` merges just that alpha commit into dev (or `beta`, `both`) and stops with a list of missing alpha commits if it depends on work the target lacks; `--pending` lists what alpha has that the target doesn't. With no flag it copies the whole alpha build, which also drops dev's own differences. AGENTS.md has the details.
 
 **Dev-only features** are gated with `!isBeta` (`isBeta` is true on alpha and beta). Dev-only foods are listed in `FD_DEV_ONLY` in `09-food-data.js`, with the shared wording of renamed foods in `FD_SHARED`. Because they live in the same file, a release can't overwrite them. They can only be previewed in alpha by running the build under a /dev/ path (see tests) or after releasing to dev.

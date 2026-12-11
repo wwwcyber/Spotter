@@ -36,6 +36,6 @@ cd android && ./gradlew assembleAlphaDebug
 Signing: Android installs an update only when it is signed with the same key as the installed app. CI uses the repository secret `SPOTTER_DEBUG_KEYSTORE` (base64 of a debug keystore) when it exists, and otherwise keeps the key from its first run in the Actions cache. A cache unused for 7 days is dropped; the next APK then needs the old app uninstalled first (back up first).
 
 Icons and splash images come from the web icons: `python3 -I native/icons.py . native/android/app/src/main/res` (needs Pillow).
-Each flavor can override them with its own channel's icons in `app/src/<flavor>/res` (same mipmap and splash files, plus `values/ic_launcher_background.xml`): `python3 -I native/icons.py alpha native/android/app/src/alpha/res` after copying the splash files from `main/res` there. Alpha has one; dev still uses `main/res` (green).
+Each flavor can override them with its own channel's icons in `app/src/<flavor>/res` (same mipmap and splash files, plus `values/ic_launcher_background.xml`): `python3 -I native/icons.py alpha native/android/app/src/alpha/res` after copying the splash files from `main/res` there. Alpha has one; dev uses `main/res` (green) and should stay that way.
 
 Versions: Capacitor 8.3.8 (Capacitor 9's command-line tool needs Node 24). minSdk 26 (Health Connect's minimum).

@@ -22,7 +22,7 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 
 The ALPHA tag is blue.
 
-**Per-channel icon colors (2026-12-11, alpha only):** alpha's home-screen icons, favicon and the Spotter App Alpha launcher icon and splash are blue (`#24539e`), drawn by `icons.py`. Planned for dev: copper tile (`#8a3f17`) with a lilac chevron, also for Spotter App Dev (add `native/android/app/src/dev/res` like the alpha one). Beta keeps the original green and needs nothing. The in-app top-bar logo still follows the tab palette.
+**Per-channel icon colors (2026-12-11, alpha only):** alpha's home-screen icons, favicon and the Spotter App Alpha launcher icon and splash are blue (`#24539e`), drawn by `icons.py`. Dev keeps the original green, web and Spotter App Dev (Seth's choice). Proposed for beta: terracotta tile (`#a8452a`) with a jade chevron (`#7fe0b4`); waiting on Seth's yes, then `release.py beta --change 660b43f` (favicon line) and `python3 icons.py beta`. The in-app top-bar logo still follows the tab palette.
 
 **Week page redesign and hours/minutes sleep entry (2026-12-11; in dev and beta since the same day, efe63e8 and e8fedc2):**
 - Header card: score, dates, one colored segment per meter (green ahead, accent on pace, gray behind), then the streak and perfect-week chips. No longer sticky.

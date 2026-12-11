@@ -9,7 +9,7 @@ root=pathlib.Path(__file__).parent
 # tile, barbell, chevron
 COLORS={'alpha':('#2a2d33','#f3f5f1','#f08a68'),   # charcoal (Seth's pick)
         'dev':('#556b2f','#f3f5f1','#f08a4b'),      # moss with a copper chevron (dev web; Spotter App Dev keeps the green in native main/res)
-        'beta':('#24539e','#f3f5f1','#f08a68')}    # blue (Seth's pick; not in beta/ until he says yes)
+        'beta':('#24539e','#f3f5f1','#f08a68')}    # blue (Seth's pick)
 FILES=[('icon-512.png',512,1),('icon-192.png',192,1),('apple-touch-icon.png',180,1),('icon-maskable-512.png',512,.777)]
 SS=8  # supersampling
 def draw(size,zoom,tile,bar,chev):

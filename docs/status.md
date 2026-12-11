@@ -1,4 +1,4 @@
-# Status (2026-12-10)
+# Status (2026-12-11)
 
 ## What each channel contains
 
@@ -21,6 +21,14 @@
 The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 
 The ALPHA tag is blue.
+
+**Week page redesign and hours/minutes sleep entry (2026-12-11, alpha only, not in dev or beta yet):**
+- Header card: score, dates, one colored segment per meter (green ahead, accent on pace, gray behind), then the streak and perfect-week chips. No longer sticky.
+- Every meter sits on one shared Sunday–Saturday grid with the day letters once at the top. Each cell shows that day's value (sleep length, bedtime, protein grams, fruit and veg servings, sat fat grams, squares). Filled = goal met, plain = logged but missed, outline = nothing logged, dashed = still to come, ring = today. A small dot = last week hit that day (replaces the SVG ghost marks). Fruit and veg, sat fat and the square bank also get a thin bar with a pace tick. Each meter shows "last week" under its value.
+- The perfect-week badge and bonus marks use the tab's accent instead of hard-coded yellow.
+- Week settings are folded into a collapsible card; it stays open across redraws (`WKSO`).
+- Sleep entry: bedtime and "Slept" side by side; Slept is two boxes, hours and minutes (`slLenH`, `slLenM`), still saved as one decimal `len`, so old records read the same. The page redraws only when focus leaves all three sleep boxes.
+- Fixed: `hm()` could show "7h 60m". The Week header class was renamed `wkh`; the old `.wkhead{display:block!important}` was also forcing the active-workout header (same class) out of its flex layout.
 
 ### dev
 Last release: the palette-picker release (2026-12-10). dev has the same features as alpha. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.

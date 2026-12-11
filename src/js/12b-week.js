@@ -67,7 +67,7 @@ const bar=(used,full,e)=>{const w=full?Math.min(1,used/full)*100:0,mk=e/7*100;re
 
 const LBL={wo:'Workouts',sl:'Sleep length',bt:'Bedtime',pr:'Protein',fv:'Fruits & vegetables',sf:'Saturated fat',bk:'Square bank'};
 function meterHtml(m,g,E,c){const idx=E.idx,e=Math.max(1,idx+1),R=slRecs(),T=E.T;let body='',val='',was='';
- const gh=i=>!!(g&&g.hit&&g.hit[i]);
+ if(g&&!E.G)g=null;const gh=i=>!!(g&&g.hit&&g.hit[i]);
  if(m.id==='wo'){val=`${m.v} of ${m.N}`;body=cells(E,m.per.map((n,i)=>({st:n?'h':'n',txt:n>1?'×'+n:n?'✓':'',g:g&&g.per[i]>0})));if(g)was=`${g.v}`}
  else if(m.id==='sl'){val=`${m.v} of ${c.dg} nights ≥ ${hm(c.sl)}`;body=cells(E,m.len.map((l,i)=>({st:l==null?'n':m.hit[i]?'h':'m',txt:l==null?'–':hmS(l),g:gh(i)})));if(g)was=`${g.v}`}
  else if(m.id==='bt'){val=`${m.v} of ${c.dg} nights, ${t12(c.b0)}–${t12(c.b1)}`;body=cells(E,m.bed.map((b,i)=>({st:!b?'n':m.hit[i]?'h':'m',txt:b?t12s(b):'–',g:gh(i)})));if(g)was=`${g.v}`}
@@ -98,7 +98,7 @@ function wkSettings(c){const opt=(a,v,l)=>`<option value="${a}" ${String(a)===St
  <p class="mute" style="margin:6px 0 0;font-size:13px">Daily goals are sleep length, bedtime and protein. Weeks run Sunday to Saturday and everything here resets on Sunday. "On pace" means where you'd be by now if the week's target were spread evenly across 7 days. A week keeps your streak going if no more than one meter ends it behind.</p></details>`}
 
 function vWeek(){const c=slCfg(),today=dk(Date.now()),sun=sunOf(today),E=wkEval(sun,false),G=wkEval(dkAdd(sun,-7),true),gm={};G.M.forEach(m=>gm[m.id]=m);
- E.T=E.keys.map(k=>dTot(k));
+ E.T=E.keys.map(k=>dTot(k));E.G=G.any;
  const streak=wkStreak(),perf=wkPerfects(),all=E.Y&&E.on===E.Y,fin=E.idx===6;
  const head=`<div class="card wkh"><div class="wkht"><b class="wkbig">${E.on}/${E.Y}</b><span class="mute">on pace</span><span class="wkdt">${bDateS(sun)} – ${bDateS(dkAdd(sun,6))}</span></div>
  ${E.Y?`<div class="wkseg">${E.M.map(m=>`<i class="wk-${m.st}" title="${LBL[m.id]}"></i>`).join('')}</div>`:''}

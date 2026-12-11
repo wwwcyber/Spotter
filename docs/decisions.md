@@ -10,6 +10,7 @@ These are decided. Don't reopen them unless Seth asks. Each line gives the decis
 - **One built file decides its channel from the URL path.** This avoids keeping separate copies in sync.
 - **Dev-only items are hidden by path (`!isBeta`, `FD_DEV_ONLY`), not swapped in at release.** A release can't then overwrite or leak them.
 - **"Add X to dev" moves only X.** Seth called all-or-nothing releases a bad setup after unrelated alpha work reached dev.
+- **Changes Seth sends to dev can skip alpha.** Seth (2026-12-11): "It is ok for me to send changes directly to dev and dev app if I say so specifically as that is kinda a different branch." Alpha-first still holds for beta and for everything else.
 - **Backup and restore offers both merge and replace.** It moves data between channels and into the future native app, which has separate storage.
 - **A Capacitor native app, built in alpha first ("Spotter App Alpha"); "Spotter App Dev" comes later.** It pulls sleep from Health Connect.
 

@@ -49,7 +49,7 @@ It ships as a single-file web app on GitHub Pages (`wwwcyber/Spotter`, branch `m
 
 | Channel | URL | Storage key | Purpose |
 |---|---|---|---|
-| alpha | wwwcyber.github.io/Spotter/alpha/ | `spotter.alpha` | All new work lands here first. Shared build with an ALPHA tag. |
+| alpha | wwwcyber.github.io/Spotter/alpha/ | `spotter.alpha` | New work lands here first, except changes Seth sends straight to dev. Shared build with an ALPHA tag. |
 | dev | …/Spotter/dev/ | `spotter.dev` | Seth's personal build, installed on his phone. Everything on, DEV tag. |
 | beta | …/Spotter/beta/ | `spotter.beta` | Shareable build. No dev-only features. |
 | main | …/Spotter/ | `plates.v1` | The friend's link. Frozen; changes only with Seth's explicit approval. |
@@ -59,8 +59,9 @@ URLs are case-sensitive: always `Spotter` with a capital S.
 The channel comes from the page path, so one built file serves alpha, dev and beta. `isBeta` is true on both alpha and beta. Dev-only code is gated with `!isBeta`.
 
 Promotion rules:
-- Ask Seth before writing to or pushing `dev/` or `beta/`, every time.
-- **"Add X to dev"** (or to beta) moves only X. Never ship all of alpha unless asked. Commit X in alpha first, then `python3 release.py dev --change <X's commits> --dry-run`, then the same without `--dry-run`. If it stops, it lists the alpha commits X builds on; tell Seth and let him choose whether those go too. Apply by hand only when the merge can't (it says so), and keep the same change in `src/`.
+- Ask Seth before writing to or pushing `dev/` or `beta/`, every time. His message saying the change goes to dev counts as that ask.
+- **Straight to dev:** when Seth says a change goes to dev or the dev app, it may go straight into `dev/index.html` with no alpha commit, because dev is effectively its own branch. Edit `dev/index.html`, run `python3 release.py dev --direct --dry-run`, then `python3 release.py dev --direct` (checks syntax and duplicate names, gives `dev/sw.js` a new cache name), commit and push. The push rebuilds Spotter App Dev. An edit made only in `dev/` needs no `!isBeta` gate. Later `--change` releases keep it (they merge around dev's own lines), but a whole-build release would erase it, and `--pending` counts it as a dev-only line. This is dev only: beta changes and everything Seth doesn't name for dev still start in alpha.
+- **"Add X to dev"** (or to beta) moves only X. Never ship all of alpha unless asked. For dev, the straight-to-dev path above is allowed; when X is already in alpha, or also belongs in alpha or beta, commit X in alpha first, then `python3 release.py dev --change <X's commits> --dry-run`, then the same without `--dry-run`. If it stops, it lists the alpha commits X builds on; tell Seth and let him choose whether those go too. Apply by hand only when the merge can't (it says so), and keep the same change in `src/`.
 - **"Add these changes to dev and beta"**, or "update beta": use `--change` with those commits as well. A whole-build release (no flag) overwrites dev's own differences, so use it only when Seth asks for all of alpha. Run `release.py <target> --pending` first to show what else would come along.
 - Dev is also mirrored to a Claude artifact. See Commands.
 
@@ -94,6 +95,7 @@ Dev-only features (gated `!isBeta`):
   - Each commit's `src/` edit is rebuilt like `build.py` builds and merged into the target's `index.html` (`git merge-file`), so the target's own lines survive. Commits go oldest first; a range takes its commits that touched `src/`. The target's `sw.js` gets a new cache name.
   - It stops, writing nothing to any target, when the change edits lines the target doesn't have, uses a top-level name the target lacks, or would leave a duplicate name or syntax error. It prints the alpha commits it needs (by `git blame`), or says the target has its own edits there. A commit the target already has is reported as `have` and skipped.
   - It checks text and syntax, not behavior. Still load the target page after a release (see Local test).
+- Check a straight-to-dev edit: `python3 release.py dev --direct [--dry-run]`. Dev only.
 - What's pending: `python3 release.py dev|beta --pending` lists, by commit, alpha lines the target lacks, and counts lines only the target has.
 - Whole-build release: `python3 release.py dev|beta|both` copies all of alpha; `--dry-run` with no other flag prints the pending list instead. See the promotion rules first.
 - Deploy: `git push origin main`. GitHub Pages serves the result within a few minutes. The remote has moved to `github.com/wwwcyber/Spotter.git`.
@@ -105,7 +107,7 @@ Dev-only features (gated `!isBeta`):
 
 ## Done means
 
-1. The change is in `src/`, rebuilt, and live at https://wwwcyber.github.io/Spotter/alpha/ after the push. (WebFetch can load Pages URLs; curl from the sandbox can't.)
+1. The change is in `src/`, rebuilt, and live at https://wwwcyber.github.io/Spotter/alpha/ after the push. For a straight-to-dev change, it is in `dev/index.html` instead and live at https://wwwcyber.github.io/Spotter/dev/. (WebFetch can load Pages URLs; curl from the sandbox can't.)
 2. The page loads, the affected screen renders, and there are no console or page errors. A Google Fonts 403 in sandboxed tests is harmless.
 3. The change is committed and pushed. The reply states what was verified and what wasn't (light mode, real data).
 

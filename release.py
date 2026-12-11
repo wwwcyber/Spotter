@@ -16,7 +16,11 @@ What alpha has that dev or beta lacks, by commit:
 
 Whole build (copies all of alpha over the target, as before; dev's own differences are lost):
   python3 build.py && python3 release.py both          (or dev | beta)
-  python3 release.py dev --dry-run                     lists what would come along, writes nothing"""
+  python3 release.py dev --dry-run                     lists what would come along, writes nothing
+
+A change made straight in dev/index.html (dev only, when Seth asks for it there; no alpha commit):
+  python3 release.py dev --direct [--dry-run]         checks dev/index.html for syntax errors and duplicate
+                                                       names, then gives dev/sw.js a new cache name"""
 import argparse,pathlib,shutil,json,time,re,sys,subprocess,tempfile,difflib,collections
 root=pathlib.Path(__file__).resolve().parent;src=root/'alpha'
 sys.path.insert(0,str(root));sys.dont_write_bytecode=True
@@ -204,6 +208,21 @@ def pending(tgt):
     if own:print(f'{tgt} has {own} line{"s"*(own!=1)} alpha doesn\'t: its own edits, or old lines alpha has since changed or removed.')
     if run('status','--porcelain','src')[1].strip():print('Uncommitted src/ edits are not counted.')
 
+# ---------- a change made straight in dev/ ----------
+def direct(tgt,dry):
+    """Checks an index.html edited by hand (dev only) and gives its sw.js a new cache name."""
+    html=(root/tgt/'index.html').read_text(encoding='utf-8')
+    m=re.search(r'<script>\n\{\n(.*)\n\}\n</script>',html,re.S)
+    if not m:sys.exit(f'could not find the app script in {tgt}/index.html')
+    code=m.group(1);dups=[n for n,c in top_names(code).items() if c>1]
+    if dups:sys.exit(f'{tgt}/index.html has duplicate top-level names: '+', '.join(dups))
+    err=syntax_error(code)
+    if err:sys.exit(err)
+    if dry:print(f'{tgt}/index.html checks out. dry run: nothing written.');return
+    sw=root/tgt/'sw.js';s,n=re.subn(rf"'spotter-{tgt}-[^']*'",f"'spotter-{tgt}-{int(time.time())}'",sw.read_text(),count=1)
+    assert n==1,f'no cache name in {tgt}/sw.js';sw.write_text(s)
+    print(f'{tgt}/index.html checks out; wrote a new {tgt}/sw.js cache name. Not committed or pushed.')
+
 # ---------- whole build ----------
 def full(tgt):
     dst=root/tgt;dst.mkdir(exist_ok=True)
@@ -220,10 +239,14 @@ if __name__=='__main__':
     g=ap.add_mutually_exclusive_group()
     g.add_argument('--change',nargs='+',metavar='COMMIT',help='ship only these alpha commits or ranges (A..B)')
     g.add_argument('--pending',action='store_true',help='list alpha commits the target lacks')
+    g.add_argument('--direct',action='store_true',help='dev only: check a hand edit to dev/index.html and bump dev/sw.js')
     ap.add_argument('--dry-run',action='store_true',help='check and report, write nothing')
     a=ap.parse_args()
     tgts=['dev','beta'] if a.target=='both' else [a.target]
-    if a.pending:[pending(t) for t in tgts]
+    if a.direct:
+        if a.target!='dev':sys.exit('--direct is for dev only. Beta changes start in alpha.')
+        direct('dev',a.dry_run)
+    elif a.pending:[pending(t) for t in tgts]
     elif a.change:
         cs=pick(a.change);res={t:ship(t,cs) for t in tgts}  # check every target before writing any
         if any(r is False for r in res.values()):sys.exit('Stopped: nothing was written to '+' or '.join(f'{t}/' for t in tgts)+'.')

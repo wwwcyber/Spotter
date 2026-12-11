@@ -64,6 +64,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='obNext'){const m=obCheck();if(m){toast(m);return}OB.step++;obDraw();return}
  if(a==='obDone'){obApply();return}
  if(a==='bkSave'){await saveBackup();return}
+ if(a==='bkShare'){await saveBackup(true);return}
  if(a==='export'){const t=JSON.stringify(buildBackup());S.lastBackup=Date.now();saveLocal();try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(err){$('#io').innerHTML='<p class="mute">Copy this text:</p><textarea class="f" rows="5" readonly></textarea>';$('#io textarea').value=t}return}
  if(a==='import'){$('#io').innerHTML='<textarea class="f" rows="5" placeholder="Paste a backup here"></textarea><button class="btn pri sm" style="margin-top:8px" data-a="importGo">Restore</button>';return}
  if(a==='importGo'){restoreFrom($('#io textarea').value);return}

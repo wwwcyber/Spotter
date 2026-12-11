@@ -1,14 +1,14 @@
-# Builds the native Android apps and keeps the APKs as downloads on the run's page
+# Builds the native Android app and keeps the APK as a download on the run's page
 # (Actions → "Android app" → newest run → Artifacts). See native/README.md.
 #   spotter-app-dev-N    "Spotter App Dev", from the dev web build: the one Seth installs
-#   spotter-app-alpha-N  "Spotter App Alpha", from the alpha web build: for trying alpha work in the app
-# Both are built in one job, one after the other, so they share one signing key.
+# Spotter App Alpha is no longer built (Seth, 2026-12-11: app work goes straight to the dev app).
+# The Gradle "alpha" flavor is still there if it's ever wanted again.
 name: Android app
 
 on:
   push:
     branches: [main]
-    paths: ['dev/index.html', 'alpha/index.html', 'native/**', '.github/workflows/android.yml']
+    paths: ['dev/index.html', 'native/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -58,17 +58,8 @@ jobs:
         run: |
           python3 native/prep.py dev && (cd native && npx cap sync android)
           cd native/android && ./gradlew --no-daemon assembleDevDebug -PversionCode=$(( $(date +%s) / 60 ))
-      - name: Build Spotter App Alpha
-        run: |
-          python3 native/prep.py alpha && (cd native && npx cap sync android)
-          cd native/android && ./gradlew --no-daemon assembleAlphaDebug -PversionCode=$(( $(date +%s) / 60 ))
       - uses: actions/upload-artifact@v4
         with:
           name: spotter-app-dev-${{ github.run_number }}
           path: native/android/app/build/outputs/apk/dev/debug/*.apk
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: spotter-app-alpha-${{ github.run_number }}
-          path: native/android/app/build/outputs/apk/alpha/debug/*.apk
           retention-days: 30

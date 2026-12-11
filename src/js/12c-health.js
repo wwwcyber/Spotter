@@ -122,6 +122,12 @@ async function natSaveBackup(t,name){const P=NCAP.Plugins;
   await P.Share.share({title:'Spotter backup',files:[w.uri],dialogTitle:'Save Spotter backup'});return true}
  catch(e){const m=String((e&&e.message)||e);if(!/cancel/i.test(m))toast('Backup failed: '+m.slice(0,80));return false}}
 
+/* Save to phone: Android's own save dialog (pick a folder and name), through the app's SaveFile plugin
+   (native/android/.../SaveFilePlugin.java). Falls back to the share sheet if the plugin isn't there. */
+async function natSavePhone(t,name){const P=NCAP.Plugins.SaveFile;if(!P)return natSaveBackup(t,name);
+ try{const r=await P.save({name,data:t});return !!(r&&r.saved)}
+ catch(e){toast('Backup failed: '+String((e&&e.message)||e).slice(0,80));return false}}
+
 /* Native-app mark: a small green APP tag beside the channel tag in the top bar, only inside the Android app. */
 if(isNative){const t=document.getElementById('devtag');if(t&&!document.getElementById('nattag')){const n=document.createElement('span');n.id='nattag';n.textContent='APP';n.title='Android app';
  n.style.cssText='margin-left:4px;padding:0 4px;border:1.5px solid #3ddc84;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.08em;color:#3ddc84;line-height:1.4;white-space:nowrap';t.after(n)}}

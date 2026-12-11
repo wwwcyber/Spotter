@@ -7,9 +7,9 @@ import sys,pathlib
 from PIL import Image,ImageDraw
 root=pathlib.Path(__file__).parent
 # tile, barbell, chevron
-COLORS={'alpha':('#24539e','#f3f5f1','#f08a68'),   # blue, like the ALPHA tag
+COLORS={'alpha':('#2a2d33','#f3f5f1','#f08a68'),   # charcoal (Seth's pick)
         'dev':('#1d5c44','#f3f5f1','#e8795a'),      # the original green (Seth: keep dev green)
-        'beta':('#a8452a','#f3f5f1','#7fe0b4')}   # terracotta with a jade chevron (Coral Jade flipped) [proposed]
+        'beta':('#24539e','#f3f5f1','#f08a68')}    # blue (Seth's pick; not in beta/ until he says yes)
 FILES=[('icon-512.png',512,1),('icon-192.png',192,1),('apple-touch-icon.png',180,1),('icon-maskable-512.png',512,.777)]
 SS=8  # supersampling
 def draw(size,zoom,tile,bar,chev):

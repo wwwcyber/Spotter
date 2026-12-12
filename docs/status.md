@@ -22,7 +22,7 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 
 The ALPHA tag is blue.
 
-**Seth's split, more sets (2026-12-12, alpha only):** picking "Use Seth's split?" in first-run setup now gives Bench Press (Barbell) and Decline Bench Press (Dumbbell) 4 sets each, and Lat Pulldown 4 (was 3 each; `SETHX` in `08-render-setup.js`). The dumbbell-only versions (Bench Press (Dumbbell), Pullover) get the same counts. Reps, rest and starting weights are unchanged, for both goals. Existing routines aren't changed. Not yet in dev or beta.
+**Seth's split, more sets (2026-12-12):** picking "Use Seth's split?" in first-run setup now gives Bench Press (Barbell) and Decline Bench Press (Dumbbell) 4 sets each, and Lat Pulldown 4 (was 3 each; `SETHX` in `08-render-setup.js`). The dumbbell-only versions (Bench Press (Dumbbell), Pullover) get the same counts. Reps, rest and starting weights are unchanged, for both goals. Existing routines aren't changed. In dev and beta since 2026-12-12 (`release.py both --change eea71f0`).
 
 **Per-channel icon colors (2026-12-11):** alpha's home-screen icons, favicon and the Spotter App Alpha launcher icon and splash are charcoal (`#2a2d33`, coral chevron), drawn by `icons.py`. Beta is blue (`#24539e`, coral chevron), shipped 2026-12-11 with `release.py beta --change 660b43f` and `icons.py beta`. Spotter App Dev keeps the original green (`main/res`). Dev web is moss (`#556b2f`, copper `#f08a4b` chevron), shipped 2026-12-11 with `release.py dev --change 660b43f` and `icons.py dev`. The in-app top-bar logo still follows the tab palette.
 

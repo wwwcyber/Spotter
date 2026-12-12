@@ -1078,10 +1078,11 @@ const OBT={gym:{full:[['Full body',['legpress','chestpress','latpd','mshoulder',
  ppl:[['Push',['dbbench','inclinedb','dbohp','latraise','dbohtri','trikick']],['Pull',['dbrow','csrow','pullover','dbreverse','curl','hammer']],['Legs',['goblet','dbrdl','revlunge','stepup','slcalf']]]}};
 const SETHT=[['Push day',['bench','declinedb','latraisem','pushdown','squat','hipthrustm','calf','row']],['Pull day',['cablerow','latpd','curl','rdl','latraisem','facepull','calf','ghr','legpress','row']]];
 const DBSUB={bench:'dbbench',latraisem:'latraise',pushdown:'dbohtri',squat:'goblet',hipthrustm:'stepup',calf:'slcalf',row:null,cablerow:'dbrow',latpd:'pullover',rdl:'dbrdl',facepull:'dbreverse',ghr:null,legpress:'revlunge'};
+const SETHX={bench:4,declinedb:4,latpd:4};
 function obRoutines(o){if(o.seth)return SETHT.map(([nm,ids])=>[nm,[...new Set(o.eq==='db'?ids.map(x=>x in DBSUB?DBSUB[x]:x).filter(Boolean):ids)]]);const T=OBT[o.eq],d=o.days;return d<=1?T.full:d===3||d>=6?T.ppl:d===5?T.ul.concat(T.ppl):T.ul}
 function obNote(o){if(o.seth)return'Alternate Push day and Pull day. Legs are split across both, so every session is full-body-ish.';const d=o.days;return d<=1?'One full-body session a week.':d===3?'Push, Pull, Legs, in order.':d===5?'Upper, Lower, then Push, Pull, Legs: most muscles get trained twice a week.':d>=6?'Push, Pull, Legs, twice through each week.':'Alternate Upper and Lower.'}
 function startW(id,o){const r=RAT[id],bw=n(o.bw);if(!r||!bw)return'';const kg=o.units==='kg',st=kg?2.5:5;let w=bw*r[0]*SEXF[o.sex||'na'][r[1]]*EXPF[o.exp||'new'];w=Math.max(st,Math.round(w/st)*st);if(exBy(id).e==='Barbell')w=Math.max(w,kg?20:45);return String(w)}
-function obPlan(o){const set=obRoutines(o);return set.map(([name,ids])=>({id:uid(),name,items:ids.map(id=>{const c=CMP.has(id),reps=/calf/.test(id)?15:o.goal==='strength'?(c?(o.exp==='new'?8:6):10):(c?10:12),w=startW(id,o),k=defSets(id);
+function obPlan(o){const set=obRoutines(o);return set.map(([name,ids])=>({id:uid(),name,items:ids.map(id=>{const c=CMP.has(id),reps=/calf/.test(id)?15:o.goal==='strength'?(c?(o.exp==='new'?8:6):10):(c?10:12),w=startW(id,o),k=o.seth?SETHX[id]||SETHX[Object.keys(DBSUB).find(x=>DBSUB[x]===id)]||defSets(id):defSets(id);
  if(exBy(id).k==='t')return{ex:id,rest:0,sets:[{w:'10:00',r:'',t:'n'}]};
  return{ex:id,rest:c?(o.goal==='strength'?150:120):75,sets:Array.from({length:k},()=>({w,r:String(reps),t:'n'}))}})}))}
 function obOpen(){if(OB){obDraw();return}OB={step:0,bw:'',sex:'',exp:'',goal:'muscle',days:3,eq:'gym',units:S.units};obDraw()}

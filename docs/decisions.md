@@ -50,6 +50,7 @@ These are decided. Don't reopen them unless Seth asks. Each line gives the decis
   The reason: sugar density, not fruit itself, is what costs.
 - **Tomato juice counts as a vegetable:** Free, and a vegetable serving. Seth's rule.
 - **Power Up Protein Mix is ¼ square per ¼ cup.** The nuts are Free, and the raisins are priced like dried fruit.
+- **Power Up Mega Omega is ½ square per ¼ cup.** Same method: the nuts and seeds are Free, and the sweetened cranberries and mango (10 g sugar) are priced like dried fruit.
 - **DEXA scans calibrate the square bank.** The bank is set from measured body-composition change, not from guesses.
 - **Calibration starts only after all past scans are uploaded, and surgeries are placed between scans in the Body tab.** A partial history, or a recovery period, would skew the estimate.
 - **DEXA informs the bank but isn't required.** The plan works without scans.

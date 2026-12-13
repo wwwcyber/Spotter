@@ -83,7 +83,7 @@ Dev-only features (gated `!isBeta`):
   - dev: Dark Amber is the default on every tab (the old Dusk Garden, `devth`, no longer has a chip).
   - Seth dislikes yellow and teal as accent colors. Each tab's big cards (`.panel`, `.npanel`, the timer ring `#gr`) need theme overrides too, not just the CSS variables.
 - **Theme classes on `<html>`:** `pos`, `ext`, `nut`, `bod` (Body tab) and `prg` (Progress, `V==='stats'`), toggled in `render()`.
-- **Food entries:** `[id,name,serving,group,protein,kcal,satfat,solfiber,flags]`. Ids are short and lowercase (`tjuice`, `pumix`). A square cost goes in `SQ0`, and sugar grams for WW style go in `SUG`.
+- **Food entries:** `[id,name,serving,group,protein,kcal,satfat,solfiber,flags]`. Ids are short and lowercase (`tjuice`, `pumix`). A square cost goes in `SQ0`, and sugar grams for WW style go in `SUG`. Tacos default to one taco per serving (Seth, 2026-12-13).
 - **Source files:** numbered prefixes set the concatenation order. They share one scope, so top-level names must be unique.
 - **Commits:** imperative summary. End with the `Co-Authored-By` and `Claude-Session` lines the session gives.
 - **Talking to Seth:** lead with the answer, refer to the assistant by model name rather than "I", ask no unneeded questions, apologize for real mistakes, and don't offer stopping points.

@@ -1,4 +1,4 @@
-# Status (2026-12-11)
+# Status (2026-12-14)
 
 ## What each channel contains
 
@@ -22,7 +22,7 @@ The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.n
 
 The ALPHA tag is blue.
 
-**Power Up Mega Omega trail mix (2026-12-13, alpha only):** food `pumega`, 1/4 cup (30 g), 3 g protein, 150 kcal, 1 g sat fat, ½ square (Counted), 10 g sugar for WW style. Label from Kroger, Target and Safeway listings; H-E-B lists an older label (140 kcal, 12 g sugar). Not yet in dev or beta.
+**Power Up Mega Omega trail mix (2026-12-13, alpha only):** food `pumega`, 1/4 cup (30 g), 3 g protein, 150 kcal, 1 g sat fat, ½ square (Counted), 10 g sugar for WW style. Label from Kroger, Target and Safeway listings; H-E-B lists an older label (140 kcal, 12 g sugar). In dev web since 2026-12-14 (hand edit, `release.py dev --direct`); not in beta.
 
 **Seth's split, more sets (2026-12-12):** picking "Use Seth's split?" in first-run setup now gives Bench Press (Barbell) and Decline Bench Press (Dumbbell) 4 sets each, and Lat Pulldown 4 (was 3 each; `SETHX` in `08-render-setup.js`). The dumbbell-only versions (Bench Press (Dumbbell), Pullover) get the same counts. Reps, rest and starting weights are unchanged, for both goals. Existing routines aren't changed. In dev and beta since 2026-12-12 (`release.py both --change eea71f0`).
 
@@ -40,6 +40,8 @@ The ALPHA tag is blue.
 **Native Android app (2026-12-11):** Capacitor wrapper in `native/`, built by GitHub Actions as a debug APK: "Spotter App Dev" (from dev). Seth said on 2026-12-11 that app work goes straight to the dev app, so Spotter App Alpha is no longer built (alpha `src/` usually gets the change first, then `release.py dev --change`; since 2026-12-11 a change Seth sends straight to dev can skip alpha, see AGENTS.md). Adds Health Connect sleep import on the Week page, share-sheet backups and a green APP tag. The web builds only gained `isNative` checks, so the web links behave as before. Seth installed Spotter App Dev on 2026-12-11; Sleep as Android sleep imports. Dev and alpha now also have (2026-12-11, `release.py dev --change 61287a1 d5694a9 a656a59`): weight, steps and resting heart rate, shows which app each night came from, a per-night Use it for hand entries Health Connect disagrees with, and per-app sleep sources (Google Health first by default, Sleep as Android as backup or off, at Seth's request: he finds Sleep as Android inaccurate), and Save to phone (Android's save dialog, `SaveFilePlugin.java`) beside Share backup in Settings.
 
 ### dev
+**Cheez-It, original (2026-12-14, dev web only, hand edit):** food `cheezit`, Treats & snacks, 27 crackers (30 g), 3 g protein, 150 kcal, 1.5 g sat fat, flags `hkgdy`, Counted, 1.5 squares by the default calorie rule (no `SQ0` entry), 0 g sugar. Kellogg's SmartLabel. Not in `src/`, alpha or beta (Seth, 2026-12-13: food adds go to dev web only until he asks to spread them).
+
 Last release: the Week page redesign, hours/minutes sleep entry and the active-workout header (Finish button) fix, 2026-12-11, shipped alone with `release.py both --change efe63e8 e8fedc2`. The native-app code (c2be600, 4ddfcfe) went to dev alone afterwards, the same day, with `release.py dev --change`; it does nothing on the web link. Garnet Grove text red and the bank bars (d0efe7e) are not in dev or beta, and the native-app code is not in beta. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 
 **Coach: F sets and rating gap (2026-12-11):** F carries to the next session and always targets failure; the coach drops weight only on a rated gap of 3 or more (see decisions). Shipped to beta, dev web and dev app build 12 on 2026-12-11.

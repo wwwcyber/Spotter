@@ -5,7 +5,7 @@
 const PLS={lb:[55,45,35,25,15,10,5,2.5,1.25],kg:[25,20,15,10,5,2.5,2,1.25,1,0.5]};
 const PLS0={lb:[45,35,25,10,5,2.5],kg:[25,20,15,10,5,2.5,1.25]};
 const PBARS={lb:[45,35,25,15],kg:[20,15,10]};
-let PCAL=null;
+let PCAL=null;const PLMAX=12;
 const pln=x=>String(+(+x).toFixed(2));
 const plOk=ex=>!!ex&&ex.k==='w'&&(ex.e==='Barbell'||ex.e==='Trap bar'||/smith/i.test(ex.name));
 function plSt(){const p=S.plates||(S.plates={}),u=S.units;p.have=p.have||{};p.bx=p.bx||{};if(!p.have[u])p.have[u]=PLS0[u].slice();if(!p.bx[u])p.bx[u]={};return p}
@@ -22,12 +22,12 @@ function plViz(out,u){if(!out.length)return '<p class="mute" style="margin:6px 0
 function plRes(){const ex=exBy(S.active.items[PCAL.i].ex),u=S.units,bar=plBar(ex),have=plSt().have[u],t=parseFloat(PCAL.t);
  if(!(t>0))return '<p class="mute">Type a target weight.</p>';
  if(t<bar)return `<p><b>${pln(t)} ${u}</b> is less than the ${pln(bar)} ${u} bar.</p>`;
- const r=plCalc(t,bar,have);
+ const r=plCalc(t,bar,have);if(r.out.length>PLMAX)return `<p><b>${pln(t)} ${u}</b> needs more than ${PLMAX} plates a side with these plates.</p>`;
  return `<div class="plbig">${r.out.length?r.out.map(pln).join(' + '):'Empty bar'}<span class="mute"> per side</span></div>${plViz(r.out,u)}
   <p style="margin:8px 0 0">${r.left>0?`Closest you can load: <b>${pln(r.load)} ${u}</b>, ${pln(r.left)} ${u} short of ${pln(t)}. <button class="chip" data-a="plUse" data-v="${r.load}" style="min-height:30px">Use ${pln(r.load)}</button>`:`Loads <b>${pln(r.load)} ${u}</b> with the ${pln(bar)} ${u} bar.`}</p>`}
 function plSets(){const it=S.active.items[PCAL.i],ex=exBy(it.ex),u=S.units,bar=plBar(ex),have=plSt().have[u];let c=0;
  const rows=it.sets.map((s,j)=>{const lab=s.t==='n'?++c:s.t.toUpperCase(),w=parseFloat(s.w||ph(it,j,'w'));if(!(w>0))return '';
-  const r=w<bar?null:plCalc(w,bar,have);
+  const r=w<bar?null:plCalc(w,bar,have);if(r&&r.out.length>PLMAX)return '';
   return `<button class="plrow ${s.done?'done':''}" data-a="plUse" data-v="${w}"><span class="sn ${s.t}">${lab}</span><b>${pln(w)}</b><span class="sp mute">${!r?'under the bar':r.out.length?r.out.map(pln).join(' + ')+(r.left>0?' (≈'+pln(r.load)+')':''):'empty bar'}</span></button>`}).join('');
  return rows?`<div style="margin-top:14px"><b>Today's sets</b><span class="mute" style="font-size:13px"> · per side</span><div class="plrows">${rows}</div></div>`:''}
 function plSheet(){const ex=exBy(S.active.items[PCAL.i].ex),u=S.units,bar=plBar(ex),have=plSt().have[u],std=PBARS[u].includes(bar);

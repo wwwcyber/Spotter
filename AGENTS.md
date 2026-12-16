@@ -19,6 +19,7 @@ It ships as a single-file web app on GitHub Pages (`wwwcyber/Spotter`, branch `m
 - `src/js/00-data.js`: exercise library, default state `S`, `migrate()`.
 - `src/js/01-core.js`: channel detection (`isAlpha`, `isBeta`, `LSK`), local save, cloud sync (`put`, `flush`), `toast`, `ask`.
 - `src/js/02-workout.js`: workout, routine and active-session screens; history; exercise detail; PRs (personal records).
+- `src/js/02b-plates.js`: barbell plate calculator sheet opened from the Plates chip in an active workout (`plOk`, `plCalc`, `plSheet`).
 - `src/js/03-progress.js`: Progress screen (`vStats`), with weekly sets and the mannequin.
 - `src/js/04-posture.js`: posture player and the Extras tab (Posture, Deep squat, Mobility, Voice, Eyes).
 - `src/js/05-coach.js`: coach (`plan`, the sleep hook), body map `bodyMap`, calendar, notes, info sheets.

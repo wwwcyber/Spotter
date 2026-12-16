@@ -1,4 +1,4 @@
-# Status (2026-12-14)
+# Status (2026-12-16)
 
 ## What each channel contains
 
@@ -21,6 +21,8 @@
 The big cards of every palette except Garnet Grove and Dark Amber (`.panel`, `.npanel`) got new gradients made for the picker [guess: never seen on a phone]. Settings, History and the routine screens use the Workout palette.
 
 The ALPHA tag is blue.
+
+**Barbell plate calculator (2026-12-16, alpha only):** in an active workout, barbell, trap bar and Smith machine exercises get a Plates chip beside the swap chip (`02b-plates.js`, `plOk`). It opens a sheet: target weight (starts at the first unfinished set's weight, typed or the coach's gray pick), plates per side as text and a drawing from the collar out (big plates `--pri`, middle `--acc`, small `--mute`), the closest loadable weight when the target can't be made, and every set of that exercise with its plates (tap one to load it). Bar chips 45/35/25/15 lb or 20/15/10 kg plus an Other box, remembered per exercise; default bar 45 lb/20 kg, trap bar 60 lb/25 kg, EZ bar and Smith 25 lb/10 kg [guess: bars vary]. Plates on hand are toggles (lb default 45, 35, 25, 10, 5, 2.5; 55, 15, 1.25 off; kg default 25, 20, 15, 10, 5, 2.5, 1.25), unlimited pairs, loaded heaviest first. Saved in `S.plates` per unit (local and cloud meta, not the backup file). Not in dev or beta.
 
 **Power Up Mega Omega trail mix (2026-12-13, alpha only):** food `pumega`, 1/4 cup (30 g), 3 g protein, 150 kcal, 1 g sat fat, ½ square (Counted), 10 g sugar for WW style. Label from Kroger, Target and Safeway listings; H-E-B lists an older label (140 kcal, 12 g sugar). In dev web since 2026-12-14 (hand edit, `release.py dev --direct`); not in beta.
 

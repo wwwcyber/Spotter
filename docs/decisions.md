@@ -23,6 +23,7 @@ These are decided. Don't reopen them unless Seth asks. Each line gives the decis
 - **Extras Mobility is mobility for life, not lifting prep.** Plans are by age, defaulting to 25–55 until an age is entered.
 - **The Eyes extras tab is dev-only.** It's personal to Seth.
 - **The coach is RP-style.** Weights come from periodization (mesocycles, reps in reserve, deloads), plus feedback on effort, soreness and pain for each exercise.
+- **Each exercise has a rep range, and the coach adds weight instead of reps past its top.** Seth: "There is an ideal rep range for each one, and some are better being loaded heavier faster whereas other muscles benefit from more reps." Heavy barbell compounds 5–10, lateral raises, rear delts, abductors, adductors, calves and forearms 12–25, other isolations 10–20, everything else 8–15.
 - **The Week page is reached from a top-bar pill placed before the logo, with no tab of its own.** This keeps the tab bar to five tabs.
 
 ## Nutrition: Seth's plan (dev only)

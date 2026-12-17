@@ -735,6 +735,12 @@ const rirNum=v=>v==='4+'?4:+v;
 function mesoWeek(name){const ws=S.workouts.filter(w=>w.mid===S.meso.id&&w.name===name);return Math.max(0,...ws.map(w=>w.mw||0))+1}
 function lastOf(ex,grow){for(const w of sorted()){const it=w.items.find(i=>i.ex===ex&&(!grow||i.mode!=='s'));if(it)return{w,it}}return null}
 const ISO=new Set('latraisem latraise cablelat facepull reardelt dbreverse frontraise uprow pushdown skull ohtri dbohtri trikick jmpress curl bbcurl hammer preacher ezcurl cablecurl inclinecurl conccurl spidercurl fly cablefly dbfly pullover sapd shrug bbshrug legext legcurl lyingcurl kickback abduct adduct calf seatcalf lpcalf slcalf wristcurl revcurl crunch pallof'.split(' ')),HVY=new Set('bench incbench smithbench ohp pushpress cgbench bbrow pendlay deadlift trapdl sumodl rackpull goodmorning rdl traprdl sldl squat frontsquat smithsquat hipthrust glutebridge powerclean'.split(' '));
+/* Rep range per exercise (2026-12-17, Seth: "There is an ideal rep range for each one, and some are better being loaded heavier faster whereas other muscles benefit from more reps").
+   Heavy barbell compounds 5-10, small muscles that do well with high reps 12-25, other isolations 10-20, everything else 8-15.
+   When the coach's pick passes the top of the range it adds weight and resets reps from the Epley estimate instead. */
+const HIREP=new Set('latraisem latraise cablelat facepull reardelt dbreverse abduct adduct'.split(' ')),GLUTEC=new Set(['hipthrust','glutebridge']);
+const repR=ex=>HVY.has(ex.id)&&!GLUTEC.has(ex.id)?[5,10]:HIREP.has(ex.id)||ex.m==='Calves'||ex.m==='Forearms'?[12,25]:ISO.has(ex.id)?[10,20]:[8,15];
+function repCap(w0,e,rir,hi){const st=stepW();let w=rnd(w0),r=1;for(let k=0;k<40;k++){r=Math.max(1,Math.round(30*(e/w-1)-rir));if(r<=hi||w<=0)break;w+=st}return [w,r]}
 const sRx=ex=>HVY.has(ex.id)?{N:5,R:5,rest:180}:ISO.has(ex.id)?{N:0,R:8,rest:120}:{N:4,R:6,rest:150};
 function setMode(it,mode){const A=S.active,ex=exBy(it.ex);if(ex.k!=='w'||it.mode===mode)return;
  if(it.hrest==null)it.hrest=it.rest;it.mode=mode;const L=lastOf(it.ex),fb=(L&&L.it.fb)||{},undone=it.sets.filter(s=>s.t!=='w'&&!s.done);
@@ -768,22 +774,26 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
  if(slp&&!deload){const up=d>0;if(up)d=0;if(slp===2)d=-1;why=`short sleep last night (${hm(slr.len)}), so no increases today`+(why&&!up?'; '+why:'')}
  const nS=base;
  const rirA=fb.rir!=null&&!fb.skip&&!lastF?rirNum(fb.rir):(inMeso?rirFor(L.w.mw||1,len):3),gap=rirT-rirA,aE=gap>0&&gap<GAP?rirT:rirA;
- const out=[];
+ const out=[],[RL,RH]=repR(ex);let capped=0;
  for(let k=0;k<nS;k++){const t=tpl[k]||tpl[tpl.length-1]||{t:'n',tw:'',tr:''},ls=lw[k]||lw[lw.length-1],s=newSet(t.tw||'',t.tr||'',t.t==='w'?'n':t.t);
   if(ls&&n(ls.r)>0){const R=n(ls.r),W=n(ls.w);
-   if(s.t==='f'){s.cw=ls.w;s.cr=String(R+1);if(pain&&W){s.cw=String(rnd(W*0.9));s.cr=String(R)}}
+   if(s.t==='f'){s.cw=ls.w;s.cr=String(R+1);if(pain&&W){s.cw=String(rnd(W*0.9));s.cr=String(R)}
+    else if(W&&ex.k==='w'&&R+1>RH){const[w3,r3]=repCap(W+stepW(),W*(1+R/30),0,RH);s.cw=String(w3);s.cr=String(r3);capped=1}}
    else if(deload){s.cw=ls.w;s.cr=String(Math.max(1,Math.ceil(R/2)))}
    else if(ex.k==='r'||!W){const r=R+(pain?-1:aE>=rirT?(rirA>=rirT?Math.max(1,rirA-rirT):0):aE-rirT);s.cw=ls.w||'';s.cr=String(Math.max(1,r))}
    else{let wt=W*(1+(R+aE)/30)/(1+(R+rirT)/30)*(pain?0.9:1);wt=Math.min(W*1.1,Math.max(W*0.85,wt));let w2=rnd(wt),r=R;
     if(w2===W&&!pain&&rirA>=rirT)r=R+Math.max(1,rirA-rirT);
     if(w2>W&&rirA<=rirT)w2=W,r=R+1;
+    if(!pain&&r>RH){[w2,r]=repCap(Math.max(w2,W+stepW()),W*(1+(R+aE)/30),rirT,RH);capped=1}
     if(slp){w2=Math.min(w2,W);r=Math.min(r,R)}
     s.cw=String(w2);s.cr=String(r)}
    if(slp&&!deload&&n(s.cr)>R)s.cr=String(R)}
   out.push(s)}
  it.sets=warm.concat(out);
  const sug=deload?'half':d>0?'+1':d<0?'-1':'';
- it.coach={wk,rirT,deload,sug,why:deload?(allF?'Deload week: these sets stay to failure. Suggests half the sets.':'Deload week: half the reps, same weight. Suggests half the sets.'):!L?(allF?'New lift: pick a weight you can take to failure':'New lift: pick a weight that leaves '+rirT+' reps in the tank'):d>0?'Suggests +1 set today: '+why:d<0?'Suggests −1 set today: '+why:(why?why+'. ':'')+(allF?'Every set to failure. ':'')+'Sets as in your routine.'}}
+ const rng=ex.k==='w'&&!deload&&L?(capped?` Past the top of the ${RL}–${RH} rep range, so the weight goes up.`:` Rep range ${RL}–${RH}.`):'';
+ it.coach={wk,rirT,deload,sug,why:deload?(allF?'Deload week: these sets stay to failure. Suggests half the sets.':'Deload week: half the reps, same weight. Suggests half the sets.'):!L?(allF?'New lift: pick a weight you can take to failure':'New lift: pick a weight that leaves '+rirT+' reps in the tank'):d>0?'Suggests +1 set today: '+why:d<0?'Suggests −1 set today: '+why:(why?why+'. ':'')+(allF?'Every set to failure. ':'')+'Sets as in your routine.'}
+ if(rng)it.coach.why=it.coach.why.replace(/\.?$/,'.')+rng}
 let SO=null,FB=null;
 function coachStart(name){if(!S.meso.on)return;let wk=mesoWeek(name);
  if(wk>S.meso.len){S.meso={on:true,len:S.meso.len,id:uid(),start:Date.now()};saveMeta();wk=1;toast('Mesocycle done. New one started.')}

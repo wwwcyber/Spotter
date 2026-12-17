@@ -25,21 +25,15 @@ function plRes(){const ex=exBy(S.active.items[PCAL.i].ex),u=S.units,bar=plBar(ex
  const r=plCalc(t,bar,have);if(r.out.length>PLMAX)return `<p><b>${pln(t)} ${u}</b> needs more than ${PLMAX} plates a side with these plates.</p>`;
  return `<div class="plbig">${r.out.length?r.out.map(pln).join(' + '):'Empty bar'}<span class="mute"> per side</span></div>${plViz(r.out,u)}
   <p style="margin:8px 0 0">${r.left>0?`Closest you can load: <b>${pln(r.load)} ${u}</b>, ${pln(r.left)} ${u} short of ${pln(t)}. <button class="chip" data-a="plUse" data-v="${r.load}" style="min-height:30px">Use ${pln(r.load)}</button>`:`Loads <b>${pln(r.load)} ${u}</b> with the ${pln(bar)} ${u} bar.`}</p>`}
-function plSets(){const it=S.active.items[PCAL.i],ex=exBy(it.ex),u=S.units,bar=plBar(ex),have=plSt().have[u];let c=0;
- const rows=it.sets.map((s,j)=>{const lab=s.t==='n'?++c:s.t.toUpperCase(),w=parseFloat(s.w||ph(it,j,'w'));if(!(w>0))return '';
-  const r=w<bar?null:plCalc(w,bar,have);if(r&&r.out.length>PLMAX)return '';
-  return `<button class="plrow ${s.done?'done':''}" data-a="plUse" data-v="${w}"><span class="sn ${s.t}">${lab}</span><b>${pln(w)}</b><span class="sp mute">${!r?'under the bar':r.out.length?r.out.map(pln).join(' + ')+(r.left>0?' (≈'+pln(r.load)+')':''):'empty bar'}</span></button>`}).join('');
- return rows?`<div style="margin-top:14px"><b>Today's sets</b><span class="mute" style="font-size:13px"> · per side</span><div class="plrows">${rows}</div></div>`:''}
 function plSheet(){const ex=exBy(S.active.items[PCAL.i].ex),u=S.units,bar=plBar(ex),have=plSt().have[u],std=PBARS[u].includes(bar);
  $('#modal').innerHTML=`<div class="ov"><div class="sheet"><div class="row"><h2 class="sp" style="margin:0">Plate calculator</h2><button class="btn sm" data-a="closeM">Done</button></div>
  <p class="mute" style="margin:2px 0 10px">${esc(ex.name)}</p>
+ <div style="margin-bottom:12px"><b>Bar</b><span class="mute" style="font-size:13px"> · remembered for this exercise</span><div class="opt">${PBARS[u].map(v=>`<button class="chip ${bar===v?'on':''}" data-a="plBar" data-v="${v}">${pln(v)}</button>`).join('')}<input class="f" style="width:96px;min-height:36px" inputmode="decimal" data-f="plbar" value="${std?'':esc(pln(bar))}" placeholder="Other" aria-label="Other bar weight"></div></div>
  <label class="row" style="gap:10px"><span>Target</span><input class="f" style="flex:1" inputmode="decimal" data-f="plt" value="${parseFloat(PCAL.t)>0?esc(pln(PCAL.t)):''}" placeholder="Total weight" aria-label="Target weight"><span class="mute">${u}</span></label>
  <div id="plres" style="margin-top:10px">${plRes()}</div>
- <div id="plsets">${plSets()}</div>
- <div style="margin-top:14px"><b>Bar</b><span class="mute" style="font-size:13px"> · remembered for this exercise</span><div class="opt">${PBARS[u].map(v=>`<button class="chip ${bar===v?'on':''}" data-a="plBar" data-v="${v}">${pln(v)}</button>`).join('')}<input class="f" style="width:96px;min-height:36px" inputmode="decimal" data-f="plbar" value="${std?'':esc(pln(bar))}" placeholder="Other" aria-label="Other bar weight"></div></div>
  <div style="margin-top:12px"><b>Plates you have</b><div class="opt">${PLS[u].map(v=>`<button class="chip ${have.includes(v)?'on':''}" data-a="plHave" data-v="${v}">${pln(v)}</button>`).join('')}</div></div>
  </div></div>`}
-function plRedo(){const r=$('#plres'),s=$('#plsets');if(r)r.innerHTML=plRes();if(s)s.innerHTML=plSets()}
+function plRedo(){const r=$('#plres');if(r)r.innerHTML=plRes()}
 function plClick(a,b){if(!a.startsWith('pl'))return false;
  if(a==='plOpen'){plOpen(+b.dataset.i);return true}
  if(!PCAL||!S.active)return false;const ex=exBy(S.active.items[PCAL.i].ex),p=plSt(),u=S.units,v=+b.dataset.v;

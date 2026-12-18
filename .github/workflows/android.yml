@@ -3,12 +3,12 @@
 #   spotter-app-dev-N    "Spotter App Dev", from the dev web build: the one Seth installs
 # Spotter App Alpha is no longer built (Seth, 2026-12-11: app work goes straight to the dev app).
 # The Gradle "alpha" flavor is still there if it's ever wanted again.
+# Runs only when started by hand (Seth, 2026-12-18): pushes to dev web don't build the app.
+# Start it only when Seth says to push to the dev app; it builds from dev/index.html as it stands,
+# so every dev web change since the last app build goes in.
 name: Android app
 
 on:
-  push:
-    branches: [main]
-    paths: ['dev/index.html', 'native/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:

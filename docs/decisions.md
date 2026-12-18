@@ -29,7 +29,7 @@ These are decided. Don't reopen them unless Seth asks. Each line gives the decis
 
 ## Nutrition: Seth's plan (dev only)
 
-- **Seth's plan doesn't count calories.** The goal is maximum protein and nutrition, not a calorie budget.
+- **Seth's plan doesn't count calories.** The goal is maximum protein and nutrition, not a calorie budget. The Food History tab is the exception: it shows calories eaten in every style, at Seth's request (2026-12-18).
 - **It has no weigh-ins.** Scale weight is noisy while building muscle.
 - **Foods are a clean binary: Free or Counted.** A simple rule is easier to follow than scoring every food.
 - **Free foods:**

@@ -12,12 +12,16 @@ function mesoWeek(name){const ws=S.workouts.filter(w=>w.mid===S.meso.id&&w.name=
 function lastOf(ex,grow){for(const w of sorted()){const it=w.items.find(i=>i.ex===ex&&(!grow||i.mode!=='s'));if(it)return{w,it}}return null}
 const ISO=new Set('latraisem latraise cablelat facepull reardelt dbreverse frontraise uprow pushdown skull ohtri dbohtri trikick jmpress curl bbcurl hammer preacher ezcurl cablecurl inclinecurl conccurl spidercurl fly cablefly dbfly pullover sapd shrug bbshrug legext legcurl lyingcurl kickback abduct adduct calf seatcalf lpcalf slcalf wristcurl revcurl crunch pallof'.split(' ')),HVY=new Set('bench incbench smithbench ohp pushpress cgbench bbrow pendlay deadlift trapdl sumodl rackpull goodmorning rdl traprdl sldl squat frontsquat smithsquat hipthrust glutebridge powerclean'.split(' '));
 /* Rep range per exercise (2026-12-17, Seth: "There is an ideal rep range for each one, and some are better being loaded heavier faster whereas other muscles benefit from more reps").
-   Heavy barbell compounds 5-10, small muscles that do well with high reps 12-25, other isolations 10-20, everything else 8-15.
-   When the coach's pick passes the top of the range it adds weight and resets reps from the Epley estimate instead. */
+   Heavy barbell compounds 6-10, small muscles that do well with high reps 12-25, other isolations 10-20, everything else 8-15.
+   When the coach's pick passes the top of the range it adds weight and resets reps from the Epley estimate instead.
+   No suggestion is ever below MINR reps (2026-12-18, Seth: "Make sure minimum reps per set don't go below 6 period"): below that, the weight drops to the Epley equivalent at MINR reps. */
 const HIREP=new Set('latraisem latraise cablelat facepull reardelt dbreverse abduct adduct'.split(' ')),GLUTEC=new Set(['hipthrust','glutebridge']);
-const repR=ex=>HVY.has(ex.id)&&!GLUTEC.has(ex.id)?[5,10]:HIREP.has(ex.id)||ex.m==='Calves'||ex.m==='Forearms'?[12,25]:ISO.has(ex.id)?[10,20]:[8,15];
-function repCap(w0,e,rir,hi){const st=stepW();let w=rnd(w0),r=1;for(let k=0;k<40;k++){r=Math.max(1,Math.round(30*(e/w-1)-rir));if(r<=hi||w<=0)break;w+=st}return [w,r]}
-const sRx=ex=>HVY.has(ex.id)?{N:5,R:5,rest:180}:ISO.has(ex.id)?{N:0,R:8,rest:120}:{N:4,R:6,rest:150};
+const MINR=6;
+const repR=ex=>HVY.has(ex.id)&&!GLUTEC.has(ex.id)?[6,10]:HIREP.has(ex.id)||ex.m==='Calves'||ex.m==='Forearms'?[12,25]:ISO.has(ex.id)?[10,20]:[8,15];
+function repCap(w0,e,rir,hi){const st=stepW();let w=rnd(w0),r=1;for(let k=0;k<40;k++){r=Math.max(1,Math.round(30*(e/w-1)-rir));if(r<=hi||w<=0)break;w+=st}if(r<MINR&&w-st>0){w-=st;r=hi}return [w,r]}
+/* Raise a suggestion below MINR reps to MINR, lowering the weight to the same Epley estimate. */
+function minR(s,ex){const r=n(s.cr);if(!s.cr||r>=MINR)return;const W=n(s.cw);if(ex.k==='w'&&W>0)s.cw=String(rnd(W*(1+r/30)/(1+MINR/30)));s.cr=String(MINR)}
+const sRx=ex=>HVY.has(ex.id)?{N:5,R:MINR,rest:180}:ISO.has(ex.id)?{N:0,R:8,rest:120}:{N:4,R:6,rest:150};
 function setMode(it,mode){const A=S.active,ex=exBy(it.ex);if(ex.k!=='w'||it.mode===mode)return;
  if(it.hrest==null)it.hrest=it.rest;it.mode=mode;const L=lastOf(it.ex),fb=(L&&L.it.fb)||{},undone=it.sets.filter(s=>s.t!=='w'&&!s.done);
  if(mode==='s'){const lw=L?L.it.sets.filter(work):[];let e=0;lw.forEach(s=>{const a=fb.rir!=null&&!fb.skip?rirNum(fb.rir):(s.t==='f'?0:2);e=Math.max(e,n(s.w)*(1+(n(s.r)+a)/30))});
@@ -64,7 +68,7 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
     if(slp){w2=Math.min(w2,W);r=Math.min(r,R)}
     s.cw=String(w2);s.cr=String(r)}
    if(slp&&!deload&&n(s.cr)>R)s.cr=String(R)}
-  out.push(s)}
+  minR(s,ex);out.push(s)}
  it.sets=warm.concat(out);
  const sug=deload?'half':d>0?'+1':d<0?'-1':'';
  const rng=ex.k==='w'&&!deload&&L?(capped?` Past the top of the ${RL}–${RH} rep range, so the weight goes up.`:` Rep range ${RL}–${RH}.`):'';

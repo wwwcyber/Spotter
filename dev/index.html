@@ -94,7 +94,7 @@ input.f,select.f,textarea.f{width:100%;min-height:44px;padding:8px 12px;border-r
 
 <style>
 .wkhead{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:12px}
-.wname{flex:1;font:700 24px "Barlow Condensed",sans-serif;border:0;background:none;padding:4px 0}
+.wname{flex:1;min-width:0;font:700 24px "Barlow Condensed",sans-serif;border:0;background:none;padding:4px 0}
 .stat{font-size:14px;color:var(--mute)}.stat b{font:700 18px "Barlow Condensed",sans-serif;color:var(--ink)}
 .exh{display:flex;align-items:center;gap:4px}
 .exname{font-weight:600;color:var(--pri);text-align:left;flex:1;padding:6px 0;font-size:17px}
@@ -349,6 +349,7 @@ const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const e1=(w,r)=>w>0&&r>0?(r===1?w:w*(1+r/30)):0;
 const fmt=x=>Math.round(x).toLocaleString();
 const clock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const aEl=A=>(A.pAt||Date.now())-A.start-(A.pz||0),wDur=w=>(w.end||w.start)-w.start-(w.pz||0);
 const dur=ms=>{const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const day=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const work=s=>s.t!=='w';
@@ -427,8 +428,9 @@ function vActive(){
   <input class="note" data-f="note" data-i="${i}" value="${esc(it.note)}" placeholder="Add a note">
   <div class="grid gh"><span>SET</span><span style="text-align:center">PREVIOUS</span><span style="text-align:center">${h[0]}</span><span style="text-align:center">${h[1]}</span><span></span></div>${rows}
   <div class="row" style="margin-top:8px"><button class="btn sm" data-a="addSet" data-i="${i}">+ Add set</button><button class="btn sm" data-a="rmSet" data-i="${i}">− Set</button><span class="sp"></span><select class="restsel" data-f="rest" data-i="${i}" aria-label="Rest timer">${[0,30,45,60,90,120,150,180,240,300].map(v=>`<option value="${v}" ${v==it.rest?'selected':''}>${v?'Rest '+clock(v):'No rest timer'}</option>`).join('')}</select></div></section>`}).join('');
- return `<div class="wkhead"><input class="wname" data-f="wname" value="${esc(A.name)}" aria-label="Workout name"><button class="btn pri" data-a="finish">Finish</button></div>
- <div class="row" style="gap:14px;margin-bottom:12px;align-items:center"><div style="display:grid;grid-template-columns:auto auto;gap:2px 16px"><span class="stat">Duration <b id="elapsed">${clock((Date.now()-A.start)/1000)}</b></span><span class="stat">Volume <b>${fmt(wVol({items:A.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.done)}))}))} ${S.units}</b></span><span class="stat">Sets <b>${A.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)}</b></span></div><span class="sp"></span>${bodyMap(A.items,84,true)}</div>
+ return `<div class="wkhead"><input class="wname" data-f="wname" value="${esc(A.name)}" aria-label="Workout name"><button class="btn" data-a="pause" aria-pressed="${A.pAt?'true':'false'}">${A.pAt?'Resume':'Pause'}</button><button class="btn pri" data-a="finish">Finish</button></div>
+ <div class="row" style="gap:14px;margin-bottom:12px;align-items:center"><div style="display:grid;grid-template-columns:auto auto;gap:2px 16px"><span class="stat">Duration <b id="elapsed">${clock(aEl(A)/1000)}</b>${A.pAt?' <b style="color:var(--acc)">Paused</b>':''}</span><span class="stat">Volume <b>${fmt(wVol({items:A.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.done)}))}))} ${S.units}</b></span><span class="stat">Sets <b>${A.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)}</b></span></div><span class="sp"></span>${bodyMap(A.items,84,true)}</div>
+ ${A.pAt?`<div class="coachbar"><b>Paused.</b> The workout clock and rest timer are stopped. Tap Resume to carry on.</div>`:''}
  ${A.mid?`<div class="coachbar"><b>Week ${A.mw} of ${S.meso.len}</b> · ${A.mw>=S.meso.len?'Deload: recover, keep it easy':'Aim to leave '+rirFor(A.mw,S.meso.len)+' reps in reserve on each set'}. Gray numbers are the coach's picks; check to accept.</div>`:''}
  ${cards||'<div class="card empty">Add your first exercise.</div>'}
  <button class="btn pri wide" data-a="pick" data-t="active">+ Add exercise</button>
@@ -460,10 +462,10 @@ function vRoutine(){return `<div class="row"><button class="btn sm" data-a="rCan
 /* ---------- history ---------- */
 function vHistory(){const ws=sorted();if(!ws.length)return vCal()+'<div class="card empty"><p>Finished workouts land here.</p></div>';
  return vCal()+ws.map(w=>`<button class="card" style="display:block;width:100%;text-align:left" data-a="openW" data-id="${w.id}"><div class="row"><b class="sp" style="font-size:18px">${esc(w.name)}</b><span class="mute">${day(w.end)}</span></div>
- <div class="row" style="gap:16px;margin:6px 0 8px;align-items:center"><span class="stat">Time <b>${dur(w.end-w.start)}</b></span><span class="stat">Volume <b>${fmt(wVol(w))}</b></span>${w.prs?`<span class="pr">${w.prs} PR${w.prs>1?'s':''}</span>`:''}<span class="sp"></span>${bodyMap(w.items,52)}</div>
+ <div class="row" style="gap:16px;margin:6px 0 8px;align-items:center"><span class="stat">Time <b>${dur(wDur(w))}</b></span><span class="stat">Volume <b>${fmt(wVol(w))}</b></span>${w.prs?`<span class="pr">${w.prs} PR${w.prs>1?'s':''}</span>`:''}<span class="sp"></span>${bodyMap(w.items,52)}</div>
  ${w.items.map(it=>`<div class="mute">${it.sets.filter(work).length} × ${esc(exBy(it.ex).name)}</div>`).join('')}</button>`).join('')}
 function vWorkoutDetail(){const w=S.workouts.find(x=>x.id===sub);if(!w)return'';
- return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.end)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>
+ return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.end)} · ${dur(wDur(w))} · ${fmt(wVol(w))} ${S.units}</p>
  <div class="card" style="display:flex;align-items:center;gap:16px">${bodyMap(w.items,150)}<div class="mute">${Object.entries(muscleLoad(w.items)).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div>${esc(m)} <b style="color:var(--ink)">${Math.round(v*2)/2}</b></div>`).join('')}<div style="margin-top:6px;font-size:12px">sets · half credit for helper muscles</div></div></div>
  ${w.items.map(it=>{const ex=exBy(it.ex);let c=0;return `<div class="card"><button class="exname" data-a="openEx" data-ex="${esc(it.ex)}">${esc(ex.name)}</button>${it.note?`<p class="mute" style="margin:2px 0 6px">${esc(it.note)}</p>`:''}${it.sets.map(s=>`<div class="row" style="padding:3px 0"><span class="num" style="width:28px;color:var(--mute)">${s.t==='n'?++c:s.t.toUpperCase()}</span><span class="sp">${esc(sTxt(ex.k,s)+rpeTxt(s))}</span>${prTag(s)}</div>`).join('')}</div>`}).join('')}
  ${vNotes()}
@@ -1085,10 +1087,11 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
  if(!await ask(undone?'Finish? Unchecked sets will be dropped.':'Finish this workout?','Finish'))return;
  const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
  if(!items.length){if(await ask('No completed sets. Discard this workout?','Discard',true)){S.active=null;saveActive();render()}return}
- const w={id:A.id,name:A.name||'Workout',start:A.start,end:Date.now(),items,prs:0,mw:A.mw||null,mid:A.mid||null};
+ const now=Date.now(),pz=(A.pz||0)+(A.pAt?now-A.pAt:0);
+ const w={id:A.id,name:A.name||'Workout',start:A.start,end:now,...(pz>0?{pz}:{}),items,prs:0,mw:A.mw||null,mid:A.mid||null};
  S.workouts.push(w);prSync();PRDIRTY=false;const prs=[];for(const it of items){const ex=exBy(it.ex);for(const s of it.sets)if(s.pr)prs.push(ex.name+': '+sTxt(ex.k,s)+' ('+s.pr+')')}put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;
  V='history';render();
- $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Workout saved</h2><div style="display:flex;justify-content:center;margin:-4px 0 10px">${bodyMap(w.items,140)}</div><div class="tiles"><div class="tile"><span class="mute">Time</span><span class="num">${dur(w.end-w.start)}</span></div><div class="tile"><span class="mute">Volume</span><span class="num">${fmt(wVol(w))}</span></div><div class="tile"><span class="mute">Sets</span><span class="num">${items.reduce((a,i)=>a+i.sets.length,0)}</span></div></div>
+ $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Workout saved</h2><div style="display:flex;justify-content:center;margin:-4px 0 10px">${bodyMap(w.items,140)}</div><div class="tiles"><div class="tile"><span class="mute">Time</span><span class="num">${dur(wDur(w))}</span></div><div class="tile"><span class="mute">Volume</span><span class="num">${fmt(wVol(w))}</span></div><div class="tile"><span class="mute">Sets</span><span class="num">${items.reduce((a,i)=>a+i.sets.length,0)}</span></div></div>
  ${prs.length?`<h2 style="color:var(--acc)">New records</h2>${prs.map(p=>`<p style="margin:4px 0">${esc(p)}</p>`).join('')}`:''}${col?'':`<div class="card" style="margin-top:14px"><b>Save a backup</b><p class="mute" style="margin:4px 0 10px">Your data lives only on this phone. Save a copy to Files or iCloud Drive.</p><button class="btn pri wide" data-a="bkSave">Save backup</button></div>`}<button class="btn ${col?'pri':''} wide" style="margin-top:16px" data-a="closeM">Done</button></div></div>`}
 
 
@@ -1893,7 +1896,7 @@ const hvoSecs=v=>{v=String(v||'').trim();if(!v)return 0;const p=v.split(':').map
 function hvoList(){return S.workouts.filter(w=>(HVO.inc||!w.hv)&&w.items&&w.items.some(it=>it.sets.length)).sort((a,b)=>a.start-b.start)}
 function hvoCsv(){const rev={};Object.entries(S.hvmap||{}).forEach(([h,id])=>{if(id&&!(id in rev))rev[id]=h});
  const rows=[['Date','Workout Name','Duration','Exercise Name','Set Order','Weight','Reps','Distance','Seconds','Notes','Workout Notes','RPE']];
- hvoList().forEach(w=>{const D=hvoDate(w.start),du=hvoDur((w.end||w.start)-w.start);w.items.forEach(it=>{const ex=exBy(it.ex),nm=rev[it.ex]||ex.name;let k=0;
+ hvoList().forEach(w=>{const D=hvoDate(w.start),du=hvoDur(wDur(w));w.items.forEach(it=>{const ex=exBy(it.ex),nm=rev[it.ex]||ex.name;let k=0;
   it.sets.forEach(s=>{if(!(s.w||s.r))return;k++;const t=ex.k==='t';rows.push([D,w.name||'Workout',du,nm,k,t?0:(n(s.w)||0),t?0:(Math.round(n(s.r))||0),t?(Math.round((n(s.r)||0)/(S.units==='kg'?1000:1609.344)*100)/100):0,t?hvoSecs(s.w):0,it.note||'',w.desc||'',s.rpe||''])})})});
  return rows.map(r=>r.map(hvoQ).join(',')).join('\n')+'\n'}
 function hvoOpen(){HVO={inc:false};hvoDraw()}
@@ -2348,10 +2351,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='cxSave'){const nm=$('#cxn').value.trim();if(!nm)return toast('Name it first');const ex={id:'c-'+uid(),name:nm,m:$('#cxm').value,e:$('#cxe').value,k:$('#cxk').value};S.custom.push(ex);saveMeta();P.sel.push(ex.id);P.q='';$('#pq').value='';$('#cxn').value='';return pList()}
  if(a==='pickAdd'){if(!P.sel.length)return closeM();if(P.t==='swap'){doSwap(P.i,P.sel[P.sel.length-1]);closeM();return render()}if(P.t==='alt'){const it=D.items[P.i];it.alts=[...new Set((it.alts||[]).concat(P.sel.filter(x=>x!==it.ex)))];closeM();return render()}if(P.t==='active'){P.sel.forEach(id=>{const k=exBy(id).k,c=defSets(id);ins(A.items,{ex:id,note:'',rest:k==='t'?0:S.rest,sets:Array.from({length:c},()=>newSet())},A.ubf)});saveActive()}else P.sel.forEach(id=>ins(D.items,norm({ex:id,n:defSets(id),r:'',w:'',rest:exBy(id).k==='t'?0:S.rest}),D.ubf));closeM();return render()}
  if(a==='stype'){const s=A.items[i].sets[j],o=['n','w','d','f'];s.t=o[(o.indexOf(s.t)+1)%4];saveActive();return render()}
- if(a==='check'){const it=A.items[i],s=it.sets[j];if(!s.done){if(s.w==='')s.w=ph(it,j,'w');if(s.r==='')s.r=ph(it,j,'r');s.done=true;if(it.rest>0){restTot=it.rest;restEnd=Date.now()+it.rest*1000}}else s.done=false;saveActive();render();if(s.done){const L=livePR(it,j);if(L.length)toast('🏆 PR · '+exBy(it.ex).name+': '+L.map(t=>PRL[t]).join(', '))}if(s.done&&A.mid&&S.meso.on&&exBy(it.ex).k!=='t'&&!it.fb&&it.sets.every(x=>x.done))openFb(i);return}
+ if(a==='check'){const it=A.items[i],s=it.sets[j];if(!s.done){if(s.w==='')s.w=ph(it,j,'w');if(s.r==='')s.r=ph(it,j,'r');s.done=true;if(it.rest>0){restTot=it.rest;restEnd=(A.pAt||Date.now())+it.rest*1000}}else s.done=false;saveActive();render();if(s.done){const L=livePR(it,j);if(L.length)toast('🏆 PR · '+exBy(it.ex).name+': '+L.map(t=>PRL[t]).join(', '))}if(s.done&&A.mid&&S.meso.on&&exBy(it.ex).k!=='t'&&!it.fb&&it.sets.every(x=>x.done))openFb(i);return}
  if(a==='addSet'){const ss=A.items[i].sets,l=ss[ss.length-1];ss.push(newSet(l?l.w||l.tw:'',l?l.r||l.tr:'',l&&l.t==='w'?'n':l?l.t:'n'));saveActive();return render()}
  if(a==='rmSet'){const ss=A.items[i].sets;if(ss.length>1){ss.pop();saveActive();render()}return}
  if(a==='rmEx'){if(await ask('Remove '+exBy(A.items[i].ex).name+' from this workout?','Remove',true)){A.items.splice(i,1);saveActive();render()}return}
+ if(a==='pause'){const t=Date.now();if(A.pAt){A.pz=(A.pz||0)+t-A.pAt;if(restEnd)restEnd+=t-A.pAt;A.pAt=0}else A.pAt=t;saveActive();return render()}
  if(a==='finish')return finish();
  if(a==='discard'){if(await ask('Discard this workout? Logged sets will be lost.','Discard',true)){S.active=null;restEnd=0;clearTimeout(at);put('active',null);render()}return}
  if(a==='restMinus'){restEnd-=15000;return}
@@ -2415,9 +2419,9 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag
   if(to!==from){const arr=h.dataset.drag==='active'?S.active.items:D.items;const[x]=arr.splice(from,1);arr.splice(to,0,x);if(h.dataset.drag==='active')saveActive()}render()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 
-setInterval(()=>{plTick();const el=$('#elapsed');if(el&&S.active)el.textContent=clock((Date.now()-S.active.start)/1000);
- const r=$('#rest');if(restEnd&&S.active){const left=(restEnd-Date.now())/1000;r.classList.add('on');$('#restt').textContent=left>0?'Rest '+clock(left):'Rest over';$('#restin').classList.toggle('end',left<=0);$('#restfill').style.width=Math.max(0,Math.min(100,left/restTot*100))+'%';if(left<=-20)restEnd=0;
-  if(left<=0&&left>-0.3){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(err){}}}else r.classList.remove('on')},250);
+setInterval(()=>{plTick();const el=$('#elapsed');if(el&&S.active)el.textContent=clock(aEl(S.active)/1000);
+ const r=$('#rest');if(restEnd&&S.active){const pa=S.active.pAt,left=(restEnd-(pa||Date.now()))/1000;r.classList.add('on');$('#restt').textContent=(left>0?'Rest '+clock(left):'Rest over')+(pa?' · paused':'');$('#restin').classList.toggle('end',left<=0);$('#restfill').style.width=Math.max(0,Math.min(100,left/restTot*100))+'%';if(left<=-20)restEnd=0;
+  if(!pa&&left<=0&&left>-0.3){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(err){}}}else r.classList.remove('on')},250);
 
 render();
 }

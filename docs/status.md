@@ -1,4 +1,4 @@
-# Status (2026-12-18)
+# Status (2026-12-21)
 
 ## What each channel contains
 
@@ -50,13 +50,15 @@ The ALPHA tag is blue.
 
 **Spinach pasta with spinach and Smart Balance (2026-12-14, dev web only, hand edit):** food `spsb`, Grains & starches. Seth makes it half spinach, so one serving is 2 oz dry spinach pasta (about 1 cup cooked) + 1 cup cooked spinach + 1 tbsp Smart Balance: 13 g protein, 330 kcal, 2.6 g sat fat, flags `hkgvl` (1 vegetable serving, leafy green), Counted, 2.75 squares in `SQ0` (pasta's 2 by the calorie rule + Smart Balance's 0.75; spinach is Free). Spinach numbers are the app's `spin` entry. De Cecco's own spinach (10%, about 6 g per serving) is not counted as vegetable. Labels: De Cecco Spaghetti with Spinach (56 g dry: 210 kcal, 8 g protein, 0 g sat fat) and Smart Balance Original tub (1 tbsp: 80 kcal, 2.5 g sat fat, same as `smartb`). Not in `src/`, alpha or beta.
 
+**Aloha Plates kalua (pulled) pork (2026-12-21, dev web only, hand edit):** food `o_alkp`, Meals out, "1 plate portion, no rice or side": the pork with steamed cabbage from Aloha Plates' Kalua Pork with Steamed Cabbage plate (Seattle, S Weller St). 50 g protein, 480 kcal, 13 g sat fat, 0.5 g soluble fiber, flags `mrvy`, Counted, 4.75 squares. Aloha Plates publishes no nutrition, so these are an estimate from Ono Hawaiian BBQ's published plate-lunch kalua pork with cabbage (480 kcal, 50 g protein, 13 g sat fat, 4 g carbs; bowlmacros.com, Jan 2025 data). Rice and the side are logged separately (`wrice` exists; no mac salad entry). Not in `src/`, alpha or beta.
+
 **Cheez-It, original (2026-12-14, dev web only, hand edit):** food `cheezit`, Treats & snacks, 27 crackers (30 g), 3 g protein, 150 kcal, 1.5 g sat fat, flags `hkgdy`, Counted, 1.5 squares by the default calorie rule (no `SQ0` entry), 0 g sugar. Kellogg's SmartLabel. Not in `src/`, alpha or beta (Seth, 2026-12-13: food adds go to dev web only until he asks to spread them).
 
 Last release: the Week page redesign, hours/minutes sleep entry and the active-workout header (Finish button) fix, 2026-12-11, shipped alone with `release.py both --change efe63e8 e8fedc2`. The native-app code (c2be600, 4ddfcfe) went to dev alone afterwards, the same day, with `release.py dev --change`; it does nothing on the web link. Garnet Grove text red and the bank bars (d0efe7e) are not in dev or beta, and the native-app code is not in beta. On dev the default for every tab is **Dark Amber** (copper); there is no Dusk Garden chip any more (`PCH` is null on dev, and `PAL0` is all copper there). The `devth` class is still on `<html>` but the copper palette covers it. Beta keeps its Emerald Coast default chip.
 
 **Coach: 6-rep floor (2026-12-18, alpha, dev web and beta; not in the dev app yet):** no coach suggestion goes below 6 reps per set (Seth: "Make sure minimum reps per set don't go below 6 period"). `MINR` and `minR` in `05-coach.js`: any planned set under 6 reps (deload halves, failure +1, sleep or pain clamps) becomes 6 reps at the Epley-equivalent lighter weight; reps-only lifts just get 6. Heavy compounds' range is 6–10 (was 5–10), strength mode on heavy compounds is 5×6 (was 5×5), and `repCap` steps back one weight step rather than land under 6. Shipped to dev web and beta with `release.py dev|beta --change 0343632`.
 
-**Dev app builds by hand only (2026-12-18):** the Android workflow no longer runs on pushes; dev web changes pile up until Seth says to push to the dev app. Waiting for the dev app: the 6-rep floor and the Food History tab.
+**Dev app builds by hand only (2026-12-18):** the Android workflow no longer runs on pushes; dev web changes pile up until Seth says to push to the dev app. Waiting for the dev app: the 6-rep floor, the Food History tab and Aloha Plates kalua pork (`o_alkp`).
 
 **Coach: rep ranges (2026-12-17, alpha, dev web and beta):** `repR` in `05-coach.js` gives each exercise a range (HVY barbell compounds 5–10, except barbell hip thrust and glute bridge; `HIREP` set, Calves and Forearms 12–25; other ISO 10–20; everything else 8–15). When the coach's pick, or a failure set's +1 rep, would pass the top, `repCap` adds one weight step at a time and resets reps from the Epley estimate at the target RIR (155x16 at RIR 2 on machine hip thrust becomes 160x15). The coach note names the range. Reps-only lifts, strength mode and deload are unchanged. In the dev app build from 6c3e7d9 on.
 

@@ -75,7 +75,7 @@ const OBT={gym:{full:[['Full body',['legpress','chestpress','latpd','mshoulder',
  db:{full:[['Full body',['goblet','dbbench','dbrow','dbohp','dbrdl','latraise','curl','dbohtri']]],
  ul:[['Upper',['dbbench','dbrow','dbohp','inclinedb','latraise','curl','dbohtri']],['Lower',['goblet','dbrdl','revlunge','stepup','slcalf']]],
  ppl:[['Push',['dbbench','inclinedb','dbohp','latraise','dbohtri','trikick']],['Pull',['dbrow','csrow','pullover','dbreverse','curl','hammer']],['Legs',['goblet','dbrdl','revlunge','stepup','slcalf']]]}};
-const SETHT=[['Push day',['bench','declinedb','latraisem','pushdown','squat','hipthrustm','calf','row']],['Pull day',['cablerow','latpd','curl','rdl','latraisem','facepull','calf','ghr','legpress','row']]];
+const SETHT=[['Push day',['bench','declinedb','latraisem','squat','hipthrustm','calf','row']],['Pull day',['cablerow','chinup','latpd','rdl','latraisem','facepull','calf','ghr','legpress','row']]];
 const DBSUB={bench:'dbbench',latraisem:'latraise',pushdown:'dbohtri',squat:'goblet',hipthrustm:'stepup',calf:'slcalf',row:null,cablerow:'dbrow',latpd:'pullover',rdl:'dbrdl',facepull:'dbreverse',ghr:null,legpress:'revlunge'};
 const SETHX={bench:4,declinedb:4,latpd:4};
 function obRoutines(o){if(o.seth)return SETHT.map(([nm,ids])=>[nm,[...new Set(o.eq==='db'?ids.map(x=>x in DBSUB?DBSUB[x]:x).filter(Boolean):ids)]]);const T=OBT[o.eq],d=o.days;return d<=1?T.full:d===3||d>=6?T.ppl:d===5?T.ul.concat(T.ppl):T.ul}

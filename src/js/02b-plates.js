@@ -1,5 +1,5 @@
 /* ---------- barbell plate calculator (active workout) ---------- */
-/* Opened from the Plates chip on barbell, trap bar and Smith machine exercises during a workout.
+/* Opened from the Plates chip on barbell, trap bar, Smith machine and plate-loaded hip thrust machine exercises during a workout (machine hip thrust's base defaults to 15 lb / 7 kg).
    S.plates (saved locally and in cloud meta) keeps, per unit: the plates on hand (have) and a bar weight remembered per exercise (bx).
    Plates load heaviest first, with as many pairs of each ticked size as needed. */
 const PLS={lb:[55,45,35,25,15,10,5,2.5,1.25],kg:[25,20,15,10,5,2.5,2,1.25,1,0.5]};
@@ -7,10 +7,11 @@ const PLS0={lb:[45,35,25,10,5,2.5],kg:[25,20,15,10,5,2.5,1.25]};
 const PBARS={lb:[45,35,25,15],kg:[20,15,10]};
 let PCAL=null;const PLMAX=12;
 const pln=x=>String(+(+x).toFixed(2));
-const plOk=ex=>!!ex&&ex.k==='w'&&(ex.e==='Barbell'||ex.e==='Trap bar'||/smith/i.test(ex.name));
+const plHT=ex=>ex.e==='Machine'&&/hip thrust/i.test(ex.name);
+const plOk=ex=>!!ex&&ex.k==='w'&&(ex.e==='Barbell'||ex.e==='Trap bar'||/smith/i.test(ex.name)||plHT(ex));
 function plSt(){const p=S.plates||(S.plates={}),u=S.units;p.have=p.have||{};p.bx=p.bx||{};if(!p.have[u])p.have[u]=PLS0[u].slice();if(!p.bx[u])p.bx[u]={};return p}
 function plBar(ex){const p=plSt(),u=S.units,v=p.bx[u][ex.id];if(v!=null)return v;const kg=u==='kg';
- return ex.e==='Trap bar'?(kg?25:60):/smith|\bEZ\b/i.test(ex.name)?(kg?10:25):(kg?20:45)}
+ return plHT(ex)?(kg?7:15):ex.e==='Trap bar'?(kg?25:60):/smith|\bEZ\b/i.test(ex.name)?(kg?10:25):(kg?20:45)}
 function plCalc(t,bar,have){const ps=have.slice().sort((a,b)=>b-a),out=[];let side=Math.round((t-bar)/2*1000)/1000;
  if(side>0)for(const p of ps)while(side+1e-9>=p){out.push(p);side=Math.round((side-p)*1000)/1000}
  const load=Math.round((bar+2*out.reduce((a,b)=>a+b,0))*100)/100;return {out,load,left:Math.round((t-load)*100)/100}}

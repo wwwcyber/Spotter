@@ -79,12 +79,12 @@ function exStats(id){const ex=exBy(id);const ss=[];for(const w of S.workouts.sli
  const best=ex.k==='t'?Math.max(0,...sets.map(s=>tsec(s.w))):ex.k==='r'?Math.max(0,...sets.map(s=>n(s.r))):Math.max(0,...sets.map(s=>e1(n(s.w),n(s.r))));
  ss.push({w,it,best,heavy:Math.max(0,...sets.map(s=>n(s.w))),vol:sets.reduce((a,s)=>a+setVol(ex,s),0)})}return ss}
 function vExercises(){const cnt={};S.workouts.forEach(w=>w.items.forEach(i=>cnt[i.ex]=(cnt[i.ex]||0)+1));
- const l=filt(X).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0));
+ const l=filt(X).sort((a,b)=>(b.m===X.m)-(a.m===X.m)||(cnt[b.id]||0)-(cnt[a.id]||0));
  return `<input class="f" data-f="xq" value="${esc(X.q)}" placeholder="Search exercises">${fbar(X,'x')}
  <div id="xlist">${l.map(e=>`<button class="pl" data-a="openEx" data-ex="${esc(e.id)}"><span class="sp">${esc(e.name)}<br><span class="mute">${sublab(e)}</span></span><span class="mute">${cnt[e.id]?cnt[e.id]+' logged':''}</span></button>`).join('')||'<p class="empty">No match.</p>'}</div>`}
 function exMuscles(ex){const D=[ex.m].filter(m=>m!=='Cardio'&&m!=='Other'),I=secOf(ex).filter(m=>!D.includes(m));if(!D.length&&!I.length)return'';
  const L={},ST={};D.forEach(m=>{L[m]=6;ST[m]='in'});I.forEach(m=>{L[m]=1;ST[m]='any'});
- const nm=m=>m==='Shoulders'?'Side delts':m==='Front Delts'?'Front delts':m==='Quadriceps'?'Quads':m==='Lower Back'?'Lower back':m==='Upper Back'?(/^(facepull|reardelt|dbreverse)$/.test(ex.id)?'Rear delts':'Upper back'):m;
+ const nm=m=>mNm(m,ex);
  return `<div class="card" style="display:flex;align-items:center;gap:16px">${bodyMap([],120,false,L,[3,6],ST)}<div class="mute" style="font-size:14px"><div><b style="color:var(--ink)">Direct</b></div><div style="margin-bottom:8px">${D.map(nm).join(', ')||'–'}</div><div><b style="color:var(--ink)">Indirect</b> <span style="font-size:12px">(½ set each)</span></div><div>${I.map(nm).join(', ')||'–'}</div></div></div>`}
 function vExDetail(){const ex=exBy(sub),ss=exStats(sub),k=ex.k;
  const bestSet=(()=>{let b=null,bv=-1;ss.forEach(x=>x.it.sets.filter(work).forEach(s=>{const v=k==='t'?tsec(s.w):k==='r'?n(s.r):e1(n(s.w),n(s.r));if(v>bv){bv=v;b=s}}));return b})();

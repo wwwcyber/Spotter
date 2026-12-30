@@ -33,7 +33,7 @@ cd native && npm ci && npx cap sync android
 cd android && ./gradlew assembleAlphaDebug
 ```
 
-Signing: Android installs an update only when it is signed with the same key as the installed app. CI uses the repository secret `SPOTTER_DEBUG_KEYSTORE` (base64 of a debug keystore) when it exists, and otherwise keeps the key from its first run in the Actions cache. A cache unused for 7 days is dropped; the next APK then needs the old app uninstalled first (back up first).
+Signing: Android installs an update only when it is signed with the same key as the installed app. CI writes the repository secret `SPOTTER_DEBUG_KEYSTORE` (base64 of a PKCS12 keystore, alias `androiddebugkey`, passwords `android`, made 2026-12-30) to a temp file and passes it as `-PspotterKeystore`, which `app/build.gradle` uses for the debug signing config. Without the secret each build gets a new key and needs the old app uninstalled first (the old Actions-cache step never saved a key, so builds 25–30 each had their own).
 
 Icons and splash images come from the web icons: `python3 -I native/icons.py . native/android/app/src/main/res` (needs Pillow).
 Each flavor can override them with its own channel's icons in `app/src/<flavor>/res` (same mipmap and splash files, plus `values/ic_launcher_background.xml`): `python3 -I native/icons.py alpha native/android/app/src/alpha/res` after copying the splash files from `main/res` there. Alpha has one; dev uses `main/res` (green) and should stay that way.

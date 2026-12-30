@@ -40,24 +40,21 @@ jobs:
         working-directory: native
         run: npm ci
       # Android only installs an update over the old app when both are signed with the same key.
-      # If the repository secret SPOTTER_DEBUG_KEYSTORE (a base64 debug keystore) is set, every build uses it.
-      # Otherwise the key Gradle makes on the first run is kept in the Actions cache and reused; GitHub drops
-      # a cache after 7 days unused, and then the next APK needs the old app uninstalled first.
+      # The repository secret SPOTTER_DEBUG_KEYSTORE (a base64 PKCS12 keystore, alias androiddebugkey, password android)
+      # is that key; every build signs with it. Without the secret, Gradle makes a new key each run and the APK
+      # needs the old app uninstalled first (the old cache step never saved one: Gradle keeps its key elsewhere).
       - name: Signing key from secret
         if: env.HAS_KS == 'true'
         env:
           KS: ${{ secrets.SPOTTER_DEBUG_KEYSTORE }}
-        run: mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
-      - name: Signing key from cache
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/spotter.keystore" && echo "KSARG=-PspotterKeystore=$RUNNER_TEMP/spotter.keystore" >> "$GITHUB_ENV"
+      - name: No signing key
         if: env.HAS_KS != 'true'
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: spotter-debug-keystore-v1
+        run: echo "::warning::SPOTTER_DEBUG_KEYSTORE is not set, so this APK has a new key and won't install over the old app"
       - name: Build Spotter App Dev
         run: |
           python3 native/prep.py dev && (cd native && npx cap sync android)
-          cd native/android && ./gradlew --no-daemon assembleDevDebug -PversionCode=$(( $(date +%s) / 60 ))
+          cd native/android && ./gradlew --no-daemon assembleDevDebug -PversionCode=$(( $(date +%s) / 60 )) $KSARG
       - uses: actions/upload-artifact@v4
         with:
           name: spotter-app-dev-${{ github.run_number }}

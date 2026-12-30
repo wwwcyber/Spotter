@@ -166,7 +166,7 @@ All are shown in chat previews, not stored in the repo:
 3. Pick dev colors for Progress and Body. Candidates: violet, ocean, garnet, jade, tanzanite, ruby.
 4. Remaining-card bank bars now use the tab palette (used = `--pri`, over = `--acc`) in alpha. Dev: same three CSS lines only, pending Seth's yes.
 8. Remove `vegCard`, and fix the comment in `11b-hevy.js`.
-9. Native app: check Spotter App Dev on the Pixel: Google Health sleep arriving (its Health Connect package name is a [guess]), weight, steps and resting heart rate rows, Save to phone, status and gesture bars. Permanent signing key still needs Seth to add the `SPOTTER_DEBUG_KEYSTORE` secret.
+9. Native app: check Spotter App Dev on the Pixel: Google Health sleep arriving (its Health Connect package name is a [guess]), weight, steps and resting heart rate rows, Save to phone, status and gesture bars. Permanent signing key: the workflow and `app/build.gradle` use the `SPOTTER_DEBUG_KEYSTORE` secret (key made 2026-12-30); Seth adds the secret in GitHub. Builds 25–30 each had a new key, so each needed an uninstall.
 10. Extras suggested earlier that Seth hasn't decided on:
     - symptom check-in
     - meds and supplements checklist

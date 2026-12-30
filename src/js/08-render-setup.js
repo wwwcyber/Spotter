@@ -23,7 +23,7 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
 
 /* ---------- backup ---------- */
 const BKV=3;
-const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
+const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',sex:S.sex||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
 let BKJ=null;
 async function saveBackup(share){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
  if(isNative){if(await (share?natSaveBackup:natSavePhone)(t,name)){S.lastBackup=Date.now();saveLocal();toast('Backup saved')}return}
@@ -37,7 +37,7 @@ function restoreFrom(text){let j;try{j=JSON.parse(text);if(!j||!Array.isArray(j.
  BKJ=j;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Restore backup</h2><p style="margin:0 0 6px">${j.at?'Saved '+new Date(j.at).toLocaleDateString()+'. ':''}Contains ${esc(bkSum(j))}.</p><p class="mute" style="margin:0 0 14px;font-size:14px"><b>Merge</b> adds what's missing and keeps everything already here. <b>Replace</b> erases this device's data first and uses only the backup.</p><div style="display:grid;gap:10px"><button class="btn pri" data-a="bkMerge">Merge into what's here</button><button class="btn danger" data-a="bkReplace">Replace everything</button><button class="btn" data-a="closeM">Cancel</button></div></div></div>`}
 async function bkReplace(){const j=BKJ;BKJ=null;if(!j)return;if(!await ask('Replace everything on this device with the backup? This cannot be undone.','Replace',true))return;
  for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;PRDIRTY=true;
- if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}
+ if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}if(j.sex)S.sex=j.sex;
  S.hvmap=j.hvmap||{};if(j.sleep){S.sleep=j.sleep;saveSleep()}
  if(j.nut){S.nut=j.nut;saveNut()}if(j.wlog){S.wlog=j.wlog;put('wlog',{w:S.wlog})}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();closeM();toast('Backup restored');render()}
@@ -84,7 +84,7 @@ function startW(id,o){const r=RAT[id],bw=n(o.bw);if(!r||!bw)return'';const kg=o.
 function obPlan(o){const set=obRoutines(o);return set.map(([name,ids])=>({id:uid(),name,items:ids.map(id=>{const c=CMP.has(id),reps=/calf/.test(id)?15:o.goal==='strength'?(c?(o.exp==='new'?8:6):10):(c?10:12),w=startW(id,o),k=o.seth?SETHX[id]||SETHX[Object.keys(DBSUB).find(x=>DBSUB[x]===id)]||defSets(id):defSets(id);
  if(exBy(id).k==='t')return{ex:id,rest:0,sets:[{w:'10:00',r:'',t:'n'}]};
  return{ex:id,rest:c?(o.goal==='strength'?150:120):75,sets:Array.from({length:k},()=>({w,r:String(reps),t:'n'}))}})}))}
-function obOpen(){if(OB){obDraw();return}OB={step:0,bw:'',sex:'',exp:'',goal:'muscle',days:3,eq:'gym',units:S.units};obDraw()}
+function obOpen(){if(OB){obDraw();return}const N=S.nut||{},nb=n(N.bw)?[String(N.bw),N.bwu||S.units]:knownBw(),bw=nb?(nb[1]===S.units?nb[0]:String(r1(S.units==='kg'?n(nb[0])/2.2046:n(nb[0])*2.2046))):'',sx=S.sex||(N.cal||{}).sex||'';OB={step:0,bw,sex:sx,exp:'',goal:'muscle',days:3,eq:'gym',units:S.units};obDraw()}
 function maybeOnboard(){if(!ready||OB||NB||S.mode||S.active)return;modeOpen()}
 function obCheck(){const o=OB;if(o.step===0&&o.bw!==''){const b=n(o.bw),lo=o.units==='kg'?27:60,hi=o.units==='kg'?230:500;if(!(b>=lo&&b<=hi))return'Enter your body weight in '+o.units+', or clear it to skip'}
  if(o.step===1&&!o.sex)return'Pick one';if(o.step===2&&!o.exp)return'Pick one';return''}
@@ -96,6 +96,6 @@ function obDraw(){const o=OB,ch=(k,v,l)=>`<button class="chip ${String(o[k])===S
  if(o.step===4)body=`<h2>Where do you train?</h2><div class="chips" style="flex-direction:column;align-items:stretch">${ch('eq','gym','A gym with machines, cables and dumbbells')}${ch('eq','db','Dumbbells only (home)')}</div>`;
  if(o.step===5){const R=obPlan(o);body=`<h2>Your routines</h2><p class="mute">${obNote(o)} Starting weights are conservative guesses for about 10 reps with a few left in the tank. Machines vary, so change any weight that feels off. After your first workout the coach works from what you actually lifted.</p>${R.map(r=>`<div class="card"><b>${esc(r.name)}</b>${r.items.map(i=>`<div class="mute" style="font-size:14px;margin-top:4px">${esc(exBy(i.ex).name)} · ${exBy(i.ex).k==='t'?'10 min':i.sets.length+' × '+i.sets[0].r+(i.sets[0].w?' @ '+i.sets[0].w+' '+o.units:'')}</div>`).join('')}</div>`).join('')}`}
  $('#modal').innerHTML=`<div class="ov setup"><div class="sheet">${body}<div class="row" style="margin-top:16px">${o.step?'<button class="btn sp" data-a="obBack">Back</button>':'<button class="btn sp" data-a="obSkip">Skip setup</button>'}${last?'<button class="btn pri sp" data-a="obDone">Create routines</button>':'<button class="btn pri sp" data-a="obNext">Next</button>'}</div></div></div>`}
-function obApply(){const o=OB;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units;if(S.nut&&!n(S.nut.bw)){S.nut.bw=o.bw;S.nut.bwu=o.units;saveNut()}}S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
+function obApply(){const o=OB;if(o.sex)S.sex=o.sex;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units}nbFill();S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
 if(!isNative&&'serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 

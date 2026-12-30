@@ -137,7 +137,14 @@ function nTips(){const N=S.nut,t=[];
  if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
  return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 
-function nbOpen(){if(NB){nbDraw();return}if(!S.nut)S.nut=nBase();if(!S.nut.plan)S.nut.plan=isBeta?'cal':'seth';if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.bw;S.nut.bwu=S.bwu||S.units}NB={step:0};nbDraw()}
+/* a body weight Spotter already holds: latest weigh-in (hand or Health Connect), the workout setup's saved weight, or one typed in an unfinished workout setup */
+const bwOk=(v,u)=>{const b=n(v);return u==='kg'?b>=27&&b<=230:b>=60&&b<=500};
+function knownBw(){const W=S.wlog||{},ks=Object.keys(W).filter(k=>n(W[k])).sort();if(ks.length)return[String(W[ks[ks.length-1]]),S.units];
+ if(n(S.bw))return[String(S.bw),S.bwu||S.units];if(OB&&bwOk(OB.bw,OB.units))return[String(OB.bw),OB.units];return null}
+/* fill nutrition's body weight and sex from what workout setup or weigh-ins already gave, never overwriting what's there */
+function nbFill(){const N=S.nut;if(!N)return;let ch=0;if(!n(N.bw)){const k=knownBw();if(k){N.bw=k[0];N.bwu=k[1];ch=1}}
+ const sx=S.sex||(OB&&OB.sex),c=N.cal||(N.cal={});if(!c.sex&&(sx==='m'||sx==='f')){c.sex=sx;ch=1}if(ch&&N.set)saveNut()}
+function nbOpen(){if(!S.nut)S.nut=nBase();nbFill();if(NB){nbDraw();return}if(!S.nut.plan)S.nut.plan=isBeta?'cal':'seth';NB={step:0};nbDraw()}
 const nbSteps=()=>NB.only?NB.only:['plan',...(calOn()?['cal','pro']:wwOn()?['cal','diet','pro']:['diet','pro'])];
 function nbDraw(){const st=nbSteps(),s=st[NB.step],last=NB.step===st.length-1;let body='';
  if(s==='plan')body=`<h2>How do you want to track food?</h2>`+planPick();
@@ -256,7 +263,7 @@ async function nutClick(a,b){
  if(a==='nbDone'){if(NB.only){NB=null;closeM();NV='day';render();return true}S.nut.on=1;S.nut.set=1;if(!S.nut.start)S.nut.start=dk(Date.now());saveNut();NB=null;closeM();ND=null;NV='day';go('food');return true}
  if(a==='nOnOff'){if(b.dataset.v==='on'){if(S.mode==='w'){S.mode='b';saveMeta()}if(!S.nut||!S.nut.set)nbOpen();else{S.nut.on=1;saveNut();render()}}else if(S.nut){S.nut.on=0;saveNut();render()}return true}
  if(a==='nOff'){if(await ask('Turn off nutrition tracking? Your food log and settings are kept.','Turn off')){S.nut.on=0;saveNut();if(S.mode!=='n'){S.mode='w';saveMeta()}NV='day';go('workout')}return true}
- if(a==='nSet'){NV='set';render();window.scrollTo(0,0);return true}
+ if(a==='nSet'){NV='set';nbFill();render();window.scrollTo(0,0);return true}
  if(a==='nView'){NM.edit=false;if(b.dataset.lf){NM.f=b.dataset.lf;closeM()}NV=b.dataset.v==='likes'?'lists':b.dataset.v;render();window.scrollTo(0,0);return true}
  if(a==='nBackDay'){NV='day';render();window.scrollTo(0,0);return true}
  if(a==='nDay'){const t=dk(Date.now()),k=dkAdd(ND||t,+b.dataset.d);ND=k>t?t:k;render();return true}

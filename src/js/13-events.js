@@ -14,7 +14,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='modeSet'){modeSet(b.dataset.v);return}
  if(a==='palSet'){palSet(b.dataset.t,b.dataset.v);return}
  if(a==='resetAll'){await resetAll();return}
- if(a==='nGoSet'){V='food';NV='set';render();window.scrollTo(0,0);return}
+ if(a==='nGoSet'){V='food';NV='set';nbFill();render();window.scrollTo(0,0);return}
  if(coachClick(a,b))return;
  if(a==='noteX'){S.dismissed=Object.assign({},S.dismissed,{[b.dataset.k]:Date.now()});saveMeta();return render()}
  if(a==='calMove'){CAL.m+=+b.dataset.d;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}return render()}

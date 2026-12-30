@@ -369,7 +369,7 @@ if(!S.pos)S.pos={sess:[],level:0,holds:[],checks:[]};migrate();
 const Q={};
 function put(k,data){saveLocal();if(!col)return;const e=Q[k]||(Q[k]={busy:false,has:false,d:null});e.d=data;e.has=true;if(!e.busy)flush(k)}
 async function flush(k){const e=Q[k];e.busy=true;while(e.has){const d=e.d;e.has=false;try{d===null?await col.doc(k).delete():await col.doc(k).set(d)}catch(err){syncMsg=err&&err.code==='quota_exceeded'?'Cloud storage is full; saving on this device only':'Last cloud save failed; kept on this device'}}e.busy=false}
-const saveMeta=()=>put('meta',{units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,mv:S.mv,meso:S.meso,dismissed:S.dismissed||{},freq:S.freq||3,h9cloud:S.h9cloud||0,ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',hvmap:S.hvmap||{},pal:S.pal||{},plates:S.plates||{}});
+const saveMeta=()=>put('meta',{units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,mv:S.mv,meso:S.meso,dismissed:S.dismissed||{},freq:S.freq||3,h9cloud:S.h9cloud||0,ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',sex:S.sex||'',hvmap:S.hvmap||{},pal:S.pal||{},plates:S.plates||{}});
 const savePos=()=>put('posture',{p:S.pos});
 let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put('active',S.active?{w:S.active}:null),700)};
 (async()=>{try{
@@ -378,7 +378,7 @@ let at;const saveActive=()=>{saveLocal();clearTimeout(at);at=setTimeout(()=>put(
  const to=setTimeout(()=>{syncMsg='Cloud sync not reachable yet; saving on this device';if(V==='stats')render()},10000);
  const snap=await c.get();clearTimeout(to);col=c;
  const got={};snap.docs.forEach(d=>{if(d.exists)got[d.id]=JSON.parse(JSON.stringify(d.data()))});
- if(got.meta){S.units=got.meta.units||'lb';S.rest=got.meta.rest??90;S.custom=got.meta.custom||[];S.routines=got.meta.routines||[];S.mv=got.meta.mv||0;if(got.meta.meso)S.meso=got.meta.meso;S.dismissed=got.meta.dismissed||S.dismissed||{};S.freq=got.meta.freq||S.freq||3;S.h9cloud=got.meta.h9cloud||0;S.ob=got.meta.ob||1;S.nu=got.meta.nu||0;if(got.meta.mode)S.mode=got.meta.mode;if(got.meta.pal)S.pal=got.meta.pal;if(got.meta.plates)S.plates=got.meta.plates;if(got.meta.bw){S.bw=got.meta.bw;S.bwu=got.meta.bwu}S.hvmap=got.meta.hvmap||S.hvmap||{};const mg=migrate();if(mg||!got.meta.meso)saveMeta()}else saveMeta();
+ if(got.meta){S.units=got.meta.units||'lb';S.rest=got.meta.rest??90;S.custom=got.meta.custom||[];S.routines=got.meta.routines||[];S.mv=got.meta.mv||0;if(got.meta.meso)S.meso=got.meta.meso;S.dismissed=got.meta.dismissed||S.dismissed||{};S.freq=got.meta.freq||S.freq||3;S.h9cloud=got.meta.h9cloud||0;S.ob=got.meta.ob||1;S.nu=got.meta.nu||0;if(got.meta.mode)S.mode=got.meta.mode;if(got.meta.pal)S.pal=got.meta.pal;if(got.meta.plates)S.plates=got.meta.plates;if(got.meta.bw){S.bw=got.meta.bw;S.bwu=got.meta.bwu}if(got.meta.sex)S.sex=got.meta.sex;S.hvmap=got.meta.hvmap||S.hvmap||{};const mg=migrate();if(mg||!got.meta.meso)saveMeta()}else saveMeta();
  if(got.body&&got.body.b){S.body=got.body.b;SCANS=null;BKEY=null}else if(S.body&&(S.body.enc||(S.body.scans||[]).length))put('body',{b:S.body});
  if(got.posture&&got.posture.p)S.pos=got.posture.p;else if(S.pos.sess.length||S.pos.checks.length||S.pos.holds.length||S.pos.level)savePos();
  if(got.nut&&got.nut.n)S.nut=got.nut.n;else if(S.nut)saveNut();
@@ -1099,7 +1099,7 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
 
 /* ---------- backup ---------- */
 const BKV=3;
-const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
+const buildBackup=()=>({app:'spotter',v:BKV,at:Date.now(),units:S.units,rest:S.rest,custom:S.custom,routines:S.routines,workouts:S.workouts,pos:S.pos,body:S.body||null,meso:S.meso,freq:S.freq,dismissed:S.dismissed||{},ob:S.ob||0,nu:S.nu||0,mode:S.mode||'',bw:S.bw||'',bwu:S.bwu||'',sex:S.sex||'',nut:S.nut||null,nlog:S.nlog||{},wlog:S.wlog||{},hvmap:S.hvmap||{},sleep:S.sleep||null});
 let BKJ=null;
 async function saveBackup(){const t=JSON.stringify(buildBackup()),name='spotter-backup-'+new Date().toISOString().slice(0,10)+'.json';
  let f=null;try{f=new File([t],name,{type:'application/json'})}catch(e){}
@@ -1112,7 +1112,7 @@ function restoreFrom(text){let j;try{j=JSON.parse(text);if(!j||!Array.isArray(j.
  BKJ=j;$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Restore backup</h2><p style="margin:0 0 6px">${j.at?'Saved '+new Date(j.at).toLocaleDateString()+'. ':''}Contains ${esc(bkSum(j))}.</p><p class="mute" style="margin:0 0 14px;font-size:14px"><b>Merge</b> adds what's missing and keeps everything already here. <b>Replace</b> erases this device's data first and uses only the backup.</p><div style="display:grid;gap:10px"><button class="btn pri" data-a="bkMerge">Merge into what's here</button><button class="btn danger" data-a="bkReplace">Replace everything</button><button class="btn" data-a="closeM">Cancel</button></div></div></div>`}
 async function bkReplace(){const j=BKJ;BKJ=null;if(!j)return;if(!await ask('Replace everything on this device with the backup? This cannot be undone.','Replace',true))return;
  for(const w of S.workouts)put('w-'+w.id,null);S.units=j.units||'lb';S.rest=j.rest??90;S.custom=j.custom||[];S.routines=j.routines||[];S.workouts=j.workouts;PRDIRTY=true;
- if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}
+ if(j.pos)S.pos=j.pos;if(j.body){S.body=j.body;SCANS=null;BKEY=null;put('body',{b:S.body})}if(j.meso)S.meso=j.meso;if(j.freq)S.freq=j.freq;if(j.dismissed)S.dismissed=j.dismissed;S.ob=j.ob||1;S.nu=j.nu||0;if(j.mode)S.mode=j.mode;if(j.bw){S.bw=j.bw;S.bwu=j.bwu}if(j.sex)S.sex=j.sex;
  S.hvmap=j.hvmap||{};if(j.sleep){S.sleep=j.sleep;saveSleep()}
  if(j.nut){S.nut=j.nut;saveNut()}if(j.wlog){S.wlog=j.wlog;put('wlog',{w:S.wlog})}if(j.nlog){const mo=new Set(Object.keys(S.nlog||{}).concat(Object.keys(j.nlog)).map(d=>d.slice(0,7)));S.nlog=j.nlog;mo.forEach(m=>saveNL(m+'-01'))}
  for(const w of S.workouts)put('w-'+w.id,{w});saveMeta();savePos();saveLocal();closeM();toast('Backup restored');render()}
@@ -1159,7 +1159,7 @@ function startW(id,o){const r=RAT[id],bw=n(o.bw);if(!r||!bw)return'';const kg=o.
 function obPlan(o){const set=obRoutines(o);return set.map(([name,ids])=>({id:uid(),name,items:ids.map(id=>{const c=CMP.has(id),reps=/calf/.test(id)?15:o.goal==='strength'?(c?(o.exp==='new'?8:6):10):(c?10:12),w=startW(id,o),k=o.seth?SETHX[id]||SETHX[Object.keys(DBSUB).find(x=>DBSUB[x]===id)]||defSets(id):defSets(id);
  if(exBy(id).k==='t')return{ex:id,rest:0,sets:[{w:'10:00',r:'',t:'n'}]};
  return{ex:id,rest:c?(o.goal==='strength'?150:120):75,sets:Array.from({length:k},()=>({w,r:String(reps),t:'n'}))}})}))}
-function obOpen(){if(OB){obDraw();return}OB={step:0,bw:'',sex:'',exp:'',goal:'muscle',days:3,eq:'gym',units:S.units};obDraw()}
+function obOpen(){if(OB){obDraw();return}const N=S.nut||{},nb=n(N.bw)?[String(N.bw),N.bwu||S.units]:knownBw(),bw=nb?(nb[1]===S.units?nb[0]:String(r1(S.units==='kg'?n(nb[0])/2.2046:n(nb[0])*2.2046))):'',sx=S.sex||(N.cal||{}).sex||'';OB={step:0,bw,sex:sx,exp:'',goal:'muscle',days:3,eq:'gym',units:S.units};obDraw()}
 function maybeOnboard(){if(!ready||OB||NB||S.mode||S.active)return;modeOpen()}
 function obCheck(){const o=OB;if(o.step===0&&o.bw!==''){const b=n(o.bw),lo=o.units==='kg'?27:60,hi=o.units==='kg'?230:500;if(!(b>=lo&&b<=hi))return'Enter your body weight in '+o.units+', or clear it to skip'}
  if(o.step===1&&!o.sex)return'Pick one';if(o.step===2&&!o.exp)return'Pick one';return''}
@@ -1171,7 +1171,7 @@ function obDraw(){const o=OB,ch=(k,v,l)=>`<button class="chip ${String(o[k])===S
  if(o.step===4)body=`<h2>Where do you train?</h2><div class="chips" style="flex-direction:column;align-items:stretch">${ch('eq','gym','A gym with machines, cables and dumbbells')}${ch('eq','db','Dumbbells only (home)')}</div>`;
  if(o.step===5){const R=obPlan(o);body=`<h2>Your routines</h2><p class="mute">${obNote(o)} Starting weights are conservative guesses for about 10 reps with a few left in the tank. Machines vary, so change any weight that feels off. After your first workout the coach works from what you actually lifted.</p>${R.map(r=>`<div class="card"><b>${esc(r.name)}</b>${r.items.map(i=>`<div class="mute" style="font-size:14px;margin-top:4px">${esc(exBy(i.ex).name)} · ${exBy(i.ex).k==='t'?'10 min':i.sets.length+' × '+i.sets[0].r+(i.sets[0].w?' @ '+i.sets[0].w+' '+o.units:'')}</div>`).join('')}</div>`).join('')}`}
  $('#modal').innerHTML=`<div class="ov setup"><div class="sheet">${body}<div class="row" style="margin-top:16px">${o.step?'<button class="btn sp" data-a="obBack">Back</button>':'<button class="btn sp" data-a="obSkip">Skip setup</button>'}${last?'<button class="btn pri sp" data-a="obDone">Create routines</button>':'<button class="btn pri sp" data-a="obNext">Next</button>'}</div></div></div>`}
-function obApply(){const o=OB;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units;if(S.nut&&!n(S.nut.bw)){S.nut.bw=o.bw;S.nut.bwu=o.units;saveNut()}}S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
+function obApply(){const o=OB;if(o.sex)S.sex=o.sex;if(n(o.bw)){S.bw=o.bw;S.bwu=o.units}nbFill();S.routines=obPlan(o);S.units=o.units;S.freq=o.days;S.ob=1;S.nu=1;saveMeta();OB=null;closeM();V='workout';render();toast('Routines created');nAfterOb()}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 /* ---------- nutrition ---------- */
 const NG=[['out','Meals out'],['pro','Protein'],['veg','Vegetables'],['fruit','Fruit'],['dairy','Dairy & alternatives'],['grain','Grains & starches'],['fat','Fats, nuts & seeds'],['treat','Treats & snacks'],['drink','Drinks'],['oth','Other']];
@@ -1358,7 +1358,14 @@ function nTips(){const N=S.nut,t=[];
  if(N.chol)t.push('<b>High cholesterol</b>: saturated fat is the main dietary lever on LDL (the "bad" cholesterol). Soluble fiber at 5–10 g a day lowers LDL about 3–5%, and 2 g of plant sterols a day about 8–10%.');
  return t.length?`<h2>Notes for your diet</h2><div class="card" style="display:grid;gap:8px;font-size:15px">${t.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 
-function nbOpen(){if(NB){nbDraw();return}if(!S.nut)S.nut=nBase();if(!S.nut.plan)S.nut.plan=isBeta?'cal':'seth';if(!n(S.nut.bw)&&n(S.bw)){S.nut.bw=S.bw;S.nut.bwu=S.bwu||S.units}NB={step:0};nbDraw()}
+/* a body weight Spotter already holds: latest weigh-in (hand or Health Connect), the workout setup's saved weight, or one typed in an unfinished workout setup */
+const bwOk=(v,u)=>{const b=n(v);return u==='kg'?b>=27&&b<=230:b>=60&&b<=500};
+function knownBw(){const W=S.wlog||{},ks=Object.keys(W).filter(k=>n(W[k])).sort();if(ks.length)return[String(W[ks[ks.length-1]]),S.units];
+ if(n(S.bw))return[String(S.bw),S.bwu||S.units];if(OB&&bwOk(OB.bw,OB.units))return[String(OB.bw),OB.units];return null}
+/* fill nutrition's body weight and sex from what workout setup or weigh-ins already gave, never overwriting what's there */
+function nbFill(){const N=S.nut;if(!N)return;let ch=0;if(!n(N.bw)){const k=knownBw();if(k){N.bw=k[0];N.bwu=k[1];ch=1}}
+ const sx=S.sex||(OB&&OB.sex),c=N.cal||(N.cal={});if(!c.sex&&(sx==='m'||sx==='f')){c.sex=sx;ch=1}if(ch&&N.set)saveNut()}
+function nbOpen(){if(!S.nut)S.nut=nBase();nbFill();if(NB){nbDraw();return}if(!S.nut.plan)S.nut.plan=isBeta?'cal':'seth';NB={step:0};nbDraw()}
 const nbSteps=()=>NB.only?NB.only:['plan',...(calOn()?['cal','pro']:wwOn()?['cal','diet','pro']:['diet','pro'])];
 function nbDraw(){const st=nbSteps(),s=st[NB.step],last=NB.step===st.length-1;let body='';
  if(s==='plan')body=`<h2>How do you want to track food?</h2>`+planPick();
@@ -1477,7 +1484,7 @@ async function nutClick(a,b){
  if(a==='nbDone'){if(NB.only){NB=null;closeM();NV='day';render();return true}S.nut.on=1;S.nut.set=1;if(!S.nut.start)S.nut.start=dk(Date.now());saveNut();NB=null;closeM();ND=null;NV='day';go('food');return true}
  if(a==='nOnOff'){if(b.dataset.v==='on'){if(S.mode==='w'){S.mode='b';saveMeta()}if(!S.nut||!S.nut.set)nbOpen();else{S.nut.on=1;saveNut();render()}}else if(S.nut){S.nut.on=0;saveNut();render()}return true}
  if(a==='nOff'){if(await ask('Turn off nutrition tracking? Your food log and settings are kept.','Turn off')){S.nut.on=0;saveNut();if(S.mode!=='n'){S.mode='w';saveMeta()}NV='day';go('workout')}return true}
- if(a==='nSet'){NV='set';render();window.scrollTo(0,0);return true}
+ if(a==='nSet'){NV='set';nbFill();render();window.scrollTo(0,0);return true}
  if(a==='nView'){NM.edit=false;if(b.dataset.lf){NM.f=b.dataset.lf;closeM()}NV=b.dataset.v==='likes'?'lists':b.dataset.v;render();window.scrollTo(0,0);return true}
  if(a==='nBackDay'){NV='day';render();window.scrollTo(0,0);return true}
  if(a==='nDay'){const t=dk(Date.now()),k=dkAdd(ND||t,+b.dataset.d);ND=k>t?t:k;render();return true}
@@ -2136,7 +2143,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='modeSet'){modeSet(b.dataset.v);return}
  if(a==='palSet'){palSet(b.dataset.t,b.dataset.v);return}
  if(a==='resetAll'){await resetAll();return}
- if(a==='nGoSet'){V='food';NV='set';render();window.scrollTo(0,0);return}
+ if(a==='nGoSet'){V='food';NV='set';nbFill();render();window.scrollTo(0,0);return}
  if(coachClick(a,b))return;
  if(a==='noteX'){S.dismissed=Object.assign({},S.dismissed,{[b.dataset.k]:Date.now()});saveMeta();return render()}
  if(a==='calMove'){CAL.m+=+b.dataset.d;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}return render()}

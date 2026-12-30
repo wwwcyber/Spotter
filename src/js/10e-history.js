@@ -6,7 +6,7 @@ const hLbl=(d,o)=>hDate(d).toLocaleDateString(undefined,o||{month:'short',day:'n
 const hK=v=>Math.round(v).toLocaleString();
 function hFirst(){const L=S.nlog||{},ks=Object.keys(L).filter(k=>(L[k]||[]).length).sort();return ks[0]||null}
 /* one row per day; none:1 when nothing was logged, so unlogged days never count as zero */
-function hDay(d){const L=(S.nlog||{})[d]||[];if(!L.length)return{d,none:1};const t=dTot(d);t.d=d;t.out=L.some(e=>!e.qa&&fBy(e.f).g==='out');return t}
+function hDay(d){const L=(S.nlog||{})[d]||[];if(!L.length)return nZero(d)?Object.assign(dTot(d),{d,out:false}):{d,none:1};const t=dTot(d);t.d=d;t.out=L.some(e=>!e.qa&&fBy(e.f).g==='out');return t}
 /* buckets: daily up to 92 days, then weekly, then monthly; a bucket's value is the average of its logged days */
 function hBuckets(rows){const n=rows.length,sz=n<=92?1:n<=740?7:30,out=[];
  for(let e=n;e>0;e-=sz){const ch=rows.slice(Math.max(0,e-sz),e),lg=ch.filter(r=>!r.none),av=f=>lg.length?lg.reduce((a,r)=>a+f(r),0)/lg.length:null;

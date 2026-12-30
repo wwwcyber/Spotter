@@ -39,10 +39,10 @@ function wkEval(sun,final){const c=slCfg(),keys=wKeys(sun),today=dk(Date.now()),
  if(nutOn()){const T=keys.map(k=>dTot(k)),tg=pTgt();
   if(tg){const hit=T.map(t=>t.p>=tg[0]),v=hit.filter(Boolean).length;M.push({id:'pr',hit,v,st:stUp(v,c.dg*el(hit[idx])/7)})}
   const fv=T.map(t=>t.v+t.u),tot=fv.reduce((a,b)=>a+b,0),W=FVD*7;M.push({id:'fv',per:fv,v:tot,W,st:stUp(Math.floor(tot),W*el(fv[idx]>=FVD)/7)});
-  if(S.nut.chol){const lim=sfTgt()*sfPct()/100/9*7,used=T.reduce((a,t)=>a+t.sf,0),e=final?7:idx+1;M.push({id:'sf',v:used,lim,st:stDn(used,lim*e/7)})}
-  if(!calOn()){const bs=bankState(final?keys[6]:today),e=final?7:bs.idx+1,used=bs.sp.reduce((a,b)=>a+b,0);M.push({id:'bk',v:used,B:bs.B,sp:bs.sp,st:stDn(used,bs.B*e/7)})}}
+  if(S.nut.chol){const lim=sfTgt()*sfPct()/100/9*7,e=final?7:idx+1,used=T.reduce((a,t,i)=>a+(i<e&&keys[i]<today&&!t.n&&!t.z?lim/7:t.sf),0);M.push({id:'sf',v:used,lim,st:stDn(used,lim*e/7)})}
+  if(!calOn()){const bs=bankState(final?keys[6]:today),e=final?7:bs.idx+1,used=bs.eff.slice(0,e).reduce((a,b)=>a+b,0);M.push({id:'bk',v:used,B:bs.B,sp:bs.sp,st:stDn(used,bs.B*e/7)})}}
  const on=M.filter(m=>m.st!=='b').length;
- const any=keys.some(k=>(nl[k]||[]).length||R[k])||S.workouts.some(w=>keys.includes(dk(w.start)));
+ const any=keys.some(k=>(nl[k]||[]).length||nZero(k)||R[k])||S.workouts.some(w=>keys.includes(dk(w.start)));
  return{keys,idx,M,on,Y:M.length,any}}
 
 /* weeks in a row with at most one meter behind (completed weeks only) */
@@ -71,10 +71,10 @@ function meterHtml(m,g,E,c){const idx=E.idx,e=Math.max(1,idx+1),R=slRecs(),T=E.T
  if(m.id==='wo'){val=`${m.v} of ${m.N}`;body=cells(E,m.per.map((n,i)=>({st:n?'h':'n',txt:n>1?'×'+n:n?'✓':'',g:g&&g.per[i]>0})));if(g)was=`${g.v}`}
  else if(m.id==='sl'){val=`${m.v} of ${c.dg} nights ≥ ${hm(c.sl)}`;body=cells(E,m.len.map((l,i)=>({st:l==null?'n':m.hit[i]?'h':'m',txt:l==null?'–':hmS(l),g:gh(i)})));if(g)was=`${g.v}`}
  else if(m.id==='bt'){val=`${m.v} of ${c.dg} nights, ${t12(c.b0)}–${t12(c.b1)}`;body=cells(E,m.bed.map((b,i)=>({st:!b?'n':m.hit[i]?'h':'m',txt:b?t12s(b):'–',g:gh(i)})));if(g)was=`${g.v}`}
- else if(m.id==='pr'){val=`${m.v} of ${c.dg} days ≥ ${pTgt()[0]} g`;body=cells(E,T.map((t,i)=>({st:!t.n?'n':m.hit[i]?'h':'m',txt:t.n?Math.round(t.p)+'g':'–',g:gh(i)})));if(g)was=`${g.v}`}
- else if(m.id==='fv'){val=`${r1(m.v)} of ${m.W} servings`+(m.v>m.W?` · ${r1(m.v-m.W)} bonus`:'');body=cells(E,m.per.map((v,i)=>({st:!T[i].n?'n':v>=FVD?'h':'m',txt:T[i].n?r1(v):'–',g:g&&g.per[i]>=FVD})))+bar(m.v,m.W,e);if(g)was=`${r1(g.v)}`}
- else if(m.id==='sf'){const d=m.lim/7;val=`${r1(Math.max(0,m.lim-m.v))} g of ${Math.round(m.lim)} g left`;body=cells(E,T.map((t,i)=>({st:!t.n?'n':t.sf<=d?'h':'m',txt:t.n?r1(t.sf)+'g':'–'})))+bar(m.v,m.lim,e);if(g)was=`${r1(g.v)} g`}
- else if(m.id==='bk'){const d=m.B/7;val=`${fmtSq(Math.max(0,m.B-m.v))} of ${fmtSq(m.B)} ${UN()} left`;body=cells(E,m.sp.map((x,i)=>({st:!T[i].n?'n':x<=d?'h':'m',txt:T[i].n?fmtSq(x):'–'})))+bar(m.v,m.B,e);if(g)was=fmtSq(g.v)}
+ else if(m.id==='pr'){val=`${m.v} of ${c.dg} days ≥ ${pTgt()[0]} g`;body=cells(E,T.map((t,i)=>({st:!(t.n||t.z)?'n':m.hit[i]?'h':'m',txt:t.n||t.z?Math.round(t.p)+'g':'–',g:gh(i)})));if(g)was=`${g.v}`}
+ else if(m.id==='fv'){val=`${r1(m.v)} of ${m.W} servings`+(m.v>m.W?` · ${r1(m.v-m.W)} bonus`:'');body=cells(E,m.per.map((v,i)=>({st:!(T[i].n||T[i].z)?'n':v>=FVD?'h':'m',txt:T[i].n||T[i].z?r1(v):'–',g:g&&g.per[i]>=FVD})))+bar(m.v,m.W,e);if(g)was=`${r1(g.v)}`}
+ else if(m.id==='sf'){const d=m.lim/7;val=`${r1(Math.max(0,m.lim-m.v))} g of ${Math.round(m.lim)} g left`;body=cells(E,T.map((t,i)=>({st:!(t.n||t.z)?'n':t.sf<=d?'h':'m',txt:t.n||t.z?r1(t.sf)+'g':'–'})))+bar(m.v,m.lim,e);if(g)was=`${r1(g.v)} g`}
+ else if(m.id==='bk'){const d=m.B/7;val=`${fmtSq(Math.max(0,m.B-m.v))} of ${fmtSq(m.B)} ${UN()} left`;body=cells(E,m.sp.map((x,i)=>({st:!(T[i].n||T[i].z)?'n':x<=d?'h':'m',txt:T[i].n||T[i].z?fmtSq(x):'–'})))+bar(m.v,m.B,e);if(g)was=fmtSq(g.v)}
  const lb=m.id==='bk'&&wwOn()?'Points bank':LBL[m.id];
  return `<div class="wkm"><div class="wkmh"><b>${lb}</b>${pill(m.st)}<span class="wkv">${val}${was?`<br>last week ${was}`:''}</span></div>${body}</div>`}
 

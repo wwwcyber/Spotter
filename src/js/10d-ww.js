@@ -36,6 +36,7 @@ function wwStrip(bs){const ws=S.nut.ws||0,DN=['S','M','T','W','T','F','S'],H=84,
  const seg=(from,v,c)=>v>0?`<b class="${c}" style="bottom:${px(from)}px;height:${px(v)}px"></b>`:'',line=v=>`<u style="bottom:${px(v)}px"></u>`;
  return `<div class="bk">${bs.keys.map((d,i)=>{let c='',cls='';
   if(i<bs.si)cls=' n';
+  else if(i<bs.idx&&bs.uk[i]){cls=' n';c=line(bs.per)}
   else if(i<bs.idx){const s=bs.sp[i];c=seg(0,Math.min(s,bs.per),'f')+seg(bs.per,s-bs.per,'o')+line(bs.per)}
   else if(i===bs.idx){const fill=Math.min(bs.today,sh);c=seg(0,fill,'f')+seg(fill,bs.today-fill,'o')+line(sh)}
   else{c=seg(0,Math.min(sh,fut),'x')+line(sh)}

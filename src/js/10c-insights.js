@@ -44,9 +44,9 @@ function nTipsHabit(W,W7){const N=S.nut,tg=pTgt(),tips=[],ld=W.logged.length,wks
  const pm=W.ent.filter(({f})=>has(f,'x')&&f.g==='pro').reduce((a,{e})=>a+eQ(e),0)/wks;
  if(pm>=2)add('pm','Processed meat',`About ${r1(pm)} servings a week. The IARC (International Agency for Research on Cancer, the WHO's cancer agency) classes processed meat as a cause of colorectal cancer; each 50 g a day, about two slices of ham, goes with roughly 18% higher risk.`);
  /* squares */
- if(!calOn()){const wkEnds=[0,7,14,21].map(i=>dkAdd(dk(Date.now()),-i)).map(k=>bankState(k)).filter(b=>b.used>0),over=wkEnds.filter(b=>b.used>b.B);
+ if(!calOn()){const wkEnds=[0,7,14,21].map(i=>dkAdd(dk(Date.now()),-i)).map(k=>bankState(k)).filter(b=>b.used>0),over=wkEnds.filter(b=>b.used+b.held>b.B);
   const spend={};W.ent.forEach(({e,f})=>{const s=eSq(e);if(s>0)spend[f.id]=(spend[f.id]||0)+s});const top=Object.keys(spend).sort((a,b)=>spend[b]-spend[a]).slice(0,2).map(fBy);
-  if(over.length>=2)add('bank','Over the bank',`Over in ${over.length} of the last ${wkEnds.length} weeks, by about ${fmtSq(over.reduce((a,b)=>a+b.used-b.B,0)/over.length)} ${UN()}.${top.length?` Most went to ${top.map(lnm).join(' and ')}.`:''}`);
+  if(over.length>=2)add('bank','Over the bank',`Over in ${over.length} of the last ${wkEnds.length} weeks, by about ${fmtSq(over.reduce((a,b)=>a+b.used+b.held-b.B,0)/over.length)} ${UN()}.${top.length?` Most went to ${top.map(lnm).join(' and ')}.`:''}`);
   const byD=[0,0,0,0,0,0,0],cnt=[0,0,0,0,0,0,0];W.logged.forEach(d=>{const[y,m,dd]=d.split('-').map(Number),w=new Date(y,m-1,dd).getDay();byD[w]+=dTot(d).sq;cnt[w]++});
   const av=byD.map((s,i)=>cnt[i]?s/cnt[i]:null),hi=av.reduce((b,v,i)=>v!=null&&(b<0||v>av[b])?i:b,-1);
   if(hi>=0&&cnt[hi]>=2){const rest=av.filter((v,i)=>v!=null&&i!==hi),ra=rest.reduce((a,b)=>a+b,0)/Math.max(1,rest.length);if(av[hi]>=(wwOn()?24:6)&&av[hi]>ra*1.8)add('dow',`${['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][hi]} run heavy`,`They average ${fmtSq(av[hi])} ${UN()} against ${fmtSq(ra)} on other days. The weekly bank absorbs it; it's only worth changing if the rest of the week ends up squeezed.`)}}

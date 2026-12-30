@@ -25,7 +25,7 @@ const PAL0=isBeta?{w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'}:
 const PTABS=[['w','Workout'],['p','Progress'],['b','Body'],['f','Food'],['x','Extras'],['k','Week']];
 const PCH=isBeta&&!isAlpha?['Emerald Coast',{w:['#5cc196','#f08a68'],p:['#5cc196','#f08a68'],b:['#5cc196','#f08a68'],f:['#8b97ff','#f08a68'],x:['#25b5c4','#6fd6e2'],k:['#5cc196','#f08a68']}]:null;
 function palOf(t){const v=(S.pal||{})[t];return PALS.some(p=>p[0]===v)?v:PCH?'':PAL0[t]}
-function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'?'k':'w'}
+function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'||V==='health'?'k':'w'}
 function palApply(){const h=document.documentElement;h.classList.add('pp');const cur=palOf(palTab()),fd=palOf('f');PALS.forEach(([k])=>{h.classList.toggle('pv-'+k,k===cur);h.classList.toggle('pf-'+k,k===fd)})}
 function palDup(t,k){const c=PCH&&PCH[1][t],p=PALS.find(x=>x[0]===k);return !!(c&&p&&c[0]===p[2]&&c[1]===p[3])}
 function vPalettes(){const tabs=PTABS.filter(([t])=>t==='f'?nutTab():'wpb'.includes(t)?wOn():true);const ch=t=>PCH?`<button class="chip palc ${palOf(t)===''||palDup(t,palOf(t))?'on':''}" data-a="palSet" data-t="${t}" data-v=""><i style="background:${PCH[1][t][0]}"></i><i style="background:${PCH[1][t][1]}"></i>${PCH[0]}</button>`:'';

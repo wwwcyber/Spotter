@@ -8,38 +8,43 @@
      Default: Google Health first, every other app backup.
    - weight: fills weigh-in days that have none (the earliest reading of the day), in the app's units.
    - steps and resting heart rate: read fresh each time (HCD), shown as rows on the Week page; not stored.
+   - everything else (distance, floors, heart rate, HRV, SpO2, blood pressure, glucose, mindfulness, sleep stages) is
+     read by hpSync in 12d-hpage.js for the Health page.
    On the web build none of this shows: hcCard() returns '' and nothing runs. */
 const hcP=()=>isNative&&NCAP.Plugins?NCAP.Plugins.Health:null;
-const HCT=['sleep','weight','steps','restingHeartRate'];
+const HCT=['sleep','weight','steps','restingHeartRate','distance','flightsClimbed','heartRate','heartRateVariability','oxygenSaturation','bloodPressure','bloodGlucose','mindfulness'];
+const HCNM={sleep:'sleep',weight:'weight',steps:'steps',restingHeartRate:'resting heart rate',distance:'distance',flightsClimbed:'floors',heartRate:'heart rate',heartRateVariability:'HRV',oxygenSaturation:'blood oxygen',bloodPressure:'blood pressure',bloodGlucose:'glucose',mindfulness:'mindfulness'};
 const HCAPP={'com.urbandroid.sleep':'Sleep as Android','com.google.android.apps.healthdata':'Health Connect','com.sec.android.app.shealth':'Samsung Health','com.ouraring.oura':'Oura','com.withings.wiscale2':'Withings','com.google.android.apps.adm':'Pixel','com.google.android.apps.wellbeing':'Digital Wellbeing'};
 const hcIsGH=p=>/fitbit|^com\.google\.android\.apps\.(fitness|health(?!data))/i.test(p||'');
 const hcRole=p=>(((S.sleep||{}).cfg||{}).hrole||{})[p]||(hcIsGH(p)?'first':'backup');
 const hcApp=p=>hcIsGH(p)?'Google Health':HCAPP[p]||(p?String(p).split('.').filter(x=>!/^(com|org|net|io|app|android|apps|google|mobile)$/i.test(x)).pop()||p:'another app');
-let HCS=null,HCBUSY=false,HCN={},HCSRC=null,HCD={st:{},rhr:{}}; /* HCS: {ok, why, g: granted types}; HCN: what Health Connect holds per morning; HCSRC: sleep nights per app */
+let HCS=null,HCBUSY=false,HCN={},HCNF='',HCSRC=null,HCD={st:{},rhr:{}}; /* HCS: {ok, why, g: granted types, hist: older history allowed}; HCN: what Health Connect holds per morning (from HCNF on); HCSRC: sleep nights per app */
 const hcG=t=>!!(HCS&&HCS.g&&HCS.g.includes(t));
 const hcHM=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 /* one record per wake-up morning: the longest session ending that day (naps lose to the night's sleep).
-   src limits it to one app's sessions. */
+   src limits it to one app's sessions. Stage minutes (Health page): dp deep, lt light, rm REM, aw awake, as asleep with no stage named. */
 function hcNights(samples,src){const out={};
  for(const x of samples||[]){if(src&&x.sourceId!==src)continue;const st=new Date(x.startDate),en=new Date(x.endDate);if(isNaN(st)||isNaN(en)||en<=st)continue;
-  const asleep=Array.isArray(x.stages)&&x.stages.length?x.stages.filter(g=>g.stage!=='awake'&&g.stage!=='inBed').reduce((a,g)=>a+(+g.durationMinutes||0),0):(en-st)/6e4;
-  if(!(asleep>=30)||asleep>960)continue;const k=dk(en),o=out[k];if(!o||asleep>o.min)out[k]={min:asleep,bed:hcHM(st),from:x.sourceId||''}}
+  const sg=Array.isArray(x.stages)&&x.stages.length?x.stages:null,G={dp:0,lt:0,rm:0,aw:0,as:0},SM={deep:'dp',light:'lt',rem:'rm',awake:'aw',inBed:'aw',asleep:'as'};
+  if(sg)for(const g of sg){const f=SM[g.stage];if(f)G[f]+=+g.durationMinutes||0}
+  const asleep=sg?sg.filter(g=>g.stage!=='awake'&&g.stage!=='inBed').reduce((a,g)=>a+(+g.durationMinutes||0),0):(en-st)/6e4;
+  if(!(asleep>=30)||asleep>960)continue;const k=dk(en),o=out[k];if(!o||asleep>o.min)out[k]=Object.assign({min:asleep,bed:hcHM(st),wake:hcHM(en),from:x.sourceId||''},sg?{stg:G}:{})}
  return out}
 async function hcStatus(){const P=hcP();if(!P)return null;
  try{const a=await P.isAvailable();HCS={ok:!!a.available,why:a.reason||'',g:[]};
-  if(HCS.ok){const s=await P.checkAuthorization({read:HCT});HCS.g=s.readAuthorized||[]}}
+  if(HCS.ok){const s=await P.checkAuthorization({read:HCT,requestHistoryAccess:true});HCS.g=s.readAuthorized||[];HCS.hist=!!s.historyAccessAuthorized}}
  catch(e){HCS={ok:false,why:String((e&&e.message)||e),g:[]}}
  return HCS}
 const hcLen=m=>Math.round(m/60*1e4)/1e4;
 /* reads the last `days` days (at least 30) and returns what happened; auto runs quietly */
 async function hcSleep(auto,days){const P=hcP(),s=slEnsure(),now=Date.now(),R={n:0,seen:0,kept:[],from:{}};
  const from=now-Math.max(days||30,30)*864e5;
- const r=await P.readSamples({dataType:'sleep',startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),limit:1000,ascending:true});
+ const r=await P.readSamples({dataType:'sleep',startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),limit:0,ascending:true});
  const sm=(r&&r.samples)||[],byApp={},N={},T={first:2,backup:1};HCSRC={};
  for(const x of sm){const k=x.sourceId||'';(byApp[k]||(byApp[k]=[])).push(x)}
  for(const a in byApp){const A=hcNights(byApp[a],a);HCSRC[a]=Object.keys(A).length;const t=T[hcRole(a)];if(!t)continue;
   for(const k in A){const o=N[k];if(!o||t>o.t||(t===o.t&&A[k].min>o.min))N[k]=Object.assign({t},A[k])}}
- HCN=N;R.seen=Object.keys(N).length;R.rm=0;
+ HCN=N;HCNF=dk(from);R.seen=Object.keys(N).length;R.rm=0;
  for(const k in s.recs){const o=s.recs[k];if(o.src==='imported'&&o.from&&hcRole(o.from)==='off'&&!N[k]&&o.at&&k>=dk(from)){delete s.recs[k];R.rm++}}
  for(const k in N){const o=s.recs[k],len=hcLen(N[k].min);
   if(o&&o.src!=='imported'&&(o.bed||o.len)){if(Math.abs((o.len||0)-len)>.05||o.bed!==N[k].bed)R.kept.push(k);continue}
@@ -72,16 +77,17 @@ async function hcSync(auto,days){const P=hcP();if(!P||HCBUSY||!(HCS&&HCS.ok))ret
  try{if(hcG('sleep'))R=await hcSleep(auto,days);
   if(hcG('weight'))try{w=await hcWeight(auto?10:Math.max(days||30,30))}catch(e){}
   await hcDaily();
+  try{await hpSync(auto,days)}catch(e){}
   if(!auto)toast(hcSay(R,w)||'Nothing allowed yet. Tap Permissions');
-  if(V==='week'||(w&&V==='food'))render()}
+  if(V==='week'||V==='health'||(w&&V==='food'))render()}
  catch(e){if(!auto)toast('Health Connect import failed: '+String((e&&e.message)||e).slice(0,80))}
  HCBUSY=false;return R?R.n:0}
 function hcCard(){if(!hcP())return'';const s=S.sleep||{},cfg=s.cfg||{};const last=s.hcl?new Date(s.hcl).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
  let line,btn,extra='';
  if(!HCS)line='Checking…',btn='';
  else if(!HCS.ok)line='Health Connect isn\'t available on this phone yet.',btn='<button class="btn sm" data-a="hcOpen">Open Health Connect</button>';
- else if(!HCS.g.length)line='Fill in sleep, weigh-ins, steps and resting heart rate from Health Connect, where Sleep as Android, Google Health and other apps save them. Nights and weigh-ins you entered by hand are kept.',btn='<button class="btn pri sm" data-a="hcAsk">Connect</button>';
- else{const miss=HCT.filter(t=>!hcG(t)),nm={sleep:'sleep',weight:'weight',steps:'steps',restingHeartRate:'resting heart rate'};
+ else if(!HCS.g.length)line='Fill in sleep, weigh-ins, steps and resting heart rate from Health Connect, where Sleep as Android, Google Health and other apps save them, and see heart rate, HRV, blood oxygen, blood pressure, glucose, floors, distance and mindfulness on the Health page. Nights and weigh-ins you entered by hand are kept.',btn='<button class="btn pri sm" data-a="hcAsk">Connect</button>';
+ else{const miss=HCT.filter(t=>!hcG(t)),nm=HCNM;
   const apps=Object.keys(HCSRC||{}).filter(k=>HCSRC[k]);
   line=(last?'Last import '+last+'. ':'')+(hcG('sleep')&&HCSRC?(apps.length?'Sleep in the last 30 days: '+apps.map(k=>`${hcApp(k)} ${HCSRC[k]} night${HCSRC[k]===1?'':'s'}`).join(', ')+'. ':'No app has saved sleep in Health Connect in the last 30 days. '):'')+'New data comes in each time you open the app. Anything you entered by hand is kept.';
   if(apps.length)extra=`<div style="margin-top:8px">${apps.sort((x,y)=>hcIsGH(y)-hcIsGH(x)).map(k=>`<div class="row" style="gap:6px;margin-top:6px"><span class="sp" style="font-size:14px">${esc(hcApp(k))}</span>${[['first','First'],['backup','Backup'],['off','Off']].map(([v,l])=>`<button class="chip ${hcRole(k)===v?'on':''}" data-a="hcRole" data-k="${esc(k)}" data-v="${v}">${l}</button>`).join('')}</div>`).join('')}${apps.some(hcIsGH)?'':'<p class="mute" style="margin:6px 0 0;font-size:13px">Google Health hasn\'t saved any sleep in Health Connect in the last 30 days.</p>'}<p class="mute" style="margin:6px 0 0;font-size:13px">Each night comes from a First app; a Backup app fills nights the First app missed. Off is never used.</p></div>`;
@@ -96,7 +102,8 @@ function hcNightNote(k,r){if(!hcP()||!hcG('sleep'))return'';const h=HCN[k];
 async function hcClick(a,b){if(!a.startsWith('hc'))return false;const P=hcP();if(!P)return true;
  try{
   if(a==='hcOpen'){await P.openHealthConnectSettings();return true}
-  if(a==='hcAsk'){const had=HCS.g.length;const r=await P.requestAuthorization({read:HCT,requestHistoryAccess:true});HCS.g=r.readAuthorized||[];
+  if(a==='hcAsk'){const had=HCS.g.length;const r=await P.requestAuthorization({read:HCT,requestHistoryAccess:true});HCS.g=r.readAuthorized||[];HCS.hist=!!r.historyAccessAuthorized;
+   if(HCS.g.length&&!had)await hpBgAsk(true);
    if(HCS.g.length>had||HCS.g.length){await hcSync(false,r.historyAccessAuthorized?90:30)}else toast('Nothing was allowed. Tap Permissions to turn items on');render();return true}
   if(a==='hcNow'){toast('Importing…');await hcSync(false,30);render();return true}
   if(a==='hcRole'){const s=slEnsure(),k=b.dataset.k,v=b.dataset.v,R=s.cfg.hrole||(s.cfg.hrole={});

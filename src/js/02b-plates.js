@@ -9,11 +9,16 @@ let PCAL=null;const PLMAX=12;
 const pln=x=>String(+(+x).toFixed(2));
 const plHT=ex=>ex.e==='Machine'&&/hip thrust/i.test(ex.name);
 const plOk=ex=>!!ex&&ex.k==='w'&&(ex.e==='Barbell'||ex.e==='Trap bar'||/smith/i.test(ex.name)||plHT(ex));
-/* the lift's PR beside the Plate calculator chip (2026-12-31, Seth): heaviest working set ever, most reps at that weight, today's checked sets included */
-function exPR(id){let b=null;const ck=s=>{if(!work(s))return;const w=n(s.w),r=n(s.r);if(w>0&&r>0&&(!b||w>b.w||(w===b.w&&r>b.r)))b={w,r}};
- for(const w of S.workouts)for(const it of w.items)if(it.ex===id)it.sets.forEach(ck);
- if(S.active)for(const it of S.active.items)if(it.ex===id)it.sets.forEach(s=>{if(s.done)ck(s)});return b}
-function plPR(id){const b=exPR(id);return b?`<span class="plpr">PR <b>${pln(b.w)} ${S.units} × ${b.r}</b></span>`:''}
+/* the lift's PR above Growth/Strength on every exercise in an active workout (2026-12-31, Seth). Today's checked sets count.
+   Weighted lifts: heaviest working set, most reps at that weight. Reps-only lifts: hardest load (least assistance or most added weight), most reps there. Timed: longest. */
+function exPR(ex){let b=null;const k=ex.k,ck=s=>{if(!work(s))return;const w=n(s.w),r=n(s.r);
+  if(k==='t'){const t=tsec(s.w);if(t>0&&(!b||t>tsec(b.w)))b=s;return}
+  if(r>0&&(k==='r'||w>0)&&(!b||w>n(b.w)||(w===n(b.w)&&r>n(b.r))))b=s};
+ for(const w of S.workouts)for(const it of w.items)if(it.ex===ex.id)it.sets.forEach(ck);
+ if(S.active)for(const it of S.active.items)if(it.ex===ex.id)it.sets.forEach(s=>{if(s.done)ck(s)});return b}
+function prLine(ex){const b=exPR(ex);if(!b)return'';const w=n(b.w),r=n(b.r),u=S.units;
+ const t=ex.k==='t'?sTxt('t',b):ex.k==='r'?(w>0?'+'+pln(w)+' '+u+' × '+r:w<0?pln(-w)+' '+u+' assist × '+r:r+' reps'):pln(w)+' '+u+' × '+r;
+ return `<div class="prl">PR <b>${esc(t)}</b></div>`}
 function plSt(){const p=S.plates||(S.plates={}),u=S.units;p.have=p.have||{};p.bx=p.bx||{};if(!p.have[u])p.have[u]=PLS0[u].slice();if(!p.bx[u])p.bx[u]={};return p}
 function plBar(ex){const p=plSt(),u=S.units,v=p.bx[u][ex.id];if(v!=null)return v;const kg=u==='kg';
  return plHT(ex)?(kg?7:15):ex.e==='Trap bar'?(kg?25:60):/smith|\bEZ\b/i.test(ex.name)?(kg?10:25):(kg?20:45)}

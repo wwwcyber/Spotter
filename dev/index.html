@@ -435,7 +435,7 @@ function vActive(){
  return `<div class="wkhead"><input class="wname" data-f="wname" value="${esc(A.name)}" aria-label="Workout name"><button class="btn" data-a="pause" aria-pressed="${A.pAt?'true':'false'}">${A.pAt?'Resume':'Pause'}</button><button class="btn pri" data-a="finish">Finish</button></div>
  <div class="row" style="gap:14px;margin-bottom:12px;align-items:center"><div style="display:grid;grid-template-columns:auto auto;gap:2px 16px"><span class="stat">Duration <b id="elapsed">${clock(aEl(A)/1000)}</b>${A.pAt?' <b style="color:var(--acc)">Paused</b>':''}</span><span class="stat">Volume <b>${fmt(wVol({items:A.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.done)}))}))} ${S.units}</b></span><span class="stat">Sets <b>${A.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)}</b></span></div><span class="sp"></span>${bodyMap(A.items,84,true)}</div>
  ${A.pAt?`<div class="coachbar"><b>Paused.</b> The workout clock and rest timer are stopped. Tap Resume to carry on.</div>`:''}
- ${A.mid?`<div class="coachbar"><b>Week ${A.mw} of ${S.meso.len}</b> · ${A.mw>=S.meso.len?'Deload: recover, keep it easy':'Aim to leave '+rirFor(A.mw,S.meso.len)+' reps in reserve on each set'}. Gray numbers are the coach's picks; check to accept.</div>`:''}
+ ${A.mid?`<div class="coachbar">${coachBar(A)} Gray numbers are the coach's picks; check to accept.</div>`:''}
  ${cards||'<div class="card empty">Add your first exercise.</div>'}
  <button class="btn pri wide" data-a="pick" data-t="active">+ Add exercise</button>
  <button class="btn wide danger" data-a="discard" style="margin-top:10px">Discard workout</button>`}
@@ -756,6 +756,21 @@ function sgnUp(W,R,a,rirT,RH){const st=stepW(),top=W<0?0:Infinity,bw=bwNow();let
  return[w,Math.max(MINR,Math.min(RH,r))]}
 const rirFor=(wk,len)=>{const A=len-1;if(wk>=len)return 4;if(A<=1)return 2;return Math.round(3-3*(wk-1)/(A-1))};
 const rirNum=v=>v==='4+'?4:+v;
+/* Mesocycles are optional (2026-12-31, Seth: "have the mesocycle thing be a thing you can turn on in settings but by default is off"). S.meso.on is the coach itself; S.meso.cyc turns on mesocycles. A workout planned in a cycle has mw>0; mw 0 means steady mode. */
+const cycOn=()=>!!(S.meso&&S.meso.cyc),D7=7*864e5,GAPD=28*864e5;
+/* Training run: starts at the first workout after the last gap of 4+ weeks (or the first workout ever, or today with no history). */
+function runStart(){const now=Date.now(),ws=S.workouts.map(w=>w.start).filter(Boolean).sort((a,b)=>b-a);let st=now,prev=now;for(const t of ws){if(prev-t>=GAPD)break;st=t;prev=t}return st}
+const runWeek=()=>Math.floor((Date.now()-runStart())/D7)+1;
+/* RIR without mesocycles (2026-12-31, Seth asked for higher RIR for new or returning lifters, then a steady 2-0, with 0 on to-failure lifts like lateral raises and calves).
+   Steady: 2 on heavy barbell compounds, 1 on everything else, 0 on to-failure lifts (lateral raises, calves).
+   Easing in, weeks 1-2 of a training run: 3 (2 on to-failure lifts); weeks 3-4: 2 (1 on to-failure lifts). */
+const TOF=new Set('latraisem latraise cablelat'.split(' ')),toF=ex=>TOF.has(ex.id)||ex.m==='Calves';
+const rirBase=ex=>toF(ex)?0:HVY.has(ex.id)?2:1;
+const rirRamp=(ex,w)=>w<=2?(toF(ex)?2:3):w<=4?(toF(ex)?1:2):0;
+/* Deloads come only when the last few weeks' workouts matched the stated weekly goal (S.freq); one missed workout is allowed. */
+function dlEarned(){const W=Math.max(3,(S.meso.len||5)-1),c=S.workouts.filter(w=>w.start>=Date.now()-W*D7).length,f=+S.freq||3;return{ok:c>=f*W-1,avg:Math.round(c/W*10)/10,f,W}}
+/* Target RIR the last session of this lift was planned at (rt, saved since 2026-12-31; older workouts fall back to their mesocycle week, or the steady target, or 3 without a coach). */
+const lastRirT=L=>L.it.rt!=null?L.it.rt:L.w.mw?rirFor(L.w.mw,S.meso.len):L.w.mid?rirBase(exBy(L.it.ex)):3;
 function mesoWeek(name){const ws=S.workouts.filter(w=>w.mid===S.meso.id&&w.name===name);return Math.max(0,...ws.map(w=>w.mw||0))+1}
 function lastOf(ex,grow){for(const w of sorted()){const it=w.items.find(i=>i.ex===ex&&(!grow||i.mode!=='s'));if(it)return{w,it}}return null}
 const ISO=new Set('latraisem latraise cablelat facepull reardelt dbreverse frontraise uprow pushdown skull ohtri dbohtri trikick jmpress curl bbcurl hammer preacher ezcurl cablecurl inclinecurl conccurl spidercurl fly cablefly dbfly pullover sapd shrug bbshrug legext legcurl lyingcurl kickback abduct adduct calf seatcalf lpcalf slcalf wristcurl revcurl crunch pallof'.split(' ')),HVY=new Set('bench incbench smithbench ohp pushpress cgbench bbrow pendlay deadlift trapdl sumodl rackpull goodmorning rdl traprdl sldl squat frontsquat smithsquat hipthrust glutebridge powerclean'.split(' '));
@@ -773,7 +788,7 @@ const sRx=ex=>HVY.has(ex.id)?{N:5,R:MINR,rest:180}:ISO.has(ex.id)?{N:0,R:8,rest:
 function setMode(it,mode){const A=S.active,ex=exBy(it.ex);if(ex.k!=='w'||it.mode===mode)return;
  if(it.hrest==null)it.hrest=it.rest;it.mode=mode;const L=lastOf(it.ex),fb=(L&&L.it.fb)||{},undone=it.sets.filter(s=>s.t!=='w'&&!s.done);
  if(mode==='s'){const lw=L?L.it.sets.filter(work):[];let e=0;lw.forEach(s=>{const a=fb.rir!=null&&!fb.skip?rirNum(fb.rir):(s.t==='f'?0:2);e=Math.max(e,n(s.w)*(1+(n(s.r)+a)/30))});
-  const X=sRx(ex),R=X.R,rir=A&&A.mw>=S.meso.len?4:2,w=e?rnd(e/(1+(R+rir)/30)):0;
+  const X=sRx(ex),R=X.R,rir=A&&A.mw>0&&A.mw>=S.meso.len?4:2,w=e?rnd(e/(1+(R+rir)/30)):0;
   const wk0=it.sets.filter(s=>s.t!=='w');it.hcount=wk0.length;const N=Math.max(X.N,wk0.length);for(let k=wk0.length;k<N;k++){const ns=newSet('',String(R),'n');it.sets.push(ns);undone.push(ns)}
   undone.forEach(s=>{if(s.t==='f')s.t='n';s.cw=ex.k==='r'?(s.cw||''):(w?String(w):'');s.cr=String(R)});
   it.rest=Math.max(it.hrest||0,X.rest);it.smode={rir,w,none:!e,R,N,rest:X.rest,iso:ISO.has(ex.id)}}
@@ -786,13 +801,14 @@ function carryF(it){if(exBy(it.ex).k==='t')return;const L=lastOf(it.ex,1);if(!L)
 const GAP=3;
 function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
  const warm=it.sets.filter(s=>s.t==='w'),tpl=it.sets.filter(s=>s.t!=='w'),allF=tpl.length>0&&tpl.every(s=>s.t==='f');
- const len=S.meso.len,deload=wk>=len,rirT=allF?0:rirFor(wk,len),L=lastOf(it.ex,1),inMeso=L&&L.w.mid===S.meso.id,fb=(L&&L.it.fb)||{};
+ const len=S.meso.len,cyc=wk>0,deload=cyc&&wk>=len,tw=runWeek(),L=lastOf(it.ex,1),inMeso=L&&(cyc?L.w.mid===S.meso.id:Date.now()-L.w.end<GAPD),fb=(L&&L.it.fb)||{};
+ const rirT=allF?0:deload?4:cyc?(toF(ex)?rirRamp(ex,tw):Math.max(rirFor(wk,len),rirRamp(ex,tw))):Math.max(rirBase(ex),rirRamp(ex,tw));
  const lw=L?L.it.sets.filter(work):[],lastF=lw.length>0&&lw[lw.length-1].t==='f';
  const base=tpl.length||1;
  let d=0,why='';const pain=fb.pain==='mod'||fb.pain==='bad';
- const tooHard=fb.rir!=null&&!fb.skip&&!lastF&&inMeso&&rirNum(fb.rir)<rirFor(L.w.mw||1,len)-1;
+ const tooHard=fb.rir!=null&&!fb.skip&&!lastF&&inMeso&&rirNum(fb.rir)<lastRirT(L)-1;
  const slp=sleepFlag(),slr=slp?slRecs()[dk(Date.now())]:null;
- if(!deload&&wk>1&&inMeso){
+ if(!deload&&(!cyc||wk>1)&&inMeso){
   if(pain){d=-1;why='joint pain last time'}
   else if(sore==='still'){d=-1;why='still sore'}
   else if((sore==='never'||sore==='early')&&fb.pump!=='great'&&!tooHard){d=1;why=(sore==='never'?'no soreness':'recovered early')+(fb.pump==='low'?', low pump':'')}
@@ -801,7 +817,7 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
   else if(fb.pump==='great')why='great pump last time';}
  if(slp&&!deload){const up=d>0;if(up)d=0;if(slp===2)d=-1;why=`short sleep last night (${hm(slr.len)}), so no increases today`+(why&&!up?'; '+why:'')}
  const nS=base;
- const rirA=fb.rir!=null&&!fb.skip&&!lastF?rirNum(fb.rir):(inMeso?rirFor(L.w.mw||1,len):3),gap=rirT-rirA,aE=gap>0&&gap<GAP?rirT:rirA;
+ const rirA=fb.rir!=null&&!fb.skip&&!lastF?rirNum(fb.rir):(inMeso?lastRirT(L):3),gap=rirT-rirA,aE=gap>0&&gap<GAP?rirT:rirA;
  const out=[],[RL,RH]=repR(ex);let capped=0;const sgW=sgn(ex)&&lw.some(s=>n(s.w));
  for(let k=0;k<nS;k++){const t=tpl[k]||tpl[tpl.length-1]||{t:'n',tw:'',tr:''},ls=lw[k]||lw[lw.length-1],s=newSet(t.tw||'',t.tr||'',t.t==='w'?'n':t.t);
   if(ls&&n(ls.r)>0){const R=n(ls.r),W=n(ls.w);
@@ -825,11 +841,13 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
  it.coach={wk,rirT,deload,sug,why:deload?(allF?'Deload week: these sets stay to failure. Suggests half the sets.':'Deload week: half the reps, same weight. Suggests half the sets.'):!L?(allF?'New lift: pick a weight you can take to failure':'New lift: pick a weight that leaves '+rirT+' reps in the tank'):d>0?'Suggests +1 set today: '+why:d<0?'Suggests −1 set today: '+why:(why?why+'. ':'')+(allF?'Every set to failure. ':'')+'Sets as in your routine.'}
  if(rng)it.coach.why=it.coach.why.replace(/\.?$/,'.')+rng}
 let SO=null,FB=null;
-function coachStart(name){if(!S.meso.on)return;let wk=mesoWeek(name);
- if(wk>S.meso.len){S.meso={on:true,len:S.meso.len,id:uid(),start:Date.now()};saveMeta();wk=1;toast('Mesocycle done. New one started.')}
- const A=S.active;A.mw=wk;A.mid=S.meso.id;
- const ms=[...new Set(A.items.filter(it=>exBy(it.ex).k!=='t'&&(()=>{const L=lastOf(it.ex);return L&&L.w.mid===S.meso.id})()).map(it=>exBy(it.ex).m))];
- if(wk===1||wk>=S.meso.len||!ms.length){A.items.forEach(it=>plan(it,wk,null));saveActive();return render()}
+function coachStart(name){if(!S.meso.on)return;const A=S.active,cyc=cycOn();let wk=0;
+ if(cyc){wk=mesoWeek(name);
+  if(wk>S.meso.len){S.meso={on:true,cyc:true,len:S.meso.len,id:uid(),start:Date.now()};saveMeta();wk=1;toast('Mesocycle done. New one started.')}
+  if(wk>=S.meso.len){const e=dlEarned();if(!e.ok){wk=S.meso.len-1;A.held=e}}}
+ A.mw=wk;A.mid=S.meso.id;
+ const ms=[...new Set(A.items.filter(it=>exBy(it.ex).k!=='t'&&(()=>{const L=lastOf(it.ex);return L&&(cyc?L.w.mid===S.meso.id:Date.now()-L.w.end<GAPD)})()).map(it=>exBy(it.ex).m))];
+ if((cyc&&(wk===1||wk>=S.meso.len))||!ms.length){A.items.forEach(it=>plan(it,wk,null));saveActive();return render()}
  SO={};ms.forEach(m=>SO[m]=null);soreSheet()}
 function chips(name,opts,cur,extra=''){return `<div class="opt">${opts.map(([v,l])=>`<button class="chip ${cur===v?'on':''}" data-a="${name}" data-v="${v}" ${extra}>${l}</button>`).join('')}</div>`}
 function soreSheet(){$('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>How did these recover?</h2><p class="mute" style="margin-top:-6px">Soreness since you last trained each one. The coach adds or cuts sets from this.</p>
@@ -850,16 +868,24 @@ function coachClick(a,b){const A=S.active;
  if(a==='coachApply'){const it=A.items[+b.dataset.i],c=it.coach,wk=it.sets.filter(x=>x.t!=='w');if(c.sug==='+1'){const l=wk[wk.length-1]||newSet();const ns=newSet(l.tw,l.tr,l.t);ns.cw=l.cw;ns.cr=l.cr;it.sets.push(ns)}else{const keep=c.sug==='half'?Math.max(1,Math.ceil(wk.length/2)):Math.max(1,wk.length-1);let drop=wk.length-keep;for(let k=it.sets.length-1;k>=0&&drop>0;k--)if(it.sets[k].t!=='w'&&!it.sets[k].done){it.sets.splice(k,1);drop--}}c.applied=1;saveActive();render();return true}
  if(a==='fbOpen'){openFb(+b.dataset.i);return true}
  if(a==='mesoOn'){S.meso.on=!S.meso.on;saveMeta();render();return true}
- if(a==='mesoNew'){ask('Start a new mesocycle? Week counts reset to 1.','Start').then(y=>{if(y){S.meso={on:true,len:S.meso.len,id:uid(),start:Date.now()};saveMeta();render()}});return true}
+ if(a==='cycOn'){S.meso.cyc=!S.meso.cyc;if(S.meso.cyc){S.meso.id=uid();S.meso.start=Date.now()}saveMeta();render();return true}
+ if(a==='mesoNew'){ask('Start a new mesocycle? Week counts reset to 1.','Start').then(y=>{if(y){S.meso={on:true,cyc:true,len:S.meso.len,id:uid(),start:Date.now()};saveMeta();render()}});return true}
  return false}
 function vCoach(){const len=S.meso.len,names=[...new Set(S.routines.map(r=>r.name))];
  return `<h2>Coach</h2><div class="card" style="display:grid;gap:12px">
  <div class="row"><span class="sp">Suggest weights, reps and sets</span><button class="chip ${S.meso.on?'on':''}" data-a="mesoOn">${S.meso.on?'On':'Off'}</button></div>
  <label class="row"><span class="sp">Workouts per week (for notes until there's 2 weeks of history)</span><select class="f" style="width:auto" data-f="freq">${[2,3,4,5,6].map(v=>`<option ${v==(S.freq||3)?'selected':''}>${v}</option>`).join('')}</select></label>
- <label class="row"><span class="sp">Mesocycle length, deload week included</span><select class="f" style="width:auto" data-f="mesoLen">${[4,5,6,7].map(v=>`<option value="${v}" ${v==len?'selected':''}>${v} weeks</option>`).join('')}</select></label>
- <div class="mute">Started ${day(S.meso.start)}. Effort targets by week: ${Array.from({length:len},(_,k)=>k+1<len?'RIR '+rirFor(k+1,len):'deload').join(' → ')}.</div>
+ <div class="row"><span class="sp">Mesocycles (planned hard weeks, then a deload week)</span><button class="chip ${cycOn()?'on':''}" data-a="cycOn">${cycOn()?'On':'Off'}</button></div>
+ ${cycOn()?`<label class="row"><span class="sp">Mesocycle length, deload week included</span><select class="f" style="width:auto" data-f="mesoLen">${[4,5,6,7].map(v=>`<option value="${v}" ${v==len?'selected':''}>${v} weeks</option>`).join('')}</select></label>
+ <div class="mute">Started ${day(S.meso.start)}. Effort targets by week: ${Array.from({length:len},(_,k)=>k+1<len?'RIR '+rirFor(k+1,len):'deload').join(' → ')}. The deload week comes only when you've averaged your ${+S.freq||3} workouts a week over the last ${Math.max(3,len-1)} weeks (one miss allowed); until then the cycle stays at its last hard week. Lateral raises and calves stay at RIR 0 outside the deload.</div>
  ${names.map(nm=>{const wk=Math.min(mesoWeek(nm),len+1);return `<div class="row"><span class="sp">${esc(nm)}</span><b>${wk>len?'Done, next session starts a new cycle':'Next: week '+wk+(wk===len?' (deload)':'')}</b></div>`}).join('')}
- <button class="btn sm" data-a="mesoNew">Start a new mesocycle</button></div>`}
+ <button class="btn sm" data-a="mesoNew">Start a new mesocycle</button>`:`<div class="mute">Steady effort: RIR 1 on most lifts, 2 on heavy barbell lifts, 0 on lateral raises and calves. No planned deloads.</div>`}
+ <div class="mute">Easing in: when you're new, or back after 4+ weeks off, weeks 1–2 aim for RIR 3 (2 on lateral raises and calves) and weeks 3–4 for RIR 2 (1). ${(()=>{const w=runWeek();return w<=4?'You are in week '+w+' of easing in.':'You are past easing in.'})()}</div></div>`}
+/* Coach bar text at the top of an active workout. */
+function coachBar(A){const len=S.meso.len;
+ if(A.mw>0){if(A.held)return `<b>Week ${len} of ${len}</b> · Deload held: you averaged ${A.held.avg} workouts a week over the last ${A.held.W} weeks, under your goal of ${A.held.f}, so this is another hard week at RIR ${rirFor(A.mw,len)}.`;
+  return `<b>Week ${A.mw} of ${len}</b> · ${A.mw>=len?'Deload: recover, keep it easy':'Aim to leave '+Math.max(rirFor(A.mw,len),rirRamp({},runWeek()))+' reps in reserve on each set'}.`}
+ const w=runWeek();return w<=4?`<b>Easing in · week ${w} of 4</b> · Aim to leave ${w<=2?3:2} reps in reserve (${w<=2?2:1} on lateral raises and calves).`:`<b>Steady effort</b> · Leave 1 rep in reserve, 2 on heavy barbell lifts, 0 on lateral raises and calves.`}
 
 /* ---------- body map ---------- */
 const SEC={'Front Delts':['Shoulders','Triceps'],Chest:['Triceps','Front Delts'],'Upper Back':['Biceps'],Lats:['Biceps'],Quadriceps:['Glutes'],Hamstrings:['Glutes'],Glutes:['Hamstrings'],'Lower Back':['Glutes','Hamstrings']};
@@ -919,7 +945,7 @@ function analyze(){const all=S.workouts,now=Date.now(),win=all.filter(w=>w.end>n
  const lastHit={};win.slice().sort((a,b)=>a.end-b.end).forEach(w=>w.items.forEach(i=>{const e=exBy(i.ex);[e.m].concat(secOf(e)).forEach(m=>(lastHit[m]=lastHit[m]||[]).push(w.end))}));
  for(const m in LM){if(m==='Back')continue;const v=val(m),days=new Set((lastHit[m]||[]).map(t=>dstr(new Date(t)))).size;if(span>=13&&v>=12&&days/(span/7)<1.3)N.push({k:'freq:'+m,m,t:`All ${r1(v)} weekly ${m.toLowerCase()} sets land on one day. Splitting them over two sessions gets more growth from the same sets.`,ex:[]})}
  const seen=new Set();for(const w of sorted())for(const it of w.items){if(seen.has(it.ex))continue;seen.add(it.ex);const ex=exBy(it.ex);if(ex.k!=='w')continue;
-  const ss=exStats(it.ex);if(ss.length>=4){const l=ss.slice(-3).map(x=>x.best),prev=Math.max(...ss.slice(0,-3).map(x=>x.best));if(Math.max(...l)<=prev)N.push({k:'stall:'+it.ex,m:ex.m,t:`${ex.name} hasn't beaten its best in 3 sessions. Swap to a variation for a block, or take the deload early.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
+  const ss=exStats(it.ex);if(ss.length>=4){const l=ss.slice(-3).map(x=>x.best),prev=Math.max(...ss.slice(0,-3).map(x=>x.best));if(Math.max(...l)<=prev)N.push({k:'stall:'+it.ex,m:ex.m,t:`${ex.name} hasn't beaten its best in 3 sessions. Swap to a variation for a block, or ${cycOn()?'take the deload early':'take an easy week'}.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
   const fbs=S.workouts.filter(w=>w.items.some(i=>i.ex===it.ex)).sort((a,b)=>b.end-a.end).slice(0,2).map(w=>(w.items.find(i=>i.ex===it.ex).fb||{}).pain);
   if(fbs.length===2&&fbs.every(p=>p==='mod'||p==='bad'))N.push({k:'pain:'+it.ex,m:ex.m,t:`${ex.name} has caused joint pain two sessions running. Swap it for something that hits ${ex.m.toLowerCase()} without the pain.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
  const D=S.dismissed||{},cut=now-28*864e5,live=N.filter(x=>!(D[x.k]>cut));
@@ -1110,7 +1136,7 @@ function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v===
 /* ---------- finish ---------- */
 async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.some(s=>!s.done&&(s.w||s.r)));
  if(!await ask(undone?'Finish? Unchecked sets will be dropped.':'Finish this workout?','Finish'))return;
- const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
+ const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),...(it.coach&&it.coach.rirT!=null?{rt:it.coach.rirT}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
  if(!items.length){if(await ask('No completed sets. Discard this workout?','Discard',true)){S.active=null;saveActive();render()}return}
  const now=Date.now(),pz=(A.pz||0)+(A.pAt?now-A.pAt:0);
  const w={id:A.id,name:A.name||'Workout',start:A.start,end:now,...(pz>0?{pz}:{}),items,prs:0,mw:A.mw||null,mid:A.mid||null};

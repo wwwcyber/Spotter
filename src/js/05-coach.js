@@ -6,6 +6,15 @@ const RIRS=['0','1','2','3','4+'];
 if(!S.meso){S.meso={on:true,len:5,id:uid(),start:Date.now()};saveLocal()}
 const stepW=()=>S.units==='kg'?2.5:5;
 const rnd=w=>Math.max(0,Math.round(w/stepW())*stepW());
+const rndS=w=>Math.round(w/stepW())*stepW();
+/* body weight in the workout unit, 0 when unknown */
+function bwNow(){const k=knownBw();if(!k)return 0;const v=n(k[0]);return k[1]===S.units?v:k[1]==='kg'?v/0.45359237:v*0.45359237}
+/* Pull-up or chin-up with assistance (W<0) or added weight (W>0) past the top of its rep range: one step less assistance (never past bodyweight) or more added weight.
+   Reps come from the Epley estimate on body weight + W when a body weight is known, else 3 under the top of the range [guess]. */
+function sgnUp(W,R,a,rirT,RH){const st=stepW(),top=W<0?0:Infinity,bw=bwNow();let w=Math.min(top,rndS(W+st)),r;
+ if(!(bw>0))return[w,Math.max(MINR,RH-3)];
+ const e=(bw+W)*(1+(R+a)/30);for(let k=0;k<40;k++){r=Math.round(30*(e/(bw+w)-1)-rirT);if(r<=RH||w>=top)break;w=Math.min(top,w+st)}
+ return[w,Math.max(MINR,Math.min(RH,r))]}
 const rirFor=(wk,len)=>{const A=len-1;if(wk>=len)return 4;if(A<=1)return 2;return Math.round(3-3*(wk-1)/(A-1))};
 const rirNum=v=>v==='4+'?4:+v;
 function mesoWeek(name){const ws=S.workouts.filter(w=>w.mid===S.meso.id&&w.name===name);return Math.max(0,...ws.map(w=>w.mw||0))+1}
@@ -54,13 +63,15 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
  if(slp&&!deload){const up=d>0;if(up)d=0;if(slp===2)d=-1;why=`short sleep last night (${hm(slr.len)}), so no increases today`+(why&&!up?'; '+why:'')}
  const nS=base;
  const rirA=fb.rir!=null&&!fb.skip&&!lastF?rirNum(fb.rir):(inMeso?rirFor(L.w.mw||1,len):3),gap=rirT-rirA,aE=gap>0&&gap<GAP?rirT:rirA;
- const out=[],[RL,RH]=repR(ex);let capped=0;
+ const out=[],[RL,RH]=repR(ex);let capped=0;const sgW=sgn(ex)&&lw.some(s=>n(s.w));
  for(let k=0;k<nS;k++){const t=tpl[k]||tpl[tpl.length-1]||{t:'n',tw:'',tr:''},ls=lw[k]||lw[lw.length-1],s=newSet(t.tw||'',t.tr||'',t.t==='w'?'n':t.t);
   if(ls&&n(ls.r)>0){const R=n(ls.r),W=n(ls.w);
-   if(s.t==='f'){s.cw=ls.w;s.cr=String(R+1);if(pain&&W){s.cw=String(rnd(W*0.9));s.cr=String(R)}
-    else if(W&&ex.k==='w'&&R+1>RH){const[w3,r3]=repCap(W+stepW(),W*(1+R/30),0,RH);s.cw=String(w3);s.cr=String(r3);capped=1}}
+   if(s.t==='f'){s.cw=ls.w;s.cr=String(R+1);if(pain&&W){s.cw=String(W<0?rndS(W*1.1):rnd(W*0.9));s.cr=String(R)}
+    else if(W&&ex.k==='w'&&R+1>RH){const[w3,r3]=repCap(W+stepW(),W*(1+R/30),0,RH);s.cw=String(w3);s.cr=String(r3);capped=1}
+    else if(W&&sgn(ex)&&R+1>RH&&!slp){const[w3,r3]=sgnUp(W,R,0,0,RH);s.cw=String(w3);s.cr=String(r3);capped=W<0?2:3}}
    else if(deload){s.cw=ls.w;s.cr=String(Math.max(1,Math.ceil(R/2)))}
-   else if(ex.k==='r'||!W){const r=R+(pain?-1:aE>=rirT?(rirA>=rirT?Math.max(1,rirA-rirT):0):aE-rirT);s.cw=ls.w||'';s.cr=String(Math.max(1,r))}
+   else if(ex.k==='r'||!W){const r=R+(pain?-1:aE>=rirT?(rirA>=rirT?Math.max(1,rirA-rirT):0):aE-rirT);s.cw=ls.w||'';s.cr=String(Math.max(1,r));
+    if(W&&sgn(ex)&&!pain&&!slp&&r>RH){const[w3,r3]=sgnUp(W,R,aE,rirT,RH);s.cw=String(w3);s.cr=String(r3);capped=W<0?2:3}}
    else{let wt=W*(1+(R+aE)/30)/(1+(R+rirT)/30)*(pain?0.9:1);wt=Math.min(W*1.1,Math.max(W*0.85,wt));let w2=rnd(wt),r=R;
     if(w2===W&&!pain&&rirA>=rirT)r=R+Math.max(1,rirA-rirT);
     if(w2>W&&rirA<=rirT)w2=W,r=R+1;
@@ -71,7 +82,7 @@ function plan(it,wk,sore){const ex=exBy(it.ex);if(ex.k==='t')return;
   minR(s,ex);out.push(s)}
  it.sets=warm.concat(out);
  const sug=deload?'half':d>0?'+1':d<0?'-1':'';
- const rng=ex.k==='w'&&!deload&&L?(capped?` Past the top of the ${RL}–${RH} rep range, so the weight goes up.`:` Rep range ${RL}–${RH}.`):'';
+ const rng=(ex.k==='w'||sgW)&&!deload&&L?(capped?` Past the top of the ${RL}–${RH} rep range, so ${capped===2?'the assistance drops':capped===3?'the added weight goes up':'the weight goes up'}.`:` Rep range ${RL}–${RH}.`):'';
  it.coach={wk,rirT,deload,sug,why:deload?(allF?'Deload week: these sets stay to failure. Suggests half the sets.':'Deload week: half the reps, same weight. Suggests half the sets.'):!L?(allF?'New lift: pick a weight you can take to failure':'New lift: pick a weight that leaves '+rirT+' reps in the tank'):d>0?'Suggests +1 set today: '+why:d<0?'Suggests −1 set today: '+why:(why?why+'. ':'')+(allF?'Every set to failure. ':'')+'Sets as in your routine.'}
  if(rng)it.coach.why=it.coach.why.replace(/\.?$/,'.')+rng}
 let SO=null,FB=null;

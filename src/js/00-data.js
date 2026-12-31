@@ -84,10 +84,13 @@ const clock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s
 const dur=ms=>{const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const day=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const work=s=>s.t!=='w';
-const setVol=(ex,s)=>ex.k==='t'?0:n(s.w)*n(s.r);
+/* Pull-ups and chin-ups (2026-12-31, Seth): a negative weight is assistance (band or machine), a positive one is added weight. Assistance adds no volume. */
+const sgn=ex=>!!ex&&ex.k==='r'&&(ex.id==='pullup'||ex.id==='chinup'||/\b(pull|chin)[- ]?ups?\b/i.test(ex.name));
+const ldTxt=v=>v>0?'+'+String(+v.toFixed(2))+' '+S.units:v<0?String(+(-v).toFixed(2))+' '+S.units+' assist':'Bodyweight';
+const setVol=(ex,s)=>ex.k==='t'?0:ex.k==='r'?Math.max(0,n(s.w))*n(s.r):n(s.w)*n(s.r);
 const wVol=w=>w.items.reduce((a,it)=>a+it.sets.filter(work).reduce((b,s)=>b+setVol(exBy(it.ex),s),0),0);
-const heads=k=>k==='t'?['TIME','M']:k==='r'?['+'+S.units.toUpperCase(),'REPS']:[S.units.toUpperCase(),'REPS'];
-const sTxt=(k,s)=>k==='t'?(s.w?s.w+(String(s.w).includes(':')?'':' min'):'')+(s.r?' · '+s.r+' m':''):k==='r'?(n(s.w)?'+'+s.w+' × ':'')+(s.r||'–')+(n(s.w)?'':' reps'):(s.w||0)+' × '+(s.r||'–');
+const heads=(k,ex)=>k==='t'?['TIME','M']:k==='r'?[(sgn(ex)?'±':'+')+S.units.toUpperCase(),'REPS']:[S.units.toUpperCase(),'REPS'];
+const sTxt=(k,s)=>k==='t'?(s.w?s.w+(String(s.w).includes(':')?'':' min'):'')+(s.r?' · '+s.r+' m':''):k==='r'?(n(s.w)>0?'+'+s.w+' × ':n(s.w)<0?String(+(-n(s.w)).toFixed(2))+' assist × ':'')+(s.r||'–')+(n(s.w)?'':' reps'):(s.w||0)+' × '+(s.r||'–');
 const rpeTxt=s=>s.rpe?' @ RPE '+s.rpe:'';
 const sorted=()=>S.workouts.slice().sort((a,b)=>b.end-a.end);
 function lastMap(){const m={};for(const w of sorted())for(const it of w.items)if(!m[it.ex])m[it.ex]=it.sets;return m}

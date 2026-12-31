@@ -12,7 +12,7 @@ function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v===
 /* ---------- finish ---------- */
 async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.some(s=>!s.done&&(s.w||s.r)));
  if(!await ask(undone?'Finish? Unchecked sets will be dropped.':'Finish this workout?','Finish'))return;
- const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
+ const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),...(it.coach&&it.coach.rirT!=null?{rt:it.coach.rirT}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
  if(!items.length){if(await ask('No completed sets. Discard this workout?','Discard',true)){S.active=null;saveActive();render()}return}
  const w={id:A.id,name:A.name||'Workout',start:A.start,end:Date.now(),items,prs:0,mw:A.mw||null,mid:A.mid||null};
  S.workouts.push(w);prSync();PRDIRTY=false;const prs=[];for(const it of items){const ex=exBy(it.ex);for(const s of it.sets)if(s.pr)prs.push(ex.name+': '+sTxt(ex.k,s)+' ('+s.pr+')')}put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;

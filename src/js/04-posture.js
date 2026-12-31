@@ -28,7 +28,7 @@ Object.assign(PE,{
 hl5:{n:'90/90 hip lift, full exhales',t:'5 slow breaths',s:70,g:'rp',c:PE.hl.c},
 hf5:{n:'Half-kneeling hip flexor stretch',t:'30 s each side',s:60,side:1,g:'pv',c:PE.hf.c},
 db5:{n:'Dead bug with exhale',t:'6 each side',s:60,g:'rp',c:PE.db.c},
-pc5:{n:'Doorway pec stretch',t:'15 s each side',s:30,side:1,g:'sh',c:PE.pc.c},
+pc5:{n:'Doorway pec stretch, both arms',t:'30 s',s:30,g:'sh',c:['Forearms on both sides of the frame, elbows at shoulder height.','Step one foot through and lean in until both sides of the chest stretch.','Chin tucked, ribs down.']},
 hl3:{n:'90/90 hip lift, full exhales',t:'4 slow breaths',s:60,g:'rp',c:PE.hl.c},
 hf3:{n:'Half-kneeling hip flexor stretch',t:'25 s each side',s:50,side:1,g:'pv',c:PE.hf.c},
 wa3:{n:'Wall angels, ribs down',t:'6 reps',s:35,g:'ub',c:PE.wa.c},

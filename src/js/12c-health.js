@@ -79,7 +79,7 @@ async function hcSync(auto,days){const P=hcP();if(!P||HCBUSY||!(HCS&&HCS.ok))ret
   await hcDaily();
   try{await hpSync(auto,days)}catch(e){}
   if(!auto)toast(hcSay(R,w)||'Nothing allowed yet. Tap Permissions');
-  if(V==='week'||V==='health'||(w&&V==='food'))render()}
+  if(V==='week'||(V==='body'&&BSUB==='health')||(w&&V==='food'))render()}
  catch(e){if(!auto)toast('Health Connect import failed: '+String((e&&e.message)||e).slice(0,80))}
  HCBUSY=false;return R?R.n:0}
 function hcCard(){if(!hcP())return'';const s=S.sleep||{},cfg=s.cfg||{};const last=s.hcl?new Date(s.hcl).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'';

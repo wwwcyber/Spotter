@@ -1102,12 +1102,12 @@ function suggestRepl(id,skip){const ex=exBy(id),mine=yours(),out=[];(REPL[id]||[
 function doSwap(i,id){const A=S.active,it=A.items[i];if(id===it.ex)return;if(!it.base)it.base=it.ex;it.ex=id;it.sets=it.sets.map(s=>s.done?s:newSet('',s.tr||'',s.t==='w'?'n':s.t));it.fb=null;const need=defSets(id),wk=it.sets.filter(x=>x.t!=='w');for(let k=wk.length;k<need;k++){const l=wk[wk.length-1]||newSet();it.sets.push(newSet('',l.tr||'',l.t==='w'?'n':l.t))}if(A.mid&&S.meso.on)plan(it,A.mw,null);saveActive()}
 /* ---------- render ---------- */
 const pNav=()=>`<div class="chips">${[['stats','Progress'],['history','History'],['exercises','Exercises']].map(([v,l])=>`<button class="chip ${V===v?'on':''}" data-a="ptab" data-v="${v}">${l}</button>`).join('')}</div>`;
-const TITLES={week:'Week',health:'Health',body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
+const TITLES={week:'Week',body:'Body',settings:'Settings',food:'Food',extras:'Extras',posture:'Posture',workout:'Workout',history:'Progress',exercises:'Progress',stats:'Progress',routine:'Routine',wk:'Workout',ex:'Exercise'};
 function render(){if(PRDIRTY&&ready){PRDIRTY=false;prSync()}if(isBeta&&S.nut&&(S.nut.plan||'seth')==='seth'){S.nut.plan='cal';if(ready)saveNut()}if(!isBeta&&S.nut&&!S.nut.fr2&&ready){['apple','banana','orange','blueb','strawb','raspb','grape','pear','peach','kiwi','mango','pine','melon','cherry','grapef','clem','blackb','lemon','lime','plum','cant','pinec','dfruit','ojuice','ajuice','cjuice','gjuice'].forEach(i=>{if(S.nut.lists)delete S.nut.lists[i];if(S.nut.sq)delete S.nut.sq[i]});S.nut.fr2=1;saveNut()}const m=$('#main');ro.disconnect();const wk=wOn();['workout','history','exercises','stats'].forEach(v=>{const t=document.querySelector('.tab[data-v='+v+']');if(t)t.hidden=!wk});if(!wk&&['workout','history','exercises','stats','routine','wk','ex'].includes(V))V='food';
- m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBody():V==='week'?vWeek():V==='health'?vHealth():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
+ m.innerHTML=(['stats','history','exercises'].includes(V)?pNav():'')+(V==='body'?vBodyW():V==='week'?vWeek():V==='settings'?vSettings():V==='food'?vFood():V==='extras'?vExtras():V==='posture'?vPosture():V==='workout'?vWorkout():V==='history'?vHistory():V==='exercises'?vExercises():V==='stats'?vStats():V==='routine'?vRoutine():V==='wk'?vWorkoutDetail():vExDetail());
  document.documentElement.classList.toggle('pos',V==='posture');document.documentElement.classList.toggle('ext',V==='extras');document.documentElement.classList.toggle('nut',V==='food');document.documentElement.classList.toggle('bod',V==='body');document.documentElement.classList.toggle('prg',V==='stats');palApply();$('#nutTab').hidden=!nutTab();$('#tabs').classList.toggle('t7',[...document.querySelectorAll('.tab')].filter(t=>!t.hidden).length>6);$('#title').textContent=V==='workout'&&S.active?'Logging':TITLES[V];
  const tv={routine:'workout',history:'stats',exercises:'stats',wk:'stats',ex:sub2==='workout'?'workout':'stats'}[V]||V;
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));try{wkBadge()}catch(err){}{const hb=$('#hpb');if(hb)hb.classList.toggle('on',V==='health')}
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tv));try{wkBadge()}catch(err){}
  const f=$('#fig');if(f){ro.observe(f);drawChart()}}
 function go(v,s,from){if(v==='ex'&&from==='wk')backW=sub;V=v;sub=s??null;if(v==='ex')sub2=from||null;render();window.scrollTo(0,0)}
 
@@ -1859,7 +1859,7 @@ const PAL0=isBeta?{w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'}:
 const PTABS=[['w','Workout'],['p','Progress'],['b','Body'],['f','Food'],['x','Extras'],['k','Week']];
 const PCH=isBeta&&!isAlpha?['Emerald Coast',{w:['#5cc196','#f08a68'],p:['#5cc196','#f08a68'],b:['#5cc196','#f08a68'],f:['#8b97ff','#f08a68'],x:['#25b5c4','#6fd6e2'],k:['#5cc196','#f08a68']}]:null;
 function palOf(t){const v=(S.pal||{})[t];return PALS.some(p=>p[0]===v)?v:PCH?'':PAL0[t]}
-function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'||V==='health'?'k':'w'}
+function palTab(){return V==='stats'?'p':V==='body'?'b':V==='food'?'f':V==='extras'||V==='posture'?'x':V==='week'?'k':'w'}
 function palApply(){const h=document.documentElement;h.classList.add('pp');const cur=palOf(palTab()),fd=palOf('f');PALS.forEach(([k])=>{h.classList.toggle('pv-'+k,k===cur);h.classList.toggle('pf-'+k,k===fd)})}
 function palDup(t,k){const c=PCH&&PCH[1][t],p=PALS.find(x=>x[0]===k);return !!(c&&p&&c[0]===p[2]&&c[1]===p[3])}
 function vPalettes(){const tabs=PTABS.filter(([t])=>t==='f'?nutTab():'wpb'.includes(t)?wOn():true);const ch=t=>PCH?`<button class="chip palc ${palOf(t)===''||palDup(t,palOf(t))?'on':''}" data-a="palSet" data-t="${t}" data-v=""><i style="background:${PCH[1][t][0]}"></i><i style="background:${PCH[1][t][1]}"></i>${PCH[0]}</button>`:'';
@@ -2298,7 +2298,7 @@ async function hcSync(auto,days){const P=hcP();if(!P||HCBUSY||!(HCS&&HCS.ok))ret
   await hcDaily();
   try{await hpSync(auto,days)}catch(e){}
   if(!auto)toast(hcSay(R,w)||'Nothing allowed yet. Tap Permissions');
-  if(V==='week'||V==='health'||(w&&V==='food'))render()}
+  if(V==='week'||(V==='body'&&BSUB==='health')||(w&&V==='food'))render()}
  catch(e){if(!auto)toast('Health Connect import failed: '+String((e&&e.message)||e).slice(0,80))}
  HCBUSY=false;return R?R.n:0}
 function hcCard(){if(!hcP())return'';const s=S.sleep||{},cfg=s.cfg||{};const last=s.hcl?new Date(s.hcl).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
@@ -2358,8 +2358,8 @@ async function natSavePhone(t,name){const P=NCAP.Plugins.SaveFile;if(!P)return n
 if(isNative){const t=document.getElementById('devtag');if(t&&!document.getElementById('nattag')){const n=document.createElement('span');n.id='nattag';n.textContent='APP';n.title='Android app';
  n.style.cssText='margin-left:4px;padding:0 4px;border:1.5px solid #3ddc84;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.08em;color:#3ddc84;line-height:1.4;white-space:nowrap';t.after(n)}}
 /* ---------- Health page (native Android app only) ----------
-   Daily and weekly views of what Health Connect holds, to stand in for Google Health. Opened from the heart pill in the
-   top bar (#hpb, added only in the app). Weight stays with weigh-ins and nutrition stays on the Food tab; scores
+   Daily and weekly views of what Health Connect holds, to stand in for Google Health. Shown under the Body tab's Health
+   chip (vBodyW), only in the app. Weight stays with weigh-ins and nutrition stays on the Food tab; scores
    (sleep score, readiness, cardio load) are left for later.
    Cache: localStorage LSK+'.hc' = {d:{'YYYY-MM-DD':day},bf:days backfilled,at}. Not in cloud sync or the backup file,
    since Health Connect stays the source; it only lets the page draw at once and keeps older weeks after a short read.
@@ -2448,7 +2448,7 @@ const HPM=[
 
 /* ---------- page ---------- */
 function vHealth(){const today=dk(Date.now());if(!hcP())return `<div class="card"><p class="mute" style="margin:0">The Health page reads Health Connect, so it's only in the Android app.</p></div>`;
- if(HPBG===null&&hpBgP())hpBgStat().then(()=>{if(V==='health')render()});
+ if(HPBG===null&&hpBgP())hpBgStat().then(()=>{if(V==='body'&&BSUB==='health')render()});
  const conn=HCS&&HCS.ok&&HCS.g.length;
  const tabs=`<div class="row" style="gap:6px;margin-bottom:12px">${[['day','Day'],['week','Week']].map(([v,l])=>`<button class="chip ${HPV===v?'on':''}" data-a="hpView" data-v="${v}">${l}</button>`).join('')}<span class="sp"></span>${conn?'<button class="btn sm" data-a="hcNow">Refresh</button>':''}</div>`;
  if(!conn)return tabs+hcCard()+hpPerm();
@@ -2499,6 +2499,7 @@ function hpPerm(){if(!(HCS&&HCS.ok))return'';const bgP=hpBgP(),h=hpLoad();
   (bgP?row('Background reads',HPBG,'hpBg','Lets Spotter read Health Connect while it isn\'t on screen.'):'')+
   (HCS.hist?`<div class="row" style="margin-top:8px"><span class="sp mute" style="font-size:13px">${h.bf>=365?'A year of history is loaded.':`Loaded the last ${h.bf||0} days.`}</span>${h.bf>=365?'':'<button class="btn sm" data-a="hpYear">Load a year</button>'}</div>`:'')+`</div>`}
 async function hpClick(a,b){if(!a.startsWith('hp'))return false;
+ if(a==='hpSub'){BSUB=b.dataset.v;render();return true}
  if(a==='hpView'){HPV=b.dataset.v;render();return true}
  if(a==='hpDayN'){const t=dk(Date.now());HPD=dkAdd(HPD&&HPD<=t?HPD:t,+b.dataset.v);if(HPD>t)HPD=t;render();return true}
  if(a==='hpWkN'){const c=sunOf(dk(Date.now()));HPW=dkAdd(HPW&&HPW<=c?HPW:c,7*b.dataset.v);if(HPW>c)HPW=c;render();return true}
@@ -2506,10 +2507,10 @@ async function hpClick(a,b){if(!a.startsWith('hp'))return false;
  if(a==='hpBg'){await hpBgAsk(false);render();return true}
  if(a==='hpYear'){toast('Loading a year…');await hcSync(false,365);render();return true}
  return true}
-/* the heart pill in the top bar, before the Week pill: app only */
-if(isNative&&hcP()){const w=document.getElementById('wkb');if(w&&!document.getElementById('hpb')){const n=document.createElement('button');n.id='hpb';n.className='wkb';n.dataset.a='tab';n.dataset.v='health';n.setAttribute('aria-label','Health');
- n.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
- w.before(n);const st=document.createElement('style');st.textContent='#hpb{padding:0 9px}#hpb+.wkb{margin-left:6px}#hpb~.brand{margin-left:8px!important}';document.head.appendChild(st)}}
+/* Body tab in the app: Scans | Health chips on top; on the web Body is just the scans */
+let BSUB='scans';
+function vBodyW(){if(!hcP())return vBody();
+ return `<div class="row" style="gap:6px;margin-bottom:12px">${[['scans','Scans'],['health','Health']].map(([v,l])=>`<button class="chip ${BSUB===v?'on':''}" data-a="hpSub" data-v="${v}">${l}</button>`).join('')}</div>`+(BSUB==='health'?vHealth():vBody())}
 document.addEventListener('click',e=>{const ov=e.target;if(!ov.classList||!ov.classList.contains('ov')||ov.classList.contains('setup'))return;
  const no=ov.querySelector('[data-a=askNo]');if(no){no.click();return}
  const typed=[...ov.querySelectorAll('input,textarea')].some(x=>x.id!=='nfq'&&x.type!=='file'&&x.value&&x.value!==x.defaultValue);if(typed)return;

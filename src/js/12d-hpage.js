@@ -1,6 +1,6 @@
 /* ---------- Health page (native Android app only) ----------
-   Daily and weekly views of what Health Connect holds, to stand in for Google Health. Opened from the heart pill in the
-   top bar (#hpb, added only in the app). Weight stays with weigh-ins and nutrition stays on the Food tab; scores
+   Daily and weekly views of what Health Connect holds, to stand in for Google Health. Shown under the Body tab's Health
+   chip (vBodyW), only in the app. Weight stays with weigh-ins and nutrition stays on the Food tab; scores
    (sleep score, readiness, cardio load) are left for later.
    Cache: localStorage LSK+'.hc' = {d:{'YYYY-MM-DD':day},bf:days backfilled,at}. Not in cloud sync or the backup file,
    since Health Connect stays the source; it only lets the page draw at once and keeps older weeks after a short read.
@@ -89,7 +89,7 @@ const HPM=[
 
 /* ---------- page ---------- */
 function vHealth(){const today=dk(Date.now());if(!hcP())return `<div class="card"><p class="mute" style="margin:0">The Health page reads Health Connect, so it's only in the Android app.</p></div>`;
- if(HPBG===null&&hpBgP())hpBgStat().then(()=>{if(V==='health')render()});
+ if(HPBG===null&&hpBgP())hpBgStat().then(()=>{if(V==='body'&&BSUB==='health')render()});
  const conn=HCS&&HCS.ok&&HCS.g.length;
  const tabs=`<div class="row" style="gap:6px;margin-bottom:12px">${[['day','Day'],['week','Week']].map(([v,l])=>`<button class="chip ${HPV===v?'on':''}" data-a="hpView" data-v="${v}">${l}</button>`).join('')}<span class="sp"></span>${conn?'<button class="btn sm" data-a="hcNow">Refresh</button>':''}</div>`;
  if(!conn)return tabs+hcCard()+hpPerm();
@@ -140,6 +140,7 @@ function hpPerm(){if(!(HCS&&HCS.ok))return'';const bgP=hpBgP(),h=hpLoad();
   (bgP?row('Background reads',HPBG,'hpBg','Lets Spotter read Health Connect while it isn\'t on screen.'):'')+
   (HCS.hist?`<div class="row" style="margin-top:8px"><span class="sp mute" style="font-size:13px">${h.bf>=365?'A year of history is loaded.':`Loaded the last ${h.bf||0} days.`}</span>${h.bf>=365?'':'<button class="btn sm" data-a="hpYear">Load a year</button>'}</div>`:'')+`</div>`}
 async function hpClick(a,b){if(!a.startsWith('hp'))return false;
+ if(a==='hpSub'){BSUB=b.dataset.v;render();return true}
  if(a==='hpView'){HPV=b.dataset.v;render();return true}
  if(a==='hpDayN'){const t=dk(Date.now());HPD=dkAdd(HPD&&HPD<=t?HPD:t,+b.dataset.v);if(HPD>t)HPD=t;render();return true}
  if(a==='hpWkN'){const c=sunOf(dk(Date.now()));HPW=dkAdd(HPW&&HPW<=c?HPW:c,7*b.dataset.v);if(HPW>c)HPW=c;render();return true}
@@ -147,7 +148,7 @@ async function hpClick(a,b){if(!a.startsWith('hp'))return false;
  if(a==='hpBg'){await hpBgAsk(false);render();return true}
  if(a==='hpYear'){toast('Loading a year…');await hcSync(false,365);render();return true}
  return true}
-/* the heart pill in the top bar, before the Week pill: app only */
-if(isNative&&hcP()){const w=document.getElementById('wkb');if(w&&!document.getElementById('hpb')){const n=document.createElement('button');n.id='hpb';n.className='wkb';n.dataset.a='tab';n.dataset.v='health';n.setAttribute('aria-label','Health');
- n.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
- w.before(n);const st=document.createElement('style');st.textContent='#hpb{padding:0 9px}#hpb+.wkb{margin-left:6px}#hpb~.brand{margin-left:8px!important}';document.head.appendChild(st)}}
+/* Body tab in the app: Scans | Health chips on top; on the web Body is just the scans */
+let BSUB='scans';
+function vBodyW(){if(!hcP())return vBody();
+ return `<div class="row" style="gap:6px;margin-bottom:12px">${[['scans','Scans'],['health','Health']].map(([v,l])=>`<button class="chip ${BSUB===v?'on':''}" data-a="hpSub" data-v="${v}">${l}</button>`).join('')}</div>`+(BSUB==='health'?vHealth():vBody())}

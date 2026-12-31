@@ -659,7 +659,7 @@ v_straw:{n:'Straw phonation',t:'2 sustained "oo", then glides',s:90,g:'vo',c:['L
 v_res:{n:'Resonant "mm-hmm"',t:'Repeated, at speaking pitch',s:45,g:'vo',c:['"Mm-hmm" at your normal speaking pitch, easy and buzzy.','Feel the buzz at the lips and nose, not the throat.']},
 e_mask:{n:'Heat mask',t:'10 min, eyes closed',s:600,g:'ey',c:['Warm the mask as its directions say, then rest with eyes closed.','Keep it on the full 10 minutes.','The voice routine works fine with the mask on.']}});
 const PR={daily:{n:'Daily · 5 min',tab:'p',ids:['hl5','db5','hf5','wa5','ct5','pc5']},quick:{n:'Rushed · 3 min',tab:'p',ids:['hl3','hf3','wa3','ct3']},desk:{n:'Desk reset',tab:'p',ids:['ctd','sx','st']},sqb:{n:'Squat block',tab:'squat',ids:['kw','sqh','sqh','sqh']},voice:{n:'Voice',tab:'voice',ids:['v_mct','v_trill','v_straw','v_res']},eyes:{n:'Eyes',tab:'eyes',ids:['e_mask','bk']}};
-let XT='posture';
+let XT='routine';
 const LAD=[['Heels raised, holding a doorframe','Heels on a 2–3 cm book or plate. Pass: 60 s continuous, comfortable. Accumulate 3 min a day.'],['Heels flat, holding a doorframe','Pass: 60 s continuous, heels down the whole time.'],['Heels flat, counterweight','2–5 kg held out in front. Pass: 60 s continuous.'],['Hands free, arms forward','Pass: 30 s continuous.'],['Hands free, 2 minutes','Pass: 2 min continuous without shifting out.'],['Live there','5–10 min accumulated daily: floor tasks, calls, waiting.']];
 let PT='session',PL={rk:'daily',steps:[],i:0,left:0,run:false,end:0,done:''},ac=null;
 const dstr=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -709,10 +709,12 @@ const XINTRO={posture:'A daily 3–5 minute routine for rib flare, a forward-tip
  squat:'A six-level ladder toward resting comfortably in a full deep squat, heels down. Short supported holds each day build the ankle, hip and knee range; log your best hold and move up when you pass a level.',
  mob:'Mobility for life: keeping the range you need to reach overhead, turn, get down to the floor and walk well. A 5-minute wake-up, a 12-minute daily routine, and a longer session once or twice a week.',
  voice:'Exercises for muscle tension dysphonia (MTD), a strained or hoarse voice from overworked throat muscles. Massage loosens the voice box, straw work and lip trills make voicing easier, and humming builds a resonant voice you practice holding.',
+ routine:'Your daily and weekly routine, in eight modules. Each will hold its steps in order, with timers where a step needs one. The steps are still being planned.',
  eyes:'A warm-compress and blinking routine for meibomian gland dysfunction (MGD): dry, gritty eyes from clogged oil glands in the eyelids, usually worse after screen time.'};
-function vExtras(){const tabs=[['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],...(isBeta?[]:[['eyes','Eyes']])];if(isBeta&&XT==='eyes')XT='posture';
+function vExtras(){const tabs=[...(isBeta?[]:[['routine','Routine']]),['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],...(isBeta?[]:[['eyes','Eyes']])];if(isBeta&&XT==='routine')XT='posture';if(isBeta&&XT==='eyes')XT='posture';
  const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${XT===k?'on':''}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>`+`<p class="xintro">${XINTRO[XT]||''}</p>`;
  if(XT==='posture')return head+vPosture();
+ if(XT==='routine')return head+vDaily();
  ensureRk(XT);
  if(XT==='squat'){const P2=S.pos;return head+plBlock('squat')+`<div class="card"><h2 style="margin-top:0">Level ${P2.level+1} of 6</h2><div class="stairs">${LAD.map((l,k)=>`<div class="${k<P2.level?'ok':k===P2.level?'cur':''}" style="height:${25+k*15}%">${k+1}</div>`).join('')}</div>
  <ol class="lad">${LAD.map((l,k)=>`<li class="${k===P2.level?'cur':''}"><b>${k+1}. ${esc(l[0])}${k<P2.level?' ✓':''}</b><div class="mute">${esc(l[1])}</div>${k===P2.level?`<div class="row" style="margin-top:8px">${k<LAD.length-1?'<button class="btn pri sm" data-a="lv" data-d="1">Passed — move up</button>':''}${k>0?'<button class="btn sm" data-a="lv" data-d="-1">Step back</button>':''}</div>`:''}</li>`).join('')}</ol></div>
@@ -725,6 +727,11 @@ function vExtras(){const tabs=[['posture','Posture'],['squat','Deep squat'],['mo
  ${lg.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(x.d)}</span><b>${esc(x.m)} min</b><span class="mute" style="width:84px;text-align:right">${x.w?'woke with it':''}</span></div>`).join('')||'<p class="mute" style="margin:8px 0 0">Nothing logged yet.</p>'}</div>`+`<div class="card"><b>What it does</b><p style="margin:6px 0 0">Muscle tension dysphonia (MTD) is the muscles around the larynx doing work they shouldn't. Self-massage around the voice box (circumlaryngeal therapy) releases the muscles pulling it up and tight. Straw phonation and lip trills create back-pressure so the vocal folds vibrate with less effort, and resonant "mm-hmm" carries that easy closure into speech. In the weight room, hum or trill between sets, not during them: bracing is when the throat clamps down.</p></div>${tlCard(['voice'])}`}
  if(XT==='mob'){mobApply();return head+plBlock('mob')+mobCard()}
  return head+plBlock('eyes')+`<div class="card"><b>What it does</b><p style="margin:6px 0 0">For meibomian gland dysfunction (MGD): steady heat softens the oil in the eyelid glands so it can flow; complete blinks afterwards squeeze it out across the eye. Screens cut both how often and how fully you blink, so add 10 complete blinks whenever you look up from one.</p></div>${tlCard(['eyes'])}`}
+/* Routine page (dev only). RTN lists the modules in order; steps are empty until the plan is final.
+ Step shape planned for later: {id,t:'text',min:minutes,timer:seconds,wait:seconds,day:'gym'|'rest'|'all',dow:[0-6],every:{n:2,u:'wk',from:'YYYY-MM-DD'},link:'pr:daily'|'pr:voice'}
+ (day = gym vs non-gym days, dow = weekdays, every = longer cycles, link = an existing Extras routine in PR). Gym days and done marks will live in S.rtn. */
+const RTN=[{k:'wake',n:'Wake-up',st:[]},{k:'morn',n:'Morning',st:[]},{k:'gym',n:'Gym',st:[]},{k:'work',n:'Work',st:[]},{k:'prac',n:'Practice',st:[]},{k:'eve',n:'Evening',st:[]},{k:'sleep',n:'Sleep',st:[]},{k:'week',n:'Weekly',st:[]}];
+function vDaily(){return RTN.map((m,i)=>`<div class="card"><div class="row"><b class="sp">${i+1}. ${esc(m.n)}</b><span class="mute">${m.st.length?m.st.length+' steps':''}</span></div><p class="mute" style="margin:6px 0 0">${m.st.length?'':'Steps coming soon.'}</p></div>`).join('')}
 function posClick(a,b){const i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='pt'){PT=b.dataset.t;render();return true}
  if(a==='lvl'){const k=b.dataset.k;S.pos.lv=Object.assign({},S.pos.lv);S.pos.lv[k]=Math.max(0,Math.min(LADS[k].L.length-1,lvGet(k)+ +b.dataset.d));savePos();render();return true}
@@ -1900,7 +1907,7 @@ async function resetAll(){if(!await ask('Reset Spotter? Everything is deleted an
  try{if(col){const sn=await col.get();await Promise.all(sn.docs.map(d=>col.doc(d.id).delete().catch(()=>{})))}}catch(e){}
  try{localStorage.removeItem(LSK)}catch(e){}
  S={units:'lb',rest:90,custom:[],routines:[],workouts:[],active:null,mv:12,nu:1,pos:{sess:[],level:0,holds:[],checks:[]}};
- OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='posture';render();toast('Spotter reset');maybeOnboard()}
+ OB=null;NB=null;ND=null;NV='day';restEnd=0;V='workout';XT='routine';render();toast('Spotter reset');maybeOnboard()}
 const PALS=[['olive','Garnet Grove','#a8222b','#8ea65a'],['burg','Bordeaux Frost','#9cc8ec','#d07a8c'],['copper','Dark Amber','#f08a4b','#c9a7ff'],['emer','Coral Jade','#5cc196','#f08a68'],['lime','Absinthe Night','#b4e62a','#d9c9b0'],['trop','Mango Abyss','#ff4d8d','#ff9f1c'],['dusk','Desert Sage','#81b29a','#e07a5f'],['rose','Santa Fe','#5b74ff','#ff8a3d']];
 const PAL0=isBeta?{w:'olive',p:'burg',b:'olive',f:'copper',x:'olive',k:'olive'}:{w:'copper',p:'copper',b:'copper',f:'copper',x:'copper',k:'copper'};
 const PTABS=[['w','Workout'],['p','Progress'],['b','Body'],['f','Food'],['x','Extras'],['k','Week']];

@@ -63,19 +63,19 @@ function heavyOf(w){const kg=wVol(w)*(S.units==='kg'?1:0.45359237);if(kg<=0)retu
  const o=fit.length?fit[h%fit.length]:(kg<HVOBJ[0][0]?HVOBJ[0]:HVOBJ[HVOBJ.length-1]),c=kg/o[0],t=c<10?String(Math.round(c*10)/10):fmt(c);
  return '≈ '+t+' '+(t==='1'?o[1]:o[2])}
 function vHistory(){const ws=sorted();if(!ws.length)return vCal()+'<div class="card empty"><p>Finished workouts land here.</p></div>';
- return vCal()+ws.map(w=>`<button class="card" style="display:block;width:100%;text-align:left" data-a="openW" data-id="${w.id}"><div class="row"><b class="sp" style="font-size:18px">${esc(w.name)}</b><span class="mute">${day(w.end)}</span></div>
+ return vCal()+ws.map(w=>`<button class="card" style="display:block;width:100%;text-align:left" data-a="openW" data-id="${w.id}"><div class="row"><b class="sp" style="font-size:18px">${esc(w.name)}</b><span class="mute">${day(w.start)}</span></div>
  <div class="row" style="gap:16px;margin:6px 0 8px;align-items:center"><span class="stat">Time <b>${dur(w.end-w.start)}</b></span><span class="stat">Volume <b>${fmt(wVol(w))}</b></span>${w.prs?`<span class="pr">${w.prs} PR${w.prs>1?'s':''}</span>`:''}<span class="sp"></span>${bodyMap(w.items,52)}</div>
  ${heavyOf(w)?`<div class="mute" style="margin:-2px 0 6px">${heavyOf(w)}</div>`:''}
  ${w.items.map(it=>`<div class="mute">${it.sets.filter(work).length} × ${esc(exBy(it.ex).name)}</div>`).join('')}</button>`).join('')}
 function vWorkoutDetail(){const w=S.workouts.find(x=>x.id===sub);if(!w)return'';
- return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.end)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>${heavyOf(w)?`<p style="margin:-4px 0 10px;color:var(--acc)"><b>${heavyOf(w)}</b></p>`:''}
+ return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.start)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>${heavyOf(w)?`<p style="margin:-4px 0 10px;color:var(--acc)"><b>${heavyOf(w)}</b></p>`:''}
  <div class="card" style="display:flex;align-items:center;gap:16px">${bodyMap(w.items,150)}<div class="mute">${Object.entries(muscleLoad(w.items)).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div>${esc(m)} <b style="color:var(--ink)">${Math.round(v*2)/2}</b></div>`).join('')}<div style="margin-top:6px;font-size:12px">sets · half credit for helper muscles</div></div></div>
  ${w.items.map(it=>{const ex=exBy(it.ex);let c=0;return `<div class="card"><button class="exname" data-a="openEx" data-ex="${esc(it.ex)}">${esc(ex.name)}</button>${it.note?`<p class="mute" style="margin:2px 0 6px">${esc(it.note)}</p>`:''}${it.sets.map(s=>`<div class="row" style="padding:3px 0"><span class="num" style="width:28px;color:var(--mute)">${s.t==='n'?++c:s.t.toUpperCase()}</span><span class="sp">${esc(sTxt(ex.k,s)+rpeTxt(s))}</span>${prTag(s)}</div>`).join('')}</div>`}).join('')}
  ${vNotes()}
  <div style="display:grid;gap:8px"><button class="btn pri" data-a="wRepeat">Repeat this workout</button><button class="btn" data-a="wSaveR">Save as routine</button><button class="btn danger" data-a="wDel">Delete workout</button></div>`}
 
 /* ---------- exercises ---------- */
-function exStats(id){const ex=exBy(id);const ss=[];for(const w of S.workouts.slice().sort((a,b)=>a.end-b.end)){const it=w.items.find(i=>i.ex===id);if(!it)continue;const sets=it.sets.filter(work);
+function exStats(id){const ex=exBy(id);const ss=[];for(const w of S.workouts.slice().sort((a,b)=>a.start-b.start)){const it=w.items.find(i=>i.ex===id);if(!it)continue;const sets=it.sets.filter(work);
  const best=ex.k==='t'?Math.max(0,...sets.map(s=>tsec(s.w))):ex.k==='r'?Math.max(0,...sets.map(s=>n(s.r))):Math.max(0,...sets.map(s=>e1(n(s.w),n(s.r))));
  ss.push({w,it,best,heavy:Math.max(0,...sets.map(s=>n(s.w))),vol:sets.reduce((a,s)=>a+setVol(ex,s),0)})}return ss}
 function vExercises(){const cnt={};S.workouts.forEach(w=>w.items.forEach(i=>cnt[i.ex]=(cnt[i.ex]||0)+1));
@@ -89,12 +89,12 @@ function exMuscles(ex){const D=[ex.m].filter(m=>m!=='Cardio'&&m!=='Other'),I=sec
 function vExDetail(){const ex=exBy(sub),ss=exStats(sub),k=ex.k;
  const bestSet=(()=>{let b=null,bv=-1;ss.forEach(x=>x.it.sets.filter(work).forEach(s=>{const v=k==='t'?tsec(s.w):k==='r'?n(s.r):e1(n(s.w),n(s.r));if(v>bv){bv=v;b=s}}));return b})();
  const tiles=k==='w'?[['Best est. 1RM',fmt(Math.max(0,...ss.map(x=>x.best)))+' '+S.units],['Heaviest',fmt(Math.max(0,...ss.map(x=>x.heavy)))+' '+S.units],['Best set',bestSet?sTxt(k,bestSet):'–'],['Sessions',ss.length]]:[[k==='t'?'Longest':'Most reps',bestSet?sTxt(k,bestSet):'–'],...(k==='r'&&ss.some(x=>x.it.sets.some(s=>work(s)&&n(s.w)<0))?[['Least assistance',ldTxt(Math.max(...ss.flatMap(x=>x.it.sets.filter(s=>work(s)&&n(s.r)>0).map(s=>n(s.w)))))]]:[]),['Sessions',ss.length]];
- chartPts=ss.map(x=>({t:x.w.end,v:x.best}));
+ chartPts=ss.map(x=>({t:x.w.start,v:x.best}));
  return `<button class="btn sm" data-a="back" data-v="${sub2||'exercises'}">← Back</button><h2>${esc(ex.name)}</h2><p class="mute" style="margin-top:-6px">${sublab(ex)}</p>${vidA(VIDX[ex.id],'btn sm','▶ Watch a demo video')}
  ${exMuscles(ex)}
  ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num" ${String(t[1]).length>6?'style="font-size:clamp(18px,5.4vw,24px)"':''}>${esc(t[1])}</span></div>`).join('')}</div>
  <h2>${k==='w'?'Estimated 1RM':k==='t'?'Minutes':'Top reps'} over time</h2><div class="card"><div class="fig" id="fig"><svg id="chart"></svg></div></div>
- <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.end)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s)+rpeTxt(s))} ${prTag(s)}</div>`).join('')}</div>`).join('')}`
+ <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.start)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s)+rpeTxt(s))} ${prTag(s)}</div>`).join('')}</div>`).join('')}`
  :'<div class="card empty">Not logged yet. History and charts appear after the first session.</div>'}`}
 let chartPts=[],sub2=null,backW=null;
 function drawChart(){const s=$('#chart');if(!s||!chartPts.length)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;

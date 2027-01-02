@@ -362,7 +362,7 @@ const wVol=w=>w.items.reduce((a,it)=>a+it.sets.filter(work).reduce((b,s)=>b+setV
 const heads=(k,ex)=>k==='t'?['TIME','M']:k==='r'?[(sgn(ex)?'±':'+')+S.units.toUpperCase(),'REPS']:[S.units.toUpperCase(),'REPS'];
 const sTxt=(k,s)=>k==='t'?(s.w?s.w+(String(s.w).includes(':')?'':' min'):'')+(s.r?' · '+s.r+' m':''):k==='r'?(n(s.w)>0?'+'+s.w+' × ':n(s.w)<0?String(+(-n(s.w)).toFixed(2))+' assist × ':'')+(s.r||'–')+(n(s.w)?'':' reps'):(s.w||0)+' × '+(s.r||'–');
 const rpeTxt=s=>s.rpe?' @ RPE '+s.rpe:'';
-const sorted=()=>S.workouts.slice().sort((a,b)=>b.end-a.end);
+const sorted=()=>S.workouts.slice().sort((a,b)=>b.start-a.start);
 function lastMap(){const m={};for(const w of sorted())for(const it of w.items)if(!m[it.ex])m[it.ex]=it.sets;return m}
 /* ---------- persistence ---------- */
 /* Mode comes from the page path, so one built file serves every link. dev = everything (personal build). alpha and beta = the shared build; isBeta is true for both and switches off the dev-only features. alpha is where new work is tried first. */
@@ -470,19 +470,19 @@ function heavyOf(w){const kg=wVol(w)*(S.units==='kg'?1:0.45359237);if(kg<=0)retu
  const o=fit.length?fit[h%fit.length]:(kg<HVOBJ[0][0]?HVOBJ[0]:HVOBJ[HVOBJ.length-1]),c=kg/o[0],t=c<10?String(Math.round(c*10)/10):fmt(c);
  return '≈ '+t+' '+(t==='1'?o[1]:o[2])}
 function vHistory(){const ws=sorted();if(!ws.length)return vCal()+'<div class="card empty"><p>Finished workouts land here.</p></div>';
- return vCal()+ws.map(w=>`<button class="card" style="display:block;width:100%;text-align:left" data-a="openW" data-id="${w.id}"><div class="row"><b class="sp" style="font-size:18px">${esc(w.name)}</b><span class="mute">${day(w.end)}</span></div>
+ return vCal()+ws.map(w=>`<button class="card" style="display:block;width:100%;text-align:left" data-a="openW" data-id="${w.id}"><div class="row"><b class="sp" style="font-size:18px">${esc(w.name)}</b><span class="mute">${day(w.start)}</span></div>
  <div class="row" style="gap:16px;margin:6px 0 8px;align-items:center"><span class="stat">Time <b>${dur(w.end-w.start)}</b></span><span class="stat">Volume <b>${fmt(wVol(w))}</b></span>${w.prs?`<span class="pr">${w.prs} PR${w.prs>1?'s':''}</span>`:''}<span class="sp"></span>${bodyMap(w.items,52)}</div>
  ${heavyOf(w)?`<div class="mute" style="margin:-2px 0 6px">${heavyOf(w)}</div>`:''}
  ${w.items.map(it=>`<div class="mute">${it.sets.filter(work).length} × ${esc(exBy(it.ex).name)}</div>`).join('')}</button>`).join('')}
 function vWorkoutDetail(){const w=S.workouts.find(x=>x.id===sub);if(!w)return'';
- return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.end)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>${heavyOf(w)?`<p style="margin:-4px 0 10px;color:var(--acc)"><b>${heavyOf(w)}</b></p>`:''}
+ return `<button class="btn sm" data-a="back" data-v="history">← History</button><h2>${esc(w.name)}</h2><p class="mute" style="margin-top:-6px">${day(w.start)} · ${dur(w.end-w.start)} · ${fmt(wVol(w))} ${S.units}</p>${heavyOf(w)?`<p style="margin:-4px 0 10px;color:var(--acc)"><b>${heavyOf(w)}</b></p>`:''}
  <div class="card" style="display:flex;align-items:center;gap:16px">${bodyMap(w.items,150)}<div class="mute">${Object.entries(muscleLoad(w.items)).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div>${esc(m)} <b style="color:var(--ink)">${Math.round(v*2)/2}</b></div>`).join('')}<div style="margin-top:6px;font-size:12px">sets · half credit for helper muscles</div></div></div>
  ${w.items.map(it=>{const ex=exBy(it.ex);let c=0;return `<div class="card"><button class="exname" data-a="openEx" data-ex="${esc(it.ex)}">${esc(ex.name)}</button>${it.note?`<p class="mute" style="margin:2px 0 6px">${esc(it.note)}</p>`:''}${it.sets.map(s=>`<div class="row" style="padding:3px 0"><span class="num" style="width:28px;color:var(--mute)">${s.t==='n'?++c:s.t.toUpperCase()}</span><span class="sp">${esc(sTxt(ex.k,s)+rpeTxt(s))}</span>${prTag(s)}</div>`).join('')}</div>`}).join('')}
  ${vNotes()}
  <div style="display:grid;gap:8px"><button class="btn pri" data-a="wRepeat">Repeat this workout</button><button class="btn" data-a="wSaveR">Save as routine</button><button class="btn danger" data-a="wDel">Delete workout</button></div>`}
 
 /* ---------- exercises ---------- */
-function exStats(id){const ex=exBy(id);const ss=[];for(const w of S.workouts.slice().sort((a,b)=>a.end-b.end)){const it=w.items.find(i=>i.ex===id);if(!it)continue;const sets=it.sets.filter(work);
+function exStats(id){const ex=exBy(id);const ss=[];for(const w of S.workouts.slice().sort((a,b)=>a.start-b.start)){const it=w.items.find(i=>i.ex===id);if(!it)continue;const sets=it.sets.filter(work);
  const best=ex.k==='t'?Math.max(0,...sets.map(s=>tsec(s.w))):ex.k==='r'?Math.max(0,...sets.map(s=>n(s.r))):Math.max(0,...sets.map(s=>e1(n(s.w),n(s.r))));
  ss.push({w,it,best,heavy:Math.max(0,...sets.map(s=>n(s.w))),vol:sets.reduce((a,s)=>a+setVol(ex,s),0)})}return ss}
 function vExercises(){const cnt={};S.workouts.forEach(w=>w.items.forEach(i=>cnt[i.ex]=(cnt[i.ex]||0)+1));
@@ -496,12 +496,12 @@ function exMuscles(ex){const D=[ex.m].filter(m=>m!=='Cardio'&&m!=='Other'),I=sec
 function vExDetail(){const ex=exBy(sub),ss=exStats(sub),k=ex.k;
  const bestSet=(()=>{let b=null,bv=-1;ss.forEach(x=>x.it.sets.filter(work).forEach(s=>{const v=k==='t'?tsec(s.w):k==='r'?n(s.r):e1(n(s.w),n(s.r));if(v>bv){bv=v;b=s}}));return b})();
  const tiles=k==='w'?[['Best est. 1RM',fmt(Math.max(0,...ss.map(x=>x.best)))+' '+S.units],['Heaviest',fmt(Math.max(0,...ss.map(x=>x.heavy)))+' '+S.units],['Best set',bestSet?sTxt(k,bestSet):'–'],['Sessions',ss.length]]:[[k==='t'?'Longest':'Most reps',bestSet?sTxt(k,bestSet):'–'],...(k==='r'&&ss.some(x=>x.it.sets.some(s=>work(s)&&n(s.w)<0))?[['Least assistance',ldTxt(Math.max(...ss.flatMap(x=>x.it.sets.filter(s=>work(s)&&n(s.r)>0).map(s=>n(s.w)))))]]:[]),['Sessions',ss.length]];
- chartPts=ss.map(x=>({t:x.w.end,v:x.best}));
+ chartPts=ss.map(x=>({t:x.w.start,v:x.best}));
  return `<button class="btn sm" data-a="back" data-v="${sub2||'exercises'}">← Back</button><h2>${esc(ex.name)}</h2><p class="mute" style="margin-top:-6px">${sublab(ex)}</p>${vidA(VIDX[ex.id],'btn sm','▶ Watch a demo video')}
  ${exMuscles(ex)}
  ${ss.length?`<div class="tiles">${tiles.map(t=>`<div class="tile"><span class="mute">${t[0]}</span><span class="num" ${String(t[1]).length>6?'style="font-size:clamp(18px,5.4vw,24px)"':''}>${esc(t[1])}</span></div>`).join('')}</div>
  <h2>${k==='w'?'Estimated 1RM':k==='t'?'Minutes':'Top reps'} over time</h2><div class="card"><div class="fig" id="fig"><svg id="chart"></svg></div></div>
- <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.end)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s)+rpeTxt(s))} ${prTag(s)}</div>`).join('')}</div>`).join('')}`
+ <h2>Sessions</h2>${ss.slice().reverse().map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.w.name)}</b><span class="mute">${day(x.w.start)}</span></div>${x.it.sets.map(s=>`<div class="mute">${s.t!=='n'?s.t.toUpperCase()+' · ':''}${esc(sTxt(k,s)+rpeTxt(s))} ${prTag(s)}</div>`).join('')}</div>`).join('')}`
  :'<div class="card empty">Not logged yet. History and charts appear after the first session.</div>'}`}
 let chartPts=[],sub2=null,backW=null;
 function drawChart(){const s=$('#chart');if(!s||!chartPts.length)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -600,11 +600,11 @@ function plField(f,t){if(f!=='plt'&&f!=='plbar')return false;t.defaultValue=t.va
 /* ---------- progress ---------- */
 function vStats(){const now=new Date(),mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()};
  const wk=mon(now),weeks=[];for(let i=9;i>=0;i--)weeks.push(wk-i*7*864e5);
- const wv=weeks.map(t=>S.workouts.filter(w=>mon(w.end)===t));const vols=wv.map(a=>a.reduce((s,w)=>s+wVol(w),0)),mx=Math.max(1,...vols);
- const cut=Date.now()-30*864e5,ms={};S.workouts.filter(w=>w.end>cut).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)ms[k]=(ms[k]||0)+l[k];w.items.forEach(it=>{if(exBy(it.ex).m==='Cardio')ms.Cardio=(ms.Cardio||0)+it.sets.filter(work).length})});const mm=Math.max(1,...Object.values(ms)),hs=v=>{const r=Math.round(v*2)/2;return(r>=1||r===0?Math.floor(r):'')+(r%1?'½':'')};
+ const wv=weeks.map(t=>S.workouts.filter(w=>mon(w.start)===t));const vols=wv.map(a=>a.reduce((s,w)=>s+wVol(w),0)),mx=Math.max(1,...vols);
+ const cut=Date.now()-30*864e5,ms={};S.workouts.filter(w=>w.start>cut).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)ms[k]=(ms[k]||0)+l[k];w.items.forEach(it=>{if(exBy(it.ex).m==='Cardio')ms.Cardio=(ms.Cardio||0)+it.sets.filter(work).length})});const mm=Math.max(1,...Object.values(ms)),hs=v=>{const r=Math.round(v*2)/2;return(r>=1||r===0?Math.floor(r):'')+(r%1?'½':'')};
  const AN=analyze();
  return vSlots()+`<div class="card" style="display:flex;align-items:center;gap:16px">${(()=>{const WL=weekLoad(),ST=weekStatus(WL);return bodyMap([],150,false,WL,[6,12],ST)+`<div class="mute" style="font-size:14px"><b style="color:var(--ink)">This week</b><div style="margin:4px 0"><span class="lgdot" style="background:var(--mq,var(--pri));opacity:.45"></span> worked</div><div style="margin:4px 0"><span class="lgdot" style="background:var(--mq,var(--pri));box-shadow:0 0 3px var(--mq,var(--pri));opacity:.75"></span> growing</div><div><span class="lgdot glowdot"></span> ideal</div>${Object.entries(WL).filter(e=>e[1]>=.5&&e[0]!=='Back').sort((a,b)=>b[1]-a[1]).slice(0,6).map(([m,v])=>`<div>${esc(m==='Shoulders'?'Side delts':m)} <b style="color:var(--ink)">${Math.round(v*2)/2}</b></div>`).join('')}</div>`})()}</div>
- <div class="tiles"><div class="tile"><span class="mute">This week</span><span class="num">${wv[9].length}</span><span class="mute">workouts</span></div><div class="tile"><span class="mute">Avg per week</span><span class="num">${(S.workouts.filter(w=>w.end>cut).length/(30/7)).toFixed(1)}</span><span class="mute">past 30 days</span></div><div class="tile"><span class="mute">Week volume</span><span class="num">${fmt(vols[9])}</span><span class="mute">${S.units}</span></div><div class="tile"><span class="mute">Posture streak</span><span class="num">${posStreak()}</span><span class="mute">days</span></div><div class="tile"><span class="mute">All time</span><span class="num">${S.workouts.length}</span><span class="mute">workouts</span></div></div>
+ <div class="tiles"><div class="tile"><span class="mute">This week</span><span class="num">${wv[9].length}</span><span class="mute">workouts</span></div><div class="tile"><span class="mute">Avg per week</span><span class="num">${(S.workouts.filter(w=>w.start>cut).length/(30/7)).toFixed(1)}</span><span class="mute">past 30 days</span></div><div class="tile"><span class="mute">Week volume</span><span class="num">${fmt(vols[9])}</span><span class="mute">${S.units}</span></div><div class="tile"><span class="mute">Posture streak</span><span class="num">${posStreak()}</span><span class="mute">days</span></div><div class="tile"><span class="mute">All time</span><span class="num">${S.workouts.length}</span><span class="mute">workouts</span></div></div>
  <h2>Weekly volume</h2><div class="card">${weeks.map((t,i)=>`<div class="bar"><span class="mute">${new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><span><i style="width:${vols[i]/mx*100}%"></i></span><span>${fmt(vols[i])} · ${wv[i].length}×</span></div>`).join('')}</div>
  <h2>Working sets by muscle, last 30 days</h2><div class="card">${Object.keys(ms).length?'<p class="mute" style="margin:0 0 8px;font-size:13px">Indirect work counts as ½ set (chin-ups add ½ a biceps set).</p>':''}${Object.keys(ms).sort((a,b)=>ms[b]-ms[a]).map(m=>`<div class="bar"><span>${m}</span><span><i style="width:${ms[m]/mm*100}%;background:var(--acc)"></i></span><span>${hs(ms[m])} set${ms[m]===1?'':'s'}</span></div>`).join('')||'<p class="mute">Nothing logged in the last 30 days.</p>'}</div>
 ${vCoach()}
@@ -924,7 +924,7 @@ function bodyMap(items,h,doneOnly,LL,th,ST){const L=LL||muscleLoad(items,doneOnl
 /* ---------- calendar ---------- */
 let CAL=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})();
 function vCal(){const{y,m}=CAL,first=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),off=first.getDay(),by={};
- S.workouts.forEach(w=>{const d=new Date(w.end);if(d.getFullYear()===y&&d.getMonth()===m)(by[d.getDate()]=by[d.getDate()]||[]).push(w)});
+ S.workouts.forEach(w=>{const d=new Date(w.start);if(d.getFullYear()===y&&d.getMonth()===m)(by[d.getDate()]=by[d.getDate()]||[]).push(w)});
  const pos=new Set(S.pos.sess.map(x=>x.d)),today=dstr(),cnt=Object.values(by).reduce((a,b)=>a+b.length,0);
  let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
  for(let d=1;d<=nd;d++){const k=dstr(new Date(y,m,d)),w=by[d],cl=(w?' w':'')+(k===today?' t':'');
@@ -956,7 +956,7 @@ function analyze(){const all=S.workouts,now=Date.now(),win=all.filter(w=>w.end>n
  for(const m in LM){if(m==='Back')continue;const v=val(m),days=new Set((lastHit[m]||[]).map(t=>dstr(new Date(t)))).size;if(span>=13&&v>=12&&days/(span/7)<1.3)N.push({k:'freq:'+m,m,t:`All ${r1(v)} weekly ${m.toLowerCase()} sets land on one day. Splitting them over two sessions gets more growth from the same sets.`,ex:[]})}
  const seen=new Set();for(const w of sorted())for(const it of w.items){if(seen.has(it.ex))continue;seen.add(it.ex);const ex=exBy(it.ex);if(ex.k!=='w')continue;
   const ss=exStats(it.ex);if(ss.length>=4){const l=ss.slice(-3).map(x=>x.best),prev=Math.max(...ss.slice(0,-3).map(x=>x.best));if(Math.max(...l)<=prev)N.push({k:'stall:'+it.ex,m:ex.m,t:`${ex.name} hasn't beaten its best in 3 sessions. Swap to a variation for a block, or ${cycOn()?'take the deload early':'take an easy week'}.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
-  const fbs=S.workouts.filter(w=>w.items.some(i=>i.ex===it.ex)).sort((a,b)=>b.end-a.end).slice(0,2).map(w=>(w.items.find(i=>i.ex===it.ex).fb||{}).pain);
+  const fbs=S.workouts.filter(w=>w.items.some(i=>i.ex===it.ex)).sort((a,b)=>b.start-a.start).slice(0,2).map(w=>(w.items.find(i=>i.ex===it.ex).fb||{}).pain);
   if(fbs.length===2&&fbs.every(p=>p==='mod'||p==='bad'))N.push({k:'pain:'+it.ex,m:ex.m,t:`${ex.name} has caused joint pain two sessions running. Swap it for something that hits ${ex.m.toLowerCase()} without the pain.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
  const D=S.dismissed||{},cut=now-28*864e5,live=N.filter(x=>!(D[x.k]>cut));
  return{wk,perWk,n:win.length,proj:span<13,all:N,live}}
@@ -1114,7 +1114,7 @@ function ladderCard(k){const D=LADS[k],v=lvGet(k),L=D.L;
  <ol class="lad">${L.map((l,i)=>`<li class="${i===v?'cur':''}"><b>${i+1}. ${esc(l[0])}${i<v?' ✓':''}</b><div class="mute">${esc(l[1])}</div>${i===v?`<div class="row" style="margin-top:8px">${i<L.length-1?`<button class="btn pri sm" data-a="lvl" data-k="${k}" data-d="1">Passed — move up</button>`:''}${i>0?`<button class="btn sm" data-a="lvl" data-k="${k}" data-d="-1">Step back</button>`:''}</div>`:''}</li>`).join('')}</ol></div>`}
 /* ---------- weekly set slots ---------- */
 function weekLoad(){const mon=(()=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()})(),L={};
- S.workouts.filter(w=>w.end>=mon).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)L[k]=(L[k]||0)+l[k]});
+ S.workouts.filter(w=>w.start>=mon).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)L[k]=(L[k]||0)+l[k]});
  if(S.active){const l=muscleLoad(S.active.items,true);for(const k in l)L[k]=(L[k]||0)+l[k]}
  L.Back=(L['Upper Back']||0)+(L.Lats||0);return L}
 function weekStatus(L){const st={};for(const m in LM){const[mev,lo,hi]=LM[m],v=L[m]||0;st[m]=v>0&&v>=lo&&v<=hi?'in':v>0&&v>=mev&&v<lo?'gr':v>=1?'any':''}st['Upper Back']=st.Lats=st.Back;return st}

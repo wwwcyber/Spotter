@@ -1,6 +1,6 @@
 /* ---------- weekly set slots ---------- */
 function weekLoad(){const mon=(()=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime()})(),L={};
- S.workouts.filter(w=>w.end>=mon).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)L[k]=(L[k]||0)+l[k]});
+ S.workouts.filter(w=>w.start>=mon).forEach(w=>{const l=muscleLoad(w.items);for(const k in l)L[k]=(L[k]||0)+l[k]});
  if(S.active){const l=muscleLoad(S.active.items,true);for(const k in l)L[k]=(L[k]||0)+l[k]}
  L.Back=(L['Upper Back']||0)+(L.Lats||0);return L}
 function weekStatus(L){const st={};for(const m in LM){const[mev,lo,hi]=LM[m],v=L[m]||0;st[m]=v>0&&v>=lo&&v<=hi?'in':v>0&&v>=mev&&v<lo?'gr':v>=1?'any':''}st['Upper Back']=st.Lats=st.Back;return st}

@@ -92,6 +92,6 @@ const wVol=w=>w.items.reduce((a,it)=>a+it.sets.filter(work).reduce((b,s)=>b+setV
 const heads=(k,ex)=>k==='t'?['TIME','M']:k==='r'?[(sgn(ex)?'±':'+')+S.units.toUpperCase(),'REPS']:[S.units.toUpperCase(),'REPS'];
 const sTxt=(k,s)=>k==='t'?(s.w?s.w+(String(s.w).includes(':')?'':' min'):'')+(s.r?' · '+s.r+' m':''):k==='r'?(n(s.w)>0?'+'+s.w+' × ':n(s.w)<0?String(+(-n(s.w)).toFixed(2))+' assist × ':'')+(s.r||'–')+(n(s.w)?'':' reps'):(s.w||0)+' × '+(s.r||'–');
 const rpeTxt=s=>s.rpe?' @ RPE '+s.rpe:'';
-const sorted=()=>S.workouts.slice().sort((a,b)=>b.end-a.end);
+const sorted=()=>S.workouts.slice().sort((a,b)=>b.start-a.start);
 function lastMap(){const m={};for(const w of sorted())for(const it of w.items)if(!m[it.ex])m[it.ex]=it.sets;return m}
 

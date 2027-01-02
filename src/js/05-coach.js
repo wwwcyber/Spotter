@@ -175,7 +175,7 @@ function bodyMap(items,h,doneOnly,LL,th,ST){const L=LL||muscleLoad(items,doneOnl
 /* ---------- calendar ---------- */
 let CAL=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})();
 function vCal(){const{y,m}=CAL,first=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),off=first.getDay(),by={};
- S.workouts.forEach(w=>{const d=new Date(w.end);if(d.getFullYear()===y&&d.getMonth()===m)(by[d.getDate()]=by[d.getDate()]||[]).push(w)});
+ S.workouts.forEach(w=>{const d=new Date(w.start);if(d.getFullYear()===y&&d.getMonth()===m)(by[d.getDate()]=by[d.getDate()]||[]).push(w)});
  const pos=new Set(S.pos.sess.map(x=>x.d)),today=dstr(),cnt=Object.values(by).reduce((a,b)=>a+b.length,0);
  let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
  for(let d=1;d<=nd;d++){const k=dstr(new Date(y,m,d)),w=by[d],cl=(w?' w':'')+(k===today?' t':'');
@@ -207,7 +207,7 @@ function analyze(){const all=S.workouts,now=Date.now(),win=all.filter(w=>w.end>n
  for(const m in LM){if(m==='Back')continue;const v=val(m),days=new Set((lastHit[m]||[]).map(t=>dstr(new Date(t)))).size;if(span>=13&&v>=12&&days/(span/7)<1.3)N.push({k:'freq:'+m,m,t:`All ${r1(v)} weekly ${m.toLowerCase()} sets land on one day. Splitting them over two sessions gets more growth from the same sets.`,ex:[]})}
  const seen=new Set();for(const w of sorted())for(const it of w.items){if(seen.has(it.ex))continue;seen.add(it.ex);const ex=exBy(it.ex);if(ex.k!=='w')continue;
   const ss=exStats(it.ex);if(ss.length>=4){const l=ss.slice(-3).map(x=>x.best),prev=Math.max(...ss.slice(0,-3).map(x=>x.best));if(Math.max(...l)<=prev)N.push({k:'stall:'+it.ex,m:ex.m,t:`${ex.name} hasn't beaten its best in 3 sessions. Swap to a variation for a block, or ${cycOn()?'take the deload early':'take an easy week'}.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
-  const fbs=S.workouts.filter(w=>w.items.some(i=>i.ex===it.ex)).sort((a,b)=>b.end-a.end).slice(0,2).map(w=>(w.items.find(i=>i.ex===it.ex).fb||{}).pain);
+  const fbs=S.workouts.filter(w=>w.items.some(i=>i.ex===it.ex)).sort((a,b)=>b.start-a.start).slice(0,2).map(w=>(w.items.find(i=>i.ex===it.ex).fb||{}).pain);
   if(fbs.length===2&&fbs.every(p=>p==='mod'||p==='bad'))N.push({k:'pain:'+it.ex,m:ex.m,t:`${ex.name} has caused joint pain two sessions running. Swap it for something that hits ${ex.m.toLowerCase()} without the pain.`,ex:sug(ex.m).filter(x=>x!==it.ex)})}
  const D=S.dismissed||{},cut=now-28*864e5,live=N.filter(x=>!(D[x.k]>cut));
  return{wk,perWk,n:win.length,proj:span<13,all:N,live}}

@@ -409,7 +409,12 @@ const closeM=()=>{$('#modal').innerHTML=''};
 /* ---------- workout view ---------- */
 function newSet(tw='',tr='',t='n'){return{w:'',r:'',tw,tr,t,done:false}}
 function startFrom(name,items,ubf){S.active={id:uid(),name,start:Date.now(),items,ubf:!!ubf};saveActive();V='workout';render();window.scrollTo(0,0)}
-function startRoutine(r){startFrom(r.name,r.items.map(i=>({ex:i.ex,base:i.ex,alts:(i.alts||[]).length?[i.ex].concat(i.alts):[],rest:i.rest??S.rest,note:'',sets:norm(JSON.parse(JSON.stringify(i))).sets.map(s=>newSet(s.w||'',s.r||'',s.t||'n'))})).map(it=>(carryF(it),it)),r.ubf);coachStart(r.name)}
+function startRoutine(r){startFrom(r.name,r.items.map(i=>({ex:i.ex,base:i.ex,alts:(i.alts||[]).length?[i.ex].concat(i.alts):[],rest:i.rest??S.rest,note:'',sets:norm(JSON.parse(JSON.stringify(i))).sets.map(s=>newSet(s.w||'',s.r||'',s.t||'n'))})).map(it=>(carryF(it),it)),r.ubf);S.active.rid=r.id;saveActive();coachStart(r.name)}
+/* Save a running workout's structure back to its routine (dev). */
+function rtOf(A){if(!A)return null;return(A.rid&&S.routines.find(r=>r.id===A.rid))||S.routines.find(r=>r.name===A.name)||null}
+function rtItems(A){return A.items.map(it=>{const main=it.base||it.ex,alts=[...new Set([main].concat(it.alts||[]))].filter(x=>x&&x!==it.ex);return{ex:it.ex,alts,rest:it.rest??S.rest,sets:it.sets.map(s=>({w:s.w!==''&&s.w!=null?String(s.w):String(s.tw||''),r:s.r!==''&&s.r!=null?String(s.r):String(s.tr||''),t:s.t||'n'}))}})}
+const rtSig=its=>JSON.stringify(its.map(i=>[i.ex,i.alts||[],i.rest??S.rest,norm(JSON.parse(JSON.stringify(i))).sets.map(s=>s.t==='f'?'n':s.t||'n')]));
+let RTFIN=null;
 function ph(it,j,f){const c=it.sets[j];if(f==='w'&&c.cw!=null&&c.cw!=='')return c.cw;if(f==='r'&&c.cr!=null&&c.cr!=='')return c.cr;const p=(lastMap()[it.ex]||[])[j];const s=it.sets[j],u=it.sets[j-1];if(f==='w')return(p&&p.w)||s.tw||(u&&(u.w||u.tw))||'';return s.tr||(p&&p.r)||(u&&(u.r||u.tr))||''}
 function lastRoutineTxt(){
  const w=S.workouts.reduce((a,x)=>(!a||x.start>a.start)?x:a,null);if(!w)return'';
@@ -439,6 +444,7 @@ function vActive(){
  ${A.mid?`<div class="coachbar">${coachBar(A)} Gray numbers are the coach's picks; check to accept.</div>`:''}
  ${cards||'<div class="card empty">Add your first exercise.</div>'}
  <button class="btn pri wide" data-a="pick" data-t="active">+ Add exercise</button>
+ ${(()=>{const r=rtOf(A);return r?`<button class="btn wide" data-a="rtUpd" style="margin-top:10px">Update ${esc(r.name)} routine</button>`:''})()}
  <button class="btn wide danger" data-a="discard" style="margin-top:10px">Discard workout</button>`}
 
 /* ---------- picker ---------- */
@@ -1166,11 +1172,12 @@ async function finish(){const A=S.active;const undone=A.items.some(it=>it.sets.s
  const items=A.items.map(it=>({ex:it.ex,note:it.note,fb:it.fb||null,...(it.mode==='s'?{mode:'s'}:{}),...(it.coach&&it.coach.rirT!=null?{rt:it.coach.rirT}:{}),sets:it.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r,t:s.t,...(s.rpe?{rpe:s.rpe}:{})}))})).filter(it=>it.sets.length);
  if(!items.length){if(await ask('No completed sets. Discard this workout?','Discard',true)){S.active=null;saveActive();render()}return}
  const now=Date.now(),pz=(A.pz||0)+(A.pAt?now-A.pAt:0);
+ const rr=rtOf(A),ri=rr?rtItems(A):null,rch=!!rr&&rtSig(ri)!==rtSig(rr.items);RTFIN=rch?{id:rr.id,items:ri}:null;
  const w={id:A.id,name:A.name||'Workout',start:A.start,end:now,...(pz>0?{pz}:{}),items,prs:0,mw:A.mw||null,mid:A.mid||null};
  S.workouts.push(w);prSync();PRDIRTY=false;const prs=[];for(const it of items){const ex=exBy(it.ex);for(const s of it.sets)if(s.pr)prs.push(ex.name+': '+sTxt(ex.k,s)+' ('+s.pr+')')}put('w-'+w.id,{w});S.active=null;clearTimeout(at);put('active',null);restEnd=0;
  V='history';render();
  $('#modal').innerHTML=`<div class="ov"><div class="sheet"><h2>Workout saved</h2><div style="display:flex;justify-content:center;margin:-4px 0 10px">${bodyMap(w.items,140)}</div><div class="tiles"><div class="tile"><span class="mute">Time</span><span class="num">${dur(wDur(w))}</span></div><div class="tile"><span class="mute">Volume</span><span class="num">${fmt(wVol(w))}</span></div><div class="tile"><span class="mute">Sets</span><span class="num">${items.reduce((a,i)=>a+i.sets.length,0)}</span></div></div>${heavyOf(w)?`<p style="text-align:center;margin:12px 0 0">You moved <b style="color:var(--acc)">${heavyOf(w)}</b> today</p>`:''}
- ${prs.length?`<h2 style="color:var(--acc)">New records</h2>${prs.map(p=>`<p style="margin:4px 0">${esc(p)}</p>`).join('')}`:''}${col?'':`<div class="card" style="margin-top:14px"><b>Save a backup</b><p class="mute" style="margin:4px 0 10px">Your data lives only on this phone. Save a copy to Files or iCloud Drive.</p><button class="btn pri wide" data-a="bkSave">Save backup</button></div>`}<button class="btn ${col?'pri':''} wide" style="margin-top:16px" data-a="closeM">Done</button></div></div>`}
+ ${prs.length?`<h2 style="color:var(--acc)">New records</h2>${prs.map(p=>`<p style="margin:4px 0">${esc(p)}</p>`).join('')}`:''}${rch?`<div class="card" style="margin-top:14px"><b>Update ${esc(rr.name)}?</b><p class="mute" style="margin:4px 0 10px">Today's exercises, order, sets or rest timers differ from the routine.</p><button class="btn wide" data-a="rtFin">Update routine</button></div>`:''}${col?'':`<div class="card" style="margin-top:14px"><b>Save a backup</b><p class="mute" style="margin:4px 0 10px">Your data lives only on this phone. Save a copy to Files or iCloud Drive.</p><button class="btn pri wide" data-a="bkSave">Save backup</button></div>`}<button class="btn ${col?'pri':''} wide" style="margin-top:16px" data-a="closeM">Done</button></div></div>`}
 
 
 /* ---------- backup ---------- */
@@ -2613,6 +2620,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='rmEx'){if(await ask('Remove '+exBy(A.items[i].ex).name+' from this workout?','Remove',true)){A.items.splice(i,1);saveActive();render()}return}
  if(a==='pause'){const t=Date.now();if(A.pAt){A.pz=(A.pz||0)+t-A.pAt;if(restEnd)restEnd+=t-A.pAt;A.pAt=0}else A.pAt=t;saveActive();return render()}
  if(a==='finish')return finish();
+ if(a==='rtUpd'){const r=rtOf(A);if(!r)return;if(!await ask(`Save this workout's exercises, order, sets, weights and rest timers to ${r.name}? The workout keeps going.`,'Update routine'))return;r.items=rtItems(A);A.rid=r.id;saveMeta();saveActive();toast(r.name+' updated');return render()}
+ if(a==='rtFin'){const r=RTFIN&&S.routines.find(x=>x.id===RTFIN.id);if(r){r.items=RTFIN.items;saveMeta();toast(r.name+' updated')}RTFIN=null;b.textContent='Routine updated';b.disabled=true;return}
  if(a==='discard'){if(await ask('Discard this workout? Logged sets will be lost.','Discard',true)){S.active=null;restEnd=0;clearTimeout(at);put('active',null);render()}return}
  if(a==='restMinus'){restEnd-=15000;return}
  if(a==='restPlus'){restEnd+=15000;restTot+=15;return}

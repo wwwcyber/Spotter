@@ -58,6 +58,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   const r={id:uid(),name:w.name,items:w.items.map(it=>{const ws=it.sets.filter(work);const f=ws[0]||it.sets[0];return{ex:it.ex,rest:S.rest,sets:it.sets.map(s=>({w:s.w||'',r:s.r||'',t:s.t||'n'}))}})};S.routines.push(r);saveMeta();return toast('Saved as routine "'+w.name+'"')}
  if(a==='units'){S.units=b.dataset.u;saveMeta();return render()}
  if(a==='obOpen'){obOpen();return}
+ if(a==='sethLow'){sethLowAdd();return}
+ if(a==='sethLowX'){S.dismissed=Object.assign({},S.dismissed,{sethLow:Date.now()});saveMeta();return render()}
  if(a==='obSkip'){S.ob=1;S.nu=1;saveMeta();OB=null;closeM();render();nAfterOb();return}
  if(a==='obSet'){const k=b.dataset.k;OB[k]=k==='days'?+b.dataset.v:b.dataset.v;if(k==='units'){S.units=b.dataset.v}obDraw();return}
  if(a==='obBack'){OB.step=Math.max(0,OB.step-1);obDraw();return}

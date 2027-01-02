@@ -420,7 +420,7 @@ function vWorkout(){
  const rs=S.routines.map(r=>`<div class="card"><div class="row"><b class="sp" style="font-size:18px">${esc(r.name)}</b><button class="btn sm" data-a="editR" data-id="${r.id}">Edit</button></div><p class="mute" style="margin:6px 0 12px">${esc(r.items.map(i=>exBy(i.ex).name).join(', '))||'No exercises yet'}</p><button class="btn pri wide" data-a="startR" data-id="${r.id}">Start ${esc(r.name)}</button></div>`).join('');
  return bkNag()+lastRoutineTxt()+`<button class="btn pri wide" data-a="startEmpty" style="min-height:52px;font-size:17px">Start empty workout</button>
  <div class="row" style="margin-top:8px"><h2 class="sp">Routines</h2><button class="btn sm" data-a="newR">New routine</button></div>
- ${rs||`<div class="card empty"><p>No routines yet.</p><button class="btn pri" data-a="obOpen">Set up routines for me</button><p class="mute">Answer a few questions and get routines with starting weights, or make your own with New routine.</p></div>`}`}
+ ${sethLowOffer()}${rs||`<div class="card empty"><p>No routines yet.</p><button class="btn pri" data-a="obOpen">Set up routines for me</button><p class="mute">Answer a few questions and get routines with starting weights, or make your own with New routine.</p></div>`}`}
 function vActive(){
  const A=S.active,lm=lastMap();
  const cards=A.items.map((it,i)=>{const ex=exBy(it.ex),h=heads(ex.k,ex);let c=0;
@@ -1217,10 +1217,19 @@ const OBT={gym:{full:[['Full body',['legpress','chestpress','latpd','mshoulder',
  ul:[['Upper',['dbbench','dbrow','dbohp','inclinedb','latraise','curl','dbohtri']],['Lower',['goblet','dbrdl','revlunge','stepup','slcalf']]],
  ppl:[['Push',['dbbench','inclinedb','dbohp','latraise','dbohtri','trikick']],['Pull',['dbrow','csrow','pullover','dbreverse','curl','hammer']],['Legs',['goblet','dbrdl','revlunge','stepup','slcalf']]]}};
 const SETHT=[['Push day',['bench','declinedb','latraisem','squat','hipthrustm','calf','row']],['Pull day',['cablerow','chinup','latpd','rdl','latraisem','facepull','calf','ghr','legpress','row']]];
+// Seth's optional Lower body day: the lower-body lifts of Push day and Pull day, plus lateral raises and calves (Seth, 2027-01-02). Order: barbell/trap-bar lifts, other compounds, isolation (within each, quads, hamstrings, glutes taken in turns); then lateral raises, calves, cardio.
+const LOWM=['Quadriceps','Hamstrings','Glutes','Adductors','Lower Back','Calves'],isLatR=x=>x.m==='Shoulders'&&/lateral raise/i.test(x.name);
+function lowKey(id){const x=exBy(id);if(isLatR(x))return 50;if(x.m==='Calves')return 60;if(x.m==='Cardio')return 70;if(!LOWM.includes(x.m))return -1;return(['Barbell','Trap bar'].includes(x.e)?0:CMP.has(id)?10:20)+LOWM.indexOf(x.m)}
+function lowIds(ids){const cnt={};return[...new Set(ids)].map((id,i)=>{const k=lowKey(id),t=Math.floor(k/10),m=exBy(id).m,c=cnt[t+m]=(cnt[t+m]||0)+1;return[id,k,t,c,i]}).filter(x=>x[1]>=0).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||a[1]-b[1]||a[4]-b[4]).map(x=>x[0])}
+const SETHL='Lower body day';
+function sethPair(){const f=nm=>S.routines.find(r=>(r.name||'').trim().toLowerCase()===nm);return[f('push day'),f('pull day')]}
+function sethLowOffer(){const[p,q]=sethPair();if(!p||!q||(S.dismissed||{}).sethLow||S.routines.some(r=>(r.name||'').trim().toLowerCase()===SETHL.toLowerCase()))return'';return`<div class="card"><div class="row"><b class="sp">Add a ${SETHL}?</b><button class="ib" data-a="sethLowX" aria-label="Dismiss">×</button></div><p class="mute" style="margin:6px 0 10px">Built from your Push day and Pull day: their leg lifts, plus lateral raises and calf raises. Push and Pull stay as they are.</p><button class="btn wide" data-a="sethLow">Add ${SETHL}</button></div>`}
+function sethLowAdd(){const[p,q]=sethPair();if(!p||!q)return;const all=p.items.concat(q.items),ids=lowIds(all.map(i=>i.ex));if(!ids.length){toast('No leg lifts in Push day or Pull day');return}
+ S.routines.push({id:uid(),name:SETHL,items:ids.map(id=>JSON.parse(JSON.stringify(all.find(i=>i.ex===id))))});S.dismissed=Object.assign({},S.dismissed,{sethLow:Date.now()});saveMeta();render();toast(SETHL+' added')}
 const DBSUB={bench:'dbbench',latraisem:'latraise',pushdown:'dbohtri',squat:'goblet',hipthrustm:'stepup',calf:'slcalf',row:null,cablerow:'dbrow',latpd:'pullover',rdl:'dbrdl',facepull:'dbreverse',ghr:null,legpress:'revlunge'};
 const SETHX={bench:4,declinedb:4,latpd:4};
-function obRoutines(o){if(o.seth)return SETHT.map(([nm,ids])=>[nm,[...new Set(o.eq==='db'?ids.map(x=>x in DBSUB?DBSUB[x]:x).filter(Boolean):ids)]]);const T=OBT[o.eq],d=o.days;return d<=1?T.full:d===3||d>=6?T.ppl:d===5?T.ul.concat(T.ppl):T.ul}
-function obNote(o){if(o.seth)return'Alternate Push day and Pull day. Legs are split across both, so every session is full-body-ish.';const d=o.days;return d<=1?'One full-body session a week.':d===3?'Push, Pull, Legs, in order.':d===5?'Upper, Lower, then Push, Pull, Legs: most muscles get trained twice a week.':d>=6?'Push, Pull, Legs, twice through each week.':'Alternate Upper and Lower.'}
+function obRoutines(o){if(o.seth){const R=SETHT.map(([nm,ids])=>[nm,[...new Set(o.eq==='db'?ids.map(x=>x in DBSUB?DBSUB[x]:x).filter(Boolean):ids)]]);return R.concat([[SETHL,lowIds(R.flatMap(r=>r[1]))]])}const T=OBT[o.eq],d=o.days;return d<=1?T.full:d===3||d>=6?T.ppl:d===5?T.ul.concat(T.ppl):T.ul}
+function obNote(o){if(o.seth)return'Alternate Push day and Pull day. Legs are split across both, so every session is full-body-ish. Lower body day is there when you want a legs-only session; it keeps lateral raises and calf raises.';const d=o.days;return d<=1?'One full-body session a week.':d===3?'Push, Pull, Legs, in order.':d===5?'Upper, Lower, then Push, Pull, Legs: most muscles get trained twice a week.':d>=6?'Push, Pull, Legs, twice through each week.':'Alternate Upper and Lower.'}
 function startW(id,o){const r=RAT[id],bw=n(o.bw);if(!r||!bw)return'';const kg=o.units==='kg',st=kg?2.5:5;let w=bw*r[0]*SEXF[o.sex||'na'][r[1]]*EXPF[o.exp||'new'];w=Math.max(st,Math.round(w/st)*st);if(exBy(id).e==='Barbell')w=Math.max(w,kg?20:45);return String(w)}
 function obPlan(o){const set=obRoutines(o);return set.map(([name,ids])=>({id:uid(),name,items:ids.map(id=>{const c=CMP.has(id),reps=/calf/.test(id)?15:o.goal==='strength'?(c?(o.exp==='new'?8:6):10):(c?10:12),w=startW(id,o),k=o.seth?SETHX[id]||SETHX[Object.keys(DBSUB).find(x=>DBSUB[x]===id)]||defSets(id):defSets(id);
  if(exBy(id).k==='t')return{ex:id,rest:0,sets:[{w:'10:00',r:'',t:'n'}]};
@@ -2610,6 +2619,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   const r={id:uid(),name:w.name,items:w.items.map(it=>{const ws=it.sets.filter(work);const f=ws[0]||it.sets[0];return{ex:it.ex,rest:S.rest,sets:it.sets.map(s=>({w:s.w||'',r:s.r||'',t:s.t||'n'}))}})};S.routines.push(r);saveMeta();return toast('Saved as routine "'+w.name+'"')}
  if(a==='units'){S.units=b.dataset.u;saveMeta();return render()}
  if(a==='obOpen'){obOpen();return}
+ if(a==='sethLow'){sethLowAdd();return}
+ if(a==='sethLowX'){S.dismissed=Object.assign({},S.dismissed,{sethLow:Date.now()});saveMeta();return render()}
  if(a==='obSkip'){S.ob=1;S.nu=1;saveMeta();OB=null;closeM();render();nAfterOb();return}
  if(a==='obSet'){const k=b.dataset.k;OB[k]=k==='days'?+b.dataset.v:b.dataset.v;if(k==='units'){S.units=b.dataset.v}obDraw();return}
  if(a==='obBack'){OB.step=Math.max(0,OB.step-1);obDraw();return}

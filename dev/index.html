@@ -715,7 +715,7 @@ const XINTRO={posture:'A daily 3–5 minute routine for rib flare, a forward-tip
  squat:'A six-level ladder toward resting comfortably in a full deep squat, heels down. Short supported holds each day build the ankle, hip and knee range; log your best hold and move up when you pass a level.',
  mob:'Mobility for life: keeping the range you need to reach overhead, turn, get down to the floor and walk well. A 5-minute wake-up, a 12-minute daily routine, and a longer session once or twice a week.',
  voice:'Exercises for muscle tension dysphonia (MTD), a strained or hoarse voice from overworked throat muscles. Massage loosens the voice box, straw work and lip trills make voicing easier, and humming builds a resonant voice you practice holding.',
- routine:'Your daily and weekly routine, in eight modules. Each will hold its steps in order, with timers where a step needs one. The steps are still being planned.',
+ routine:'Your daily routine as six checklists, each tied to an anchor: waking, work, lectures, the gym, bed and Saturday. Only today\'s modules show. Checks clear at 4 AM.',
  eyes:'A warm-compress and blinking routine for meibomian gland dysfunction (MGD): dry, gritty eyes from clogged oil glands in the eyelids, usually worse after screen time.'};
 function vExtras(){const tabs=[...(isBeta?[]:[['routine','Routine']]),['posture','Posture'],['squat','Deep squat'],['mob','Mobility'],['voice','Voice'],...(isBeta?[]:[['eyes','Eyes']])];if(isBeta&&XT==='routine')XT='posture';if(isBeta&&XT==='eyes')XT='posture';
  const head=`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${XT===k?'on':''}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>`+`<p class="xintro">${XINTRO[XT]||''}</p>`;
@@ -733,11 +733,36 @@ function vExtras(){const tabs=[...(isBeta?[]:[['routine','Routine']]),['posture'
  ${lg.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sp">${esc(x.d)}</span><b>${esc(x.m)} min</b><span class="mute" style="width:84px;text-align:right">${x.w?'woke with it':''}</span></div>`).join('')||'<p class="mute" style="margin:8px 0 0">Nothing logged yet.</p>'}</div>`+`<div class="card"><b>What it does</b><p style="margin:6px 0 0">Muscle tension dysphonia (MTD) is the muscles around the larynx doing work they shouldn't. Self-massage around the voice box (circumlaryngeal therapy) releases the muscles pulling it up and tight. Straw phonation and lip trills create back-pressure so the vocal folds vibrate with less effort, and resonant "mm-hmm" carries that easy closure into speech. In the weight room, hum or trill between sets, not during them: bracing is when the throat clamps down.</p></div>${tlCard(['voice'])}`}
  if(XT==='mob'){mobApply();return head+plBlock('mob')+mobCard()}
  return head+plBlock('eyes')+`<div class="card"><b>What it does</b><p style="margin:6px 0 0">For meibomian gland dysfunction (MGD): steady heat softens the oil in the eyelid glands so it can flow; complete blinks afterwards squeeze it out across the eye. Screens cut both how often and how fully you blink, so add 10 complete blinks whenever you look up from one.</p></div>${tlCard(['eyes'])}`}
-/* Routine page (dev only). RTN lists the modules in order; steps are empty until the plan is final.
- Step shape planned for later: {id,t:'text',min:minutes,timer:seconds,wait:seconds,day:'gym'|'rest'|'all',dow:[0-6],every:{n:2,u:'wk',from:'YYYY-MM-DD'},link:'pr:daily'|'pr:voice'}
- (day = gym vs non-gym days, dow = weekdays, every = longer cycles, link = an existing Extras routine in PR). Gym days and done marks will live in S.rtn. */
-const RTN=[{k:'wake',n:'Wake-up',st:[]},{k:'morn',n:'Morning',st:[]},{k:'gym',n:'Gym',st:[]},{k:'work',n:'Work',st:[]},{k:'prac',n:'Practice',st:[]},{k:'eve',n:'Evening',st:[]},{k:'sleep',n:'Sleep',st:[]},{k:'week',n:'Weekly',st:[]}];
-function vDaily(){return RTN.map((m,i)=>`<div class="card"><div class="row"><b class="sp">${i+1}. ${esc(m.n)}</b><span class="mute">${m.st.length?m.st.length+' steps':''}</span></div><p class="mute" style="margin:6px 0 0">${m.st.length?'':'Steps coming soon.'}</p></div>`).join('')}
+/* Routine page (dev only). Seth's daily routine from routine-planning (2027-01-02), generic labels only.
+ RTN: modules in order, each chained to an anchor (at). A step is {t:text, r:tier 1 red primary / 2 amber secondary / 3 blue tertiary,
+ link: an Extras tab to open (posture, voice), alt: a step done elsewhere counts for this one,
+ days: weekdays a step shows, ev:'brow' = every other Saturday (shows until checked, then again 10+ days after the last check)}.
+ days: weekdays a module shows (0 Sun).
+ State S.rtn = {d:routine day, done:{'mod.i':1}, brow:last brow-dye day, bp:the one before}. Local only.
+ The routine day starts at 4 AM, so steps checked before the 2 AM lights-out count for the evening before. To edit, change RTN. */
+const RTT={1:['Primary','#e5534b','have to do'],2:['Secondary','#e3a03c','keeps you on top of things'],3:['Tertiary','#4f8ff0','ideal extras']};
+const RTN=[
+ {k:'wake',n:'Waking',at:'9:30 AM alarm',st:[{t:'Alarms go off, phone across the room',r:1},{t:'Morning meds',r:1},{t:'Twice-weekly meds',r:1,days:[3,6]},{t:'Shower',r:1},{t:'Shave',r:2},{t:'Voice exercises in the shower',r:3,link:'voice'},{t:'Wraps on',r:1},{t:'AM skincare',r:1},{t:'Eye mask',r:2},{t:'Meditation',r:3},{t:'Posture',r:3,link:'posture'},{t:'Eye drops and sprays',r:1},{t:'Toe separators on',r:3}]},
+ {k:'work',n:'Work',at:'Sun, Mon, Wed · 12 to 9',days:[0,1,3],st:[{t:'Open before the first client',r:1},{t:'Session notes during breaks',r:1},{t:'3 PM email check',r:1},{t:'Close after the last client: notes, billing, spreadsheets, next schedule',r:1}]},
+ {k:'lec',n:'Lectures',at:'While a lecture plays',st:[{t:'Guitar while it plays',r:3}]},
+ {k:'gym',n:'Gym',at:'At night · Sun, Tue, Thu, Fri',days:[0,2,4,5],st:[{t:'Push or pull workout',r:2},{t:'Shower and shampoo, then straight into Before bed',r:2}]},
+ {k:'bed',n:'Before bed',at:'After the gym shower on gym days · lights out by 2 AM',st:[{t:'Room tidy',r:2},{t:"Put out tomorrow's protein drink",r:2},{t:'Eye mask',r:2},{t:'Meditation',r:3},{t:'Eye drops and sprays, night meds',r:1},{t:'PM skin and scalp routine',r:1},{t:"Guitar, if a lecture didn't get it",r:3,alt:'lec.0'},{t:'Lights out by 2 AM, meditate to sleep',r:1}]},
+ {k:'sat',n:'Saturday',at:'Saturdays',days:[6],st:[{t:'Food prep',r:2},{t:'Refill pill organizer',r:1},{t:'Water plants',r:2},{t:'Brow dye (every other Saturday)',r:3,ev:'brow'}]}];
+let RTALL=false;
+const rtDay=()=>dk(Date.now()-4*36e5);
+function rtSt(){const d=rtDay();let R=S.rtn;if(!R||typeof R!=='object')R=S.rtn={d,done:{}};if(R.d!==d){R.d=d;R.done={}}return R}
+const rtDow=k=>new Date(k+'T12:00:00').getDay();
+const rtOn=(m,w)=>!m.days||m.days.includes(w);
+function rtBrowDue(R){if(!R.brow||R.brow===R.d)return true;const[y,mo,da]=R.brow.split('-').map(Number),[y2,m2,d2]=R.d.split('-').map(Number);return(new Date(y2,m2-1,d2)-new Date(y,mo-1,da))/864e5>=10}
+function vDaily(){const R=rtSt(),w=rtDow(R.d),dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ const box=(c,on)=>`<span style="flex:none;width:22px;height:22px;border-radius:6px;border:2px solid ${c};background:${on?c:'transparent'};color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">${on?'✓':''}</span>`;
+ const leg=`<div class="card"><div class="row" style="flex-wrap:wrap;gap:12px">${[1,2,3].map(r=>`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:${RTT[r][1]}"></span><span><b>${RTT[r][0]}</b> <span class="mute">${RTT[r][2]}</span></span></span>`).join('')}</div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><span class="mute sp">Today: ${dn[w]}</span><button class="chip ${RTALL?'on':''}" data-a="rtAll">All modules</button></div></div>`;
+ const mods=RTN.map((m,mi)=>({m,mi,on:rtOn(m,w)})).filter(x=>RTALL||x.on);
+ return leg+mods.map(({m,mi,on})=>{const st=m.st.map((s,i)=>({s,i,k:m.k+'.'+i})).filter(x=>(RTALL&&!on)||(rtOn(x.s,w)&&(x.s.ev!=='brow'||rtBrowDue(R))));
+  const isOn=x=>!!R.done[x.k]||!!(x.s.alt&&R.done[x.s.alt]);const n=st.filter(isOn).length;
+  return`<div class="card"><div class="row"><b class="sp">${mi+1}. ${esc(m.n)}</b><span class="mute">${n}/${st.length}${on?'':' · not today'}</span></div><p class="mute" style="margin:2px 0 6px">${esc(m.at)}</p>
+  ${st.map(x=>{const c=RTT[x.s.r][1],d=isOn(x),viaAlt=!R.done[x.k]&&d;return`<div class="row" style="gap:8px;border-top:1px solid var(--line);padding:2px 0"><button data-a="rtc" data-k="${x.k}" aria-pressed="${d}" style="flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:9px 0;color:inherit;font:inherit;text-align:left;cursor:pointer">${box(c,d)}<span class="sp" style="${d?'opacity:.55;text-decoration:line-through':''}">${esc(x.s.t)}${viaAlt?' <span class="mute">(done during a lecture)</span>':''}</span></button>${x.s.link?`<button class="chip" data-a="xt" data-t="${x.s.link}">Open</button>`:''}</div>`}).join('')}</div>`}).join('')}
 function posClick(a,b){const i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='pt'){PT=b.dataset.t;render();return true}
  if(a==='lvl'){const k=b.dataset.k;S.pos.lv=Object.assign({},S.pos.lv);S.pos.lv[k]=Math.max(0,Math.min(LADS[k].L.length-1,lvGet(k)+ +b.dataset.d));savePos();render();return true}
@@ -754,6 +779,8 @@ function posClick(a,b){const i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='altAdd'){const it=D.items[i];it.alts=[...new Set((it.alts||[]).concat([b.dataset.ex]))];render();return true}
  if(a==='info'){infoSheet(b.dataset.k);return true}
  if(a==='xt'){XT=b.dataset.t;render();return true}
+ if(a==='rtc'){const R=rtSt(),k=b.dataset.k,[mk,si]=k.split('.'),st=(RTN.find(m=>m.k===mk)||{st:[]}).st[+si];if(!st)return true;if(R.done[k]){delete R.done[k];if(st.ev==='brow'&&R.brow===R.d)R.brow=R.bp||''}else{R.done[k]=1;if(st.ev==='brow'&&R.brow!==R.d){R.bp=R.brow||'';R.brow=R.d}}saveLocal();render();return true}
+ if(a==='rtAll'){RTALL=!RTALL;render();return true}
  if(a==='prk'){PL.rk=b.dataset.r;plBuild();render();return true}
  if(a==='plGo'){if(PL.run)plStop();else{if(PL.done){plBuild()}PL.run=true;PL.end=Date.now()+PL.left*1000;beep(660,120)}plDraw();return true}
  if(a==='plNext'){plStop();plNext(false);return true}
